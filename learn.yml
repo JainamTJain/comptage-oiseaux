@@ -1,0 +1,77 @@
+# The weekly learning run. Nobody needs to start it, and no personal computer is involved.
+# Every Monday at 03:17 UTC (and whenever someone presses "Run workflow"):
+#   1. download every new upload from the project's Drive folder
+#   2. rebuild the dataset, measure how much two counters disagree, keep the frozen test split
+#   3. check the data gate and the stop rule, and publish dist/status.json (the app shows it)
+#   4. when the data gate passes and enough new dots arrived: train, score on the frozen test, keep the better model
+name: weekly-learning
+on:
+  schedule: [{ cron: "17 3 * * 1" }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: learning, cancel-in-progress: false }
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    outputs: { changed: "${{ steps.commit.outputs.changed }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Remember downloaded photos between runs
+        uses: actions/cache@v4
+        with: { path: incoming, key: "drive-${{ github.run_id }}", restore-keys: drive- }
+      - run: pip install numpy pandas scipy opencv-python-headless google-api-python-client google-auth
+      - name: 1. Fetch uploads from Drive
+        env: { GDRIVE_SA_JSON: "${{ secrets.GDRIVE_SA_JSON }}", DRIVE_FOLDER_ID: "${{ secrets.DRIVE_FOLDER_ID }}" }
+        run: python backend/fetch_drive.py incoming uploads.zip
+      - name: 2. Dataset, agreement, frozen split
+        run: |
+          mkdir -p data && cp backend/state/splits.json data/ 2>/dev/null || true
+          python backend/ramp.py merge uploads.zip -o data
+          python backend/ramp.py agree data || true
+          python backend/ramp.py split data
+          cp data/splits.json backend/state/splits.json
+      - name: 3. Gates, stop rule, status for the app
+        id: gate
+        run: |
+          python backend/ramp.py gate data --github-output | tee backend/state/gate.txt
+          REPORT=""; [ -f backend/state/champion_report.json ] && REPORT="--report backend/state/champion_report.json"
+          python backend/ramp.py status data dist/status.json $REPORT
+      - name: 4. Train when ready (and when at least 500 new dots arrived since the last round)
+        id: train
+        if: steps.gate.outputs.data_ready == 'true' && steps.gate.outputs.stop != 'true'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          DOTS=$(python -c "import json;print(json.load(open('dist/status.json'))['dots'])")
+          LAST=$(python -c "import json,os;p='backend/state/champion.json';print(json.load(open(p))['dots'] if os.path.exists(p) else 0)")
+          if [ $((DOTS - LAST)) -lt 500 ]; then echo "only $((DOTS - LAST)) new dots: no training this week"; exit 0; fi
+          pip install deepforest
+          ROUND=$(python -c "import json,os;p='backend/state/champion.json';print(json.load(open(p))['round']+1 if os.path.exists(p) else 1)")
+          INIT=""; gh release download models --pattern champion.pt --dir models 2>/dev/null && INIT="--init models/champion.pt"
+          python backend/train_detector.py data --round $ROUND $INIT
+          CH=""; [ -f backend/state/champion_report.json ] && CH="--champion backend/state/champion_report.json"
+          python backend/ramp.py evaluate data data/predictions_test.csv $CH | tee backend/state/last_evaluation.txt
+          PROMOTE=$(python -c "import json;r=json.load(open('data/report_test.json'));print(str(r.get('promote', True)).lower())")
+          if [ "$PROMOTE" = "true" ]; then
+            cp data/report_test.json backend/state/champion_report.json
+            python -c "import json;json.dump({'round':$ROUND,'dots':$DOTS},open('backend/state/champion.json','w'))"
+            cp models/round$ROUND.pt models/champion.pt
+            gh release view models >/dev/null 2>&1 || gh release create models --title "Models" --notes "Bird detector weights, one per training round. champion.pt is the current best."
+            gh release upload models models/champion.pt models/round$ROUND.pt --clobber
+            [ -f models/round$ROUND.onnx ] && gh release upload models models/round$ROUND.onnx --clobber || true
+            python backend/ramp.py gate data --report backend/state/champion_report.json | tee backend/state/gate.txt
+            python backend/ramp.py status data dist/status.json --report backend/state/champion_report.json
+          fi
+      - name: 5. Save what changed (status, frozen split, reports; never the photos)
+        id: commit
+        run: |
+          git config user.name "weekly-learning"; git config user.email "actions@users.noreply.github.com"
+          git add dist/status.json backend/state
+          if git diff --cached --quiet; then echo "changed=false" >> $GITHUB_OUTPUT; else git commit -m "Weekly learning run $(date -u +%F)"; git push; echo "changed=true" >> $GITHUB_OUTPUT; fi
+  publish:
+    needs: learn
+    if: needs.learn.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml
+    permissions: { contents: read, pages: write, id-token: write }

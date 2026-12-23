@@ -1,0 +1,10 @@
+# photos and dots belong to the project's Drive, never to the code repository
+incoming/
+uploads.zip
+data/
+models/
+test/ui/
+test/inbox/
+backend/rehearsal/
+*.pyc
+__pycache__/

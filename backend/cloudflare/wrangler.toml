@@ -1,0 +1,6 @@
+# Used only to run the inbox on your own computer for tests (npx wrangler dev). The live inbox is created in the
+# Cloudflare dashboard (README, setup step 2), so nobody needs a Cloudflare API token on any computer.
+name = "comptage-inbox"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+kv_namespaces = [{ binding = "INBOX", id = "local-test" }]

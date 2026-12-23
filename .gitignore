@@ -1,13 +1,19 @@
-# photos and dots belong to the project's Drive, never to the code repository
+# photos and dots belong to the project's inbox and the pipeline's cache, never to the code repository
 incoming/
 uploads.zip
 data/
 models/
+backend/rehearsal/
+backend/cloudflare/.wrangler/
 # test output
 test/ui/
+test/ui_desktop/
 test/inbox/
 test/fetched*/
 test/*.zip
-backend/rehearsal/
+test/wr-*/
+test/prune_in/
+test/prune_state/
 *.pyc
 __pycache__/
+node_modules/

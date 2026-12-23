@@ -1,0 +1,114 @@
+# Wolof (wo.json): translation notes for review at the DPN
+
+Status: **draft, not yet checked by a native speaker.** All 214 top-level keys of fr.json are there (245 strings, counting the help questions and answers), in the same order. Every `{placeholder}` and `<kbd>` tag is kept. The file contains no middle dots.
+
+## 1. How it was translated
+
+- **Source text:** fr.json is the reference. en.json was read alongside it to check meaning.
+- **Orthography:** the official Latin orthography (decree 2005-992, CLAD conventions):
+  - long vowels and geminate consonants are written double (*gaal*, *waññ*, *tëj*);
+  - é, ë, ó, à, ñ and ŋ are used;
+  - determiners are separate words (*nataal bi*, *xeet wi*, *mbooloo mi*).
+  
+  Where the Ministry of Education terminology gives a spelling, that spelling is used: *bërëb*, *jubanti*, *kureel*, *jéego*.
+- **Register:** singular imperative (*Laal*, *Tànn*, *Ubbi*), as on a phone screen. The French polite *vous* is not carried over with *-leen* plural forms, because those address a group.
+- **Loanwords:** used where a ranger would know the French word sooner than a Wolof coinage. They are spelled the Wolof way: *telefon*, *rezo*, *imeel*, *fisye*, *kopi*, *kood*, *kalite*, *ekip*, *butoŋ*, *lup*, *dron*, *baas*, *kaase*, *klawiye*. Brand and format names stay as they are: GPS, Excel, CSV, WhatsApp, IWC, DPN, Wetlands International. The OK button stays "OK", as in the Wolof Firefox.
+- **Left in French on purpose:**
+  - the app name "Comptage Djoudj";
+  - species and species-group names: "pélicans", "Pélicans blancs", "Canards non identifiés", "Djoudj Grand Lac";
+  - the IWC sheet name "Counts";
+  - the key label `<kbd>Espace</kbd>`, because phones and laptops in Senegal use French AZERTY labels.
+- **tipLang:** this key is not translated literally. In the Wolof table the button points the user back to French: "Soppi làkk wi (Français)". The French table offers English, and the English table offers French.
+- **Picture word:** *nataal* was chosen over *foto*. *Nataal* is the Ministry's term for "image" and is widely understood. *Foto* is the spoken alternative if rangers prefer it.
+
+## 2. Sources (cross-checked)
+
+| # | Source | Used for |
+|---|---|---|
+| A | Ministère de l'Éducation nationale, *Terminologie bilingue wolof-français* (2020), via senprof.education.sn | point = *tomb*, compter = *waññi*, nombre = *lim*, carré = *koñ-ñeent*, croix and cocher = *ñaas*, image = *nataal*, effacer and supprimer = *far*, tableau = *kërale*, colonne = *raŋ*, groupe = *kureel*, taille = *dayo*, tracer and ligne = *rëdd*, réduire = *wàññi*, jaune = *mboq*, orange = *guro*, minute = *simili*, exemple = *misaal*, étape = *jéego*, vérifier and chercher = *seet*, corriger = *jubanti*, date and jour = *bés*, langue = *làkk*, apprendre = *jàng*, entraînement = *tàggatu*, lieu = *bërëb*, rond = *wërngal*, partie = *wàll*, fiche = *xob*, feuille = *kayit*, cahier = *kaye*, ouvrir = *ubbi*, fermer = *tëj*, choisir = *tànn*, nom = *tur*, erreur = *njuumte*, suivant = *topp*, commencer = *tàmbali*, fréquent = *faral di*, doigt = *baaraam*, soir = *ngoon*, aujourd'hui = *tey*, saison = *jamono*, écrire = *bind* |
+| B | Mozilla Firefox Wolof locale (mozilla-l10n/firefox-l10n, `wo/`): `dialog.properties`, `commonDialogs.properties`, `menubar.ftl`, `appmenu.ftl`, `preferences.ftl`, `browser.properties`, `textActions.ftl` | Cancel = *Neenal*, Help = *Ndimbal*, OK = OK, Tools = *Jumtukaay yi*, zoom in = *Yaatal*, zoom out = *Wàññi*, Close = *Tëj*, Choose = *Tànn*, new = *bu bees*, file = *dencukaay*, Save = *Aar*, Back = *Dellusi*, email = *imeel*, Yes and No = *Waaw* and *Déedéet* |
+| C | Mozilla Support (support.mozilla.org/wo), Wolof site navigation | Settings = *Jekkal yi* |
+| D | Péncum Wolof dictionary (pencumwolof.com, entries validated by native speakers) | *picc* = oiseau, *telefon* = téléphone, *ndimbal* = aide, *mboq* = jaune vif, *yónnee* = envoyer, *laal* = toucher, *réer* = être perdu, *ubbi*, *tëj*, *weex*, *ñuul*, *bàyyi*, *bind*, *xool*, *ginnaaw* |
+| E | Michigan State University (ALMA), *Wolof Vocabulary* list | *jumtukaay* b- = tool, *xéet* w- = type, *diiwaan* b- = region, *njiit* l- = leader, *soppi* = change, *dindi* = remove, *fàtte* = forget, *wone* = show, *ngoon* = afternoon, *tey*, *dellu* = return, *ndimbal* l-, *weex*, *ñuul*, *xëcc* = pull |
+| F | Orthography references: r12a "Latin, Wolof" orthography notes; the decree's rules as reproduced on au-senegal.com | Doubling, accents, word separation; z appears only in loanwords |
+| G | General knowledge of Senegalese Wolof, **not confirmed by a source I could open** | Terms marked "unsourced" in section 3 |
+
+Sources I tried but could not open from this workspace: the Maranz SIL *Petit dictionnaire wolof-français* PDF, Munro and Gaye *Ay Baati Wolof*, the Wolof Wikipedia search, Glosbe (almost empty for these words), and Wiktionary (no entries). Fal, Santos and Doneux, and Diouf's dictionary are not online as searchable text. I did not find Jokalante material that used this vocabulary.
+
+### Technical terms: the choice and its backing
+
+| Idea | Wolof used | Backed by | Note |
+|---|---|---|---|
+| photo | *nataal* | A (image); also common usage | alternative: *foto* |
+| dot / point | *tomb*; "to dot" = *teg tomb* | A | |
+| count (verb, noun) | *waññ* | A gives *waññi*; *waññ* is the everyday form (G) | |
+| number | *lim* | A | |
+| bird | *picc*; waterbirds = *picci ndox* | D | |
+| flock | *mbooloo* | G (unsourced) | means "crowd, gathering" |
+| species | *xeet* (w-) | E (*xéet*) | |
+| species group (unsure) | *kureel* | A (groupe) | kept separate from *mbooloo* (flock) |
+| send | *yónnee* | D, E | |
+| save | *denc*; saved = *dencu na* | G | Firefox uses *Aar*. I chose *denc* (to keep) as clearer |
+| settings | *Jekkal yi* | C | |
+| help | *Ndimbal* | B, D, E | |
+| undo | *Neenal* | B (Cancel) | |
+| zoom in / zoom out | *Yaatal* / *Tuutal* | B gives *Yaatal* / *Wàññi* | *Wàññi* was avoided because it is one accent away from *waññ* (count) |
+| magnifier | *lup* | G (loan of "loupe") | |
+| crosshair | *ñaas* | A (croix) | |
+| site | *bërëb* | A (lieu) | |
+| region | *diiwaan* | E | |
+| tool | *jumtukaay* | B, E | |
+| square (grid) | *koñ-ñeent* | A (carré) | alternative: *karee* |
+| circle | *wërngal* | A (rond) | |
+| estimate | *xayma* | G (unsourced) | |
+| tick | *ñaas* | A (cocher) | |
+| IWC sheet / form | *xobu IWC* | A (fiche = *xob*) | alternative: keep "fiche IWC" |
+| Excel worksheet | *kayit* | A (feuille) | |
+| file | *fisye* | G (loan) | Firefox uses *dencukaay* |
+| table / column | *kërale* / *raŋ* | A | |
+| notebook | *kaye* | A | |
+| step | *jéego* | A | |
+| example | *misaal* | A | |
+| minute | *simili* | A | |
+| network / signal | *rezo* | G (loan) | |
+| email | *imeel* | B | |
+
+## 3. Keys to check (uncertain), with reasons and alternatives
+
+Ordered from least sure to most sure.
+
+1. **sens** "Ni muy gise" (how it sees). There is no known Wolof term for "sensitivity". Alternatives: "Sansibilite" (loan), "Xereñteg".
+2. **qualityL** "Kalite" (loan). Alternative: "Baaxaay". Check which word rangers use for the IWC QUALITY column.
+3. **keysH** "Gàttali klawiye". "Shortcut" is a coinage. Alternatives: "Caabi yu gàaw", or keep "Raccourcis clavier".
+4. **detSettings** "Jekkal yu gis picc yi". Alternative: "Jekkalu wut picc".
+5. **birdsAre** "Melokaanu picc yi" (the birds' look), with **pLight** "Leer" and **pDark** "Lëndëm". Alternatives: "Weex" and "Ñuul" (white and black), if light and dark read as the time of day.
+6. **xJSON** "Kopi" and **xImport** "Dugal ay kopi" for "backup". Alternatives: "Denc bu wet", or keep "Sauvegarde".
+7. **sendNoUrl** and **stOffD** "Séddoo" for "share". Alternatives: "Yónnee" (send), "Séddale".
+8. **needPromise** "Ñaas kaase bi…" uses *kaase*, a loan of "case". Alternative: "Def màndarga…".
+9. **tutTapP** and **tutDelP** "guro" for orange (from source A, the kola colour). Check that rangers read it as the colour orange. Alternative: "oraas".
+10. **files**, **sendDoff**, **exported**, **fUploadD** and others: *fisye* (fichier). Alternatives: *dencukaay* (Firefox), or keep "fichier".
+11. **xIWC** and every "xobu IWC": the Ministry term *xob* (fiche) may read as "leaf". Alternative: keep "fiche IWC".
+12. **xIWCd** "Sa xob bu jaar yoon" for "your official form". Alternative: "Sa xob bu nguur gi".
+13. **d2** "Ci baas bi, ci ngoon" and **d3** "Ci guddi". *Baas* is a loan of "base"; *guddi* (night) was used for "le soir" to keep it apart from *ngoon* (afternoon). Alternatives: "Ci dalukaay bi", "Ci timis".
+14. **few** / **many** "Lu ëppul 300" / "Lu ëpp 300" (not more than / more than 300). Alternative for few: "Lu yées 300".
+15. **learnP** "ekip" (team). Alternative: "kureel gi".
+16. **fUpload** "Fu ñuy yónnee" (where it is sent). Alternative: "Adrees bu ñuy yónnee".
+17. **fGps**, **getGps**, **gpsOk** "Fi mu nekk" / "fi nga nekk" for "position". Alternative: "Bërëbu GPS". This was avoided so that *bërëb* stays the census site only.
+18. **s2P**, **s4P**, **keysL** "diri" (drag along). Alternatives: "xëcc" (pull), "raxas".
+19. **help.photo[5]** "gémmiñ" (mouth) for bill. Alternative: "sëq". Also "kanaara" (loan of canard) for "a sleeping duck".
+20. **help.home[1]** "butoŋ" (button) and "waññukaay bu ñuy bësal" (a counter you press) for "compteur mécanique".
+21. **fConditions** "Nekkin" for the count conditions. "Kood" is used instead of the Ministry's *sàrt* (code), because rangers say "code".
+22. **lTut** "Misaal ngir jàng (2 simili)". "Guided" became "to learn". Alternatives: "minit" if *simili* is not what they say; "Misaal bu ñuy jiite".
+23. **replayIntro** "Gisaat ndoorte li". Alternative: "Xoolaat njëlbéen gi".
+24. **tutEnd** "Ndokkale" (congratulations). Alternative: "Bravo", which is often said.
+25. **photoCredit** "gis ci kaw ak dron". "dron" is a loan.
+26. **hello** "Nanga def, {n}". Alternative: "Asalaa maalekum, {n}".
+27. Help answers: the Wolof labels in « » must match the buttons. "Soppi", "Teg tomb ci nataal", "Waññ ak loxo", "Samay waññ", "Xeet wu wóorul", "Beneen xeet ci nataal bii", "Neenal", "Xobu IWC (Excel)" and "xayma" all match today. **If a reviewer changes a button word, change it in help too.**
+
+## 4. For the reviewer
+
+A quick way to check: read each screen aloud to a ranger who reads Wolof, and ask them to point at what they would press. Fix the words in the list above first. Every placeholder in braces and every `<kbd>` tag must stay exactly as it is.
+
+## Keys added after this draft (French shown until translated)
+
+`storeP` and `storePruned` (inbox storage on the Send screen) were added after the Wolof draft; the app falls back to French for them. `tipLang` and `lTut` changed wording in French and English after the draft; the Wolof values are still right in meaning.

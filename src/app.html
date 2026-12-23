@@ -3,215 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f3ec">
+<meta name="theme-color" content="#edf1f2">
 <title>Comptage oiseaux d'eau</title>
 <link rel="manifest" href="manifest.json">
 <style>
-@font-face{font-family:"IT";font-weight:400;src:url(data:font/woff2;base64,{{FONT400}}) format("woff2")}
-@font-face{font-family:"IT";font-weight:600;src:url(data:font/woff2;base64,{{FONT600}}) format("woff2")}
-/* Design rules, chosen for outdoor phones:
-   - one action colour (lagoon), one dot colour (coral), one sample colour (sun); nothing else competes
-   - body 17 px, nothing under 15 px; grey text kept at about 6:1 contrast for sunlight
-   - buttons 56 px (primary) and 48 px (secondary); one primary action per screen
-   - spacing in steps of 4: 8, 12, 16, 24, 32 */
-:root{
-  --paper:#f5f3ec; --card:#ffffff; --ink:#0f1d19; --mute:#55615b; --line:#dcd8cc; --soft:#ecebe4;
-  --brand:#0b5d4f; --brand-soft:#e0ede7; --dot:#ff5a36; --sun:#f2b705; --sun-soft:#fff4cf; --warn:#a4471a; --warn-soft:#fbe9df;
-  --r:16px; --rb:14px;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:400 17px/1.45 "IT",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;padding:0}
-h1,h2,h3,p{margin:0}
-.app{max-width:560px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative}
-.num{font-variant-numeric:tabular-nums}
-.mute{color:var(--mute)}
-/* top bar: back, title, help */
-.bar{height:60px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px 0 8px}
-.bar h1{font-size:19px;font-weight:600;letter-spacing:-.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ib{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
-.ib svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.ib:active{background:var(--soft)}
-.pill{height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);font-size:15px;font-weight:600;display:inline-flex;align-items:center;background:var(--card)}
-.screen{display:none;flex:1;min-height:0;flex-direction:column}
-.screen.on{display:flex}
-.scroll{flex:1;min-height:0;overflow:auto;padding:4px 16px 24px}
-.foot{flex:none;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px;background:var(--paper)}
-/* buttons */
-.btn{height:56px;border-radius:var(--rb);font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 20px;width:100%}
-.btn.primary{background:var(--brand);color:#fff}
-.btn.primary:active{filter:brightness(.92)}
-.btn.line{background:var(--card);border:1.5px solid var(--line)}
-.btn.text{height:48px;color:var(--brand)}
-.btn.sm{height:48px;font-size:16px}
-.btn[disabled]{opacity:.4;pointer-events:none}
-.btn.danger{color:var(--warn)}
-/* home */
-.hello{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:8px 0 16px}
-.today{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:24px}
-.today .t{flex:1;min-width:0}
-.today small{display:block;font-size:15px;color:var(--mute)}
-.today b{display:block;font-size:20px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.today.need{border:2px solid var(--dot);background:#fff8f5}
-.today.need b{color:var(--warn)}
-.tiles{display:grid;gap:12px}
-.tile{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;width:100%;text-align:left;min-height:84px}
-.tile:active{background:var(--soft)}
-.tile .ic{width:52px;height:52px;border-radius:14px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;flex:none}
-.tile .ic svg{width:28px;height:28px;stroke:var(--brand);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tile.main{background:var(--brand);border-color:var(--brand);color:#fff}
-.tile.main .ic{background:rgba(255,255,255,.16)}
-.tile.main .ic svg{stroke:#fff}
-.tile.main .t span{color:rgba(255,255,255,.82)}
-.tile .t{flex:1;min-width:0}
-.tile .t b{display:block;font-size:19px;font-weight:600;letter-spacing:-.01em}
-.tile .t span{display:block;font-size:15px;color:var(--mute);margin-top:2px}
-.badge{min-width:28px;height:28px;border-radius:14px;padding:0 9px;background:var(--brand-soft);color:var(--brand);font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center}
-.badge.alert{background:var(--sun-soft);color:#7a5a00}
-.links{display:grid;margin-top:24px;border-top:1px solid var(--line)}
-.links button{height:56px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);font-size:17px;text-align:left}
-.links svg{width:22px;height:22px;stroke:var(--mute);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.links span{flex:1}
-/* photo screen */
-.viewer{position:relative;flex:1;min-height:200px;margin:0 12px;border-radius:var(--r);overflow:hidden;background:#0d1512;touch-action:none}
-.viewer canvas{position:absolute;inset:0;width:100%;height:100%}
-.count{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.95);border-radius:14px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none;max-width:70%}
-.count b{display:block;font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1}
-.count span{display:block;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.count small{display:block;font-size:15px;color:#7a5a00;margin-top:2px}
-.vtools{position:absolute;right:10px;top:10px;display:grid;gap:8px}
-.vtools button{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-.vtools svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.empty-photo{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0 16px 24px}
-.empty-photo h2{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
-.empty-photo p{color:var(--mute)}
-.stepcard{flex:none;margin:12px 12px 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
-.stepcard .k{font-size:15px;font-weight:600;color:var(--brand);margin-bottom:4px}
-.stepcard h3{font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
-.stepcard p{font-size:16px;color:var(--mute);margin-top:6px}
-.stepcard .acts{display:grid;gap:8px;margin-top:14px}
-.stepcard .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.choice{display:block;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:var(--rb);background:var(--card);width:100%}
-.choice b{display:block;font-size:18px;font-weight:600}
-.choice span{display:block;font-size:15px;color:var(--mute);margin-top:2px}
-.choice:active{border-color:var(--brand);background:var(--brand-soft)}
-.coach{background:var(--sun-soft);border-color:#ecd58a}
-.coach .k{color:#7a5a00}
-.dotsbar{display:flex;gap:8px;align-items:center;margin-top:14px}
-.dotsbar .btn{flex:1}
-.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0 2px;font-size:16px;text-align:left;width:100%}
-.check i{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;background:#fff}
-.check.on i{background:var(--brand);border-color:var(--brand)}
-.check.on i::after{content:"";width:12px;height:7px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
-.sumrow{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--soft);font-size:16px}
-.sumrow b{font-size:20px;font-weight:600}
-/* forms */
-.field{display:grid;gap:6px;margin-bottom:16px}
-.field>span{font-size:15px;font-weight:600}
-.field>small{font-size:15px;color:var(--mute);margin-top:-2px}
-input[type=text],input[type=date],input[type=number],input[type=search],input[type=url],select{height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;width:100%;font-size:17px}
-input:focus,select:focus{outline:none;border-color:var(--brand)}
-.sp-btn{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border:1.5px solid var(--line);border-radius:var(--rb);background:var(--card);width:100%;text-align:left}
-.sp-btn i{width:14px;height:14px;border-radius:50%;background:var(--dot);flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--line)}
-.sp-btn b{flex:1;font-weight:600;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sp-btn span{font-size:15px;color:var(--mute)}
-.toggle{display:flex;align-items:center;gap:12px;padding:8px 0}
-.toggle .t{flex:1}
-.toggle .t b{display:block;font-weight:600}
-.toggle .t span{display:block;font-size:15px;color:var(--mute)}
-.switch{width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none;transition:background .2s}
-.switch::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.switch.on{background:var(--brand)}
-.switch.on::after{left:23px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);font-size:16px}
-.chips button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
-details.more{border-top:1px solid var(--line);margin-top:8px}
-details.more summary{list-style:none;height:56px;display:flex;align-items:center;justify-content:space-between;font-weight:600}
-details.more summary::-webkit-details-marker{display:none}
-details.more summary::after{content:"+";font-size:24px;color:var(--mute);font-weight:400}
-details.more[open] summary::after{content:"\2212"}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.note{font-size:15px;color:var(--mute);line-height:1.5}
-.sec{font-size:15px;font-weight:600;color:var(--mute);margin:24px 2px 8px}
-/* tally */
-.big{text-align:center;font-size:84px;font-weight:600;letter-spacing:-.04em;line-height:1;margin:8px 0}
-.tap{width:100%;flex:1;min-height:180px;border-radius:24px;background:var(--brand);color:#fff;font-size:44px;font-weight:600;user-select:none}
-.tap:active{filter:brightness(.9)}
-.steprow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.steprow button{height:52px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:600;font-size:18px}
-/* lists */
-.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
-.totals div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-.totals b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em}
-.totals span{font-size:15px;color:var(--mute)}
-.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line);width:100%;text-align:left;min-height:64px}
-.item:first-child{border-top:0}
-.item .t{flex:1;min-width:0}
-.item .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .t span{font-size:15px;color:var(--mute)}
-.item .n{font-size:22px;font-weight:600}
-.tag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--sun-soft);color:#7a5a00;margin-left:6px;vertical-align:2px}
-.blank{text-align:center;padding:40px 8px;display:grid;gap:12px;justify-items:center}
-.blank p{color:var(--mute)}
-.status{display:flex;gap:14px;align-items:center}
-.status .dotc{width:14px;height:14px;border-radius:50%;flex:none;background:var(--sun)}
-.status.ok .dotc{background:#1f9d62}
-.status b{display:block;font-size:19px;font-weight:600}
-.status span{display:block;font-size:15px;color:var(--mute)}
-.meter{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin:10px 0 4px}
-.meter i{display:block;height:100%;background:var(--brand);border-radius:5px}
-.preview{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:240px}
-.preview table{border-collapse:collapse;font-size:14px;white-space:nowrap}
-.preview th,.preview td{padding:8px 10px;border-bottom:1px solid var(--soft);text-align:left}
-.preview th{background:#faf9f5;font-weight:600;position:sticky;top:0}
-.dl{display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--line);width:100%;text-align:left;min-height:68px}
-.dl:first-child{border-top:0}
-.dl .t{flex:1}
-.dl .t b{display:block;font-weight:600}
-.dl .t span{display:block;font-size:15px;color:var(--mute)}
-.dl .x{font-size:13px;font-weight:600;color:var(--brand);background:var(--brand-soft);border-radius:8px;padding:6px 8px}
-/* sheets */
-.scrim{position:fixed;inset:0;background:rgba(10,18,15,.42);display:none;z-index:20}
-.scrim.on{display:block}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--paper);border-radius:22px 22px 0 0;z-index:21;transform:translateY(105%);transition:transform .25s ease;max-height:90dvh;display:flex;flex-direction:column}
-.sheet.on{transform:none}
-.sheet .sh{display:flex;align-items:center;gap:8px;padding:12px 12px 8px 20px;flex:none}
-.sheet .sh h3{flex:1;font-size:20px;font-weight:600}
-.sheet .sb{overflow:auto;padding:4px 20px calc(24px + env(safe-area-inset-bottom))}
-.sp-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);width:100%;text-align:left;min-height:60px}
-.sp-row .t{flex:1;min-width:0}
-.sp-row b{font-weight:600;display:block}
-.sp-row i{font-size:15px;color:var(--mute)}
-.sp-row code{font:600 13px/1 ui-monospace,Menlo,monospace;color:var(--mute);border:1px solid var(--line);padding:5px 7px;border-radius:6px;background:#fff}
-.qa{border-bottom:1px solid var(--line)}
-.qa summary{list-style:none;min-height:56px;display:flex;align-items:center;font-weight:600;gap:12px}
-.qa summary::-webkit-details-marker{display:none}
-.qa summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mute);font-weight:400}
-.qa[open] summary::after{content:"\2212"}
-.qa p{padding:0 0 16px;color:var(--ink);font-size:16px}
-/* onboarding */
-.intro{position:fixed;inset:0;z-index:40;background:var(--paper);display:none;flex-direction:column;max-width:560px;margin:0 auto}
-.intro.on{display:flex}
-.intro .pages{flex:1;overflow:auto;padding:24px 24px 8px}
-.intro .prog{display:flex;gap:6px;padding:16px 24px 0}
-.intro .prog i{flex:1;height:4px;border-radius:2px;background:var(--line)}
-.intro .prog i.on{background:var(--brand)}
-.intro h2{font-size:30px;font-weight:600;letter-spacing:-.025em;line-height:1.12;margin:20px 0 12px}
-.intro p{font-size:18px;color:var(--mute)}
-.intro svg.art{width:100%;height:auto;border-radius:var(--r);display:block}
-.day{display:grid;gap:12px;margin-top:20px}
-.day div{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
-.day em{font-style:normal;width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
-.day b{display:block;font-size:18px}
-.day span{display:block;font-size:16px;color:var(--mute)}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 66px);transform:translateX(-50%) translateY(-24px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:16px;opacity:0;transition:.25s;z-index:50;pointer-events:none;max-width:92vw;text-align:center}
-.toast.on{opacity:1;transform:translateX(-50%)}
-.viewer canvas.loupe{position:absolute;inset:auto;width:150px;height:150px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 18px rgba(0,0,0,.35);display:none;pointer-events:none;background:#0d1512}
-.busy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,18,15,.4);color:#fff;font-weight:600}
-.busy.on{display:flex}
+{{STYLE}}
 </style>
 </head>
 <body>
@@ -219,22 +15,25 @@ details.more[open] summary::after{content:"\2212"}
 
   <!-- HOME -->
   <section class="screen on" id="s-home">
-    <div class="bar" style="padding-left:16px">
-      <h1 data-t="appName"></h1>
-      <button class="pill" id="langBtn">EN</button>
-      <button class="ib" data-help="home" aria-label="aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></button>
+    <div class="hero">
+      <div class="top">
+        <span class="sp"></span>
+        <button class="pill" id="langBtn" data-tip-t="tipLang">EN</button>
+        <button class="ib tip-l" data-help="home" data-tip-t="tipHelp" aria-label="aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></button>
+      </div>
+      <div class="words"><span class="kick" data-t="heroKick"></span><h1 data-t="appName"></h1><p class="hello" id="hello"></p></div>
+      <span class="credit" data-t="photoCredit"></span>
     </div>
     <div class="scroll">
-      <p class="hello" id="hello"></p>
       <button class="today" id="todayBtn"><span class="t"><small id="todayDate"></small><b id="todaySite"></b><small id="todayWho"></small></span><span class="pill" data-t="change"></span></button>
       <div class="tiles">
-        <button class="tile main" data-go="photo"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="3"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6.5 10 4.5h4l1.5 2"/></svg></span><span class="t"><b data-t="tPhoto"></b><span data-t="tPhotoD"></span></span></button>
+        <button class="tile main" data-go="photo"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="3"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6.5 10 4.5h4l1.5 2"/></svg></span><span class="t"><b data-t="tPhoto"></b><span data-t="tPhotoD"></span></span><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
         <button class="tile" data-go="tally"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg></span><span class="t"><b data-t="tTally"></b><span data-t="tTallyD"></span></span></button>
         <button class="tile" data-go="list"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17.5" r="1"/></svg></span><span class="t"><b data-t="tList"></b><span id="tListD"></span></span><span class="badge" id="listBadge">0</span></button>
-        <button class="tile" data-go="send"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12.5 20 5l-5.5 15-3-6.5z"/><path d="m11.5 13.5 3-3"/></svg></span><span class="t"><b data-t="tSend"></b><span id="tSendD"></span></span><span class="badge" id="sendBadge" style="display:none"></span></button>
+        <button class="tile wide" data-go="send"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12.5 20 5l-5.5 15-3-6.5z"/><path d="m11.5 13.5 3-3"/></svg></span><span class="t"><b data-t="tSend"></b><span id="tSendD"></span></span><span class="badge" id="sendBadge" style="display:none"></span></button>
       </div>
       <div class="links">
-        <button id="tutBtn"><svg viewBox="0 0 24 24"><path d="M5 4.5v15l13-7.5z"/></svg><span data-t="lTut"></span></button>
+        <button id="tutBtn"><svg viewBox="0 0 24 24"><path d="M6 4.5v15l12-7.5z"/></svg><span data-t="lTut"></span></button>
         <button data-help="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/></svg><span data-t="lHelp"></span></button>
         <button data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span data-t="lSettings"></span></button>
       </div>
@@ -244,40 +43,44 @@ details.more[open] summary::after{content:"\2212"}
   <!-- PHOTO -->
   <section class="screen" id="s-photo">
     <div class="bar">
-      <button class="ib" data-back aria-label="retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="ib" data-back data-tip-t="tipBack" aria-label="retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1 id="photoTitle" data-t="tPhoto"></h1>
-      <button class="ib" data-help="photo" aria-label="aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></button>
+      <button class="ib tip-l" data-help="photo" data-tip-t="tipHelp" aria-label="aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></button>
     </div>
     <div class="empty-photo" id="photoEmpty">
+      <span class="kick" data-t="pickKick"></span>
       <h2 data-t="pickH"></h2>
       <p data-t="pickP"></p>
       <label class="btn primary" for="fileIn" style="margin-top:12px"><span data-t="pickBtn"></span></label>
       <input type="file" id="fileIn" accept="image/*" hidden>
       <button class="btn text" id="tutBtn2" data-t="lTut"></button>
     </div>
-    <div id="photoWork" style="display:none;flex:1;min-height:0;flex-direction:column">
+    <div id="photoWork" class="work" style="display:none">
       <div class="viewer" id="viewer">
         <canvas id="cv"></canvas>
         <div class="count"><b class="num" id="hudN">0</b><span id="hudSp"></span><small id="hudEst" style="display:none"></small></div>
         <div class="vtools">
-          <button id="undoBtn" aria-label="annuler"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-          <button id="fitBtn" aria-label="recadrer"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-          <button id="moreBtn" aria-label="outils"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button>
+          <button class="zoom tip-up" id="zoomOut" data-tip-t="tipZoomOut" aria-label="-"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M16.5 16.5 20 20"/></svg></button>
+          <button class="zoom tip-up" id="zoomIn" data-tip-t="tipZoomIn" aria-label="+"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M16.5 16.5 20 20"/></svg></button>
+          <span class="sep"></span>
+          <button id="undoBtn" class="tip-up" data-tip-t="tipUndo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span data-t="vUndo"></span></button>
+          <button id="fitBtn" class="tip-up" data-tip-t="tipFit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-t="vFit"></span></button>
+          <button id="moreBtn" class="tip-up tip-l" data-tip-t="tipMore"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span data-t="vMore"></span></button>
         </div>
         <canvas id="loupe" class="loupe" width="300" height="300"></canvas>
         <div class="busy" id="busy"><span data-t="counting"></span></div>
       </div>
       <div class="stepcard" id="stepCard"></div>
-      <div style="height:calc(12px + env(safe-area-inset-bottom));flex:none"></div>
+      <div class="pad" style="height:calc(12px + env(safe-area-inset-bottom));flex:none"></div>
     </div>
   </section>
 
   <!-- TALLY -->
   <section class="screen" id="s-tally">
     <div class="bar">
-      <button class="ib" data-back aria-label="retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="ib" data-back data-tip-t="tipBack" aria-label="retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1 data-t="tTally"></h1>
-      <button class="ib" data-help="tally" aria-label="aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></button>
+      <button class="ib tip-l" data-help="tally" data-tip-t="tipHelp" aria-label="aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></button>
     </div>
     <div class="scroll" style="display:flex;flex-direction:column;gap:12px">
       <button class="sp-btn" id="spTally"><i></i><b></b><span></span></button>
@@ -292,7 +95,7 @@ details.more[open] summary::after{content:"\2212"}
   <!-- RECORDS -->
   <section class="screen" id="s-list">
     <div class="bar">
-      <button class="ib" data-back aria-label="retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="ib" data-back data-tip-t="tipBack" aria-label="retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1 data-t="tList"></h1>
     </div>
     <div class="scroll"><div class="totals" id="totals"></div><div id="listBody"></div></div>
@@ -301,9 +104,9 @@ details.more[open] summary::after{content:"\2212"}
   <!-- SEND -->
   <section class="screen" id="s-send">
     <div class="bar">
-      <button class="ib" data-back aria-label="retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="ib" data-back data-tip-t="tipBack" aria-label="retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1 data-t="tSend"></h1>
-      <button class="ib" data-help="send" aria-label="aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></button>
+      <button class="ib tip-l" data-help="send" data-tip-t="tipHelp" aria-label="aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></button>
     </div>
     <div class="scroll">
       <div class="card"><div class="status" id="sendStatus"></div></div>
@@ -331,18 +134,18 @@ details.more[open] summary::after{content:"\2212"}
   <!-- SETTINGS -->
   <section class="screen" id="s-settings">
     <div class="bar">
-      <button class="ib" data-back aria-label="retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="ib" data-back data-tip-t="tipBack" aria-label="retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1 data-t="lSettings"></h1>
     </div>
     <div class="scroll">
       <label class="field"><span data-t="fName"></span><input type="text" id="setName" autocomplete="name"><small data-t="fNameD"></small></label>
-      <div class="field"><span data-t="fLang"></span><div class="chips" id="setLang"><button data-v="fr">Français</button><button data-v="en">English</button></div></div>
+      <div class="field"><span data-t="fLang"></span><div class="chips" id="setLang"><button data-v="fr">Français</button><button data-v="wo">Wolof</button><button data-v="en">English</button></div></div>
       <div class="card" style="margin-bottom:16px">
         <div class="toggle"><span class="t"><b data-t="fLab"></b><span data-t="fLabD"></span></span><button class="switch" id="setLab" aria-label="labelling"></button></div>
       </div>
       <details class="more">
         <summary data-t="fAdvanced"></summary>
-        <label class="field"><span data-t="fUpload"></span><input type="url" id="setUpload" placeholder="https://script.google.com/macros/s/…/exec"><small data-t="fUploadD"></small></label>
+        <label class="field"><span data-t="fUpload"></span><input type="url" id="setUpload" placeholder="https://comptage-inbox.….workers.dev"><small data-t="fUploadD"></small></label>
         <div class="field"><span data-t="gridShare"></span><div class="chips" id="gridChips"><button data-v="0.1">10 %</button><button data-v="0.15">15 %</button><button data-v="0.2">20 %</button></div><small data-t="gridShareD"></small></div>
         <button class="btn line sm" id="replayIntro" data-t="replayIntro" style="margin-bottom:12px"></button>
         <button class="btn line sm danger" id="wipeBtn" data-t="wipe"></button>
@@ -354,16 +157,25 @@ details.more[open] summary::after{content:"\2212"}
 
 <!-- ONBOARDING -->
 <div class="intro" id="intro">
-  <div class="prog" id="introProg"><i></i><i></i><i></i><i></i></div>
-  <div class="pages" id="introPage"></div>
-  <div class="foot"><button class="btn primary" id="introNext"></button><button class="btn text" id="introSkip"></button></div>
+  <div class="side"></div>
+  <div class="main">
+    <div class="prog" id="introProg"><i></i><i></i><i></i><i></i></div>
+    <div class="pages" id="introPage"></div>
+    <div class="foot"><button class="btn primary" id="introNext"></button><button class="btn text" id="introSkip"></button></div>
+  </div>
 </div>
 
 <div class="scrim" id="scrim"></div>
 
+<!-- language -->
+<div class="sheet" id="langSheet">
+  <div class="sh"><h3>Langue, Làkk, Language</h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sb" id="langList"></div>
+</div>
+
 <!-- species -->
 <div class="sheet" id="spSheet">
-  <div class="sh"><h3 data-t="pickSp"></h3><button class="ib" data-close aria-label="fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sh"><h3 data-t="pickSp"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="sb" style="padding-top:0">
     <input type="search" id="spSearch" data-tp="spSearchPh" style="margin-bottom:4px">
     <div id="spResults"></div>
@@ -397,7 +209,7 @@ details.more[open] summary::after{content:"\2212"}
 
 <!-- edit a record -->
 <div class="sheet" id="editSheet">
-  <div class="sh"><h3 data-t="editTitle"></h3><button class="ib" data-close aria-label="fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sh"><h3 data-t="editTitle"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="sb">
     <div class="field"><span data-t="species"></span><button class="sp-btn" id="spEdit"><i></i><b></b><span></span></button></div>
     <label class="field"><span data-t="countL"></span><input type="number" inputmode="numeric" id="eCount"></label>
@@ -408,7 +220,7 @@ details.more[open] summary::after{content:"\2212"}
 
 <!-- photo tools -->
 <div class="sheet" id="toolsSheet">
-  <div class="sh"><h3 data-t="toolsH"></h3><button class="ib" data-close aria-label="fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sh"><h3 data-t="toolsH"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="sb">
     <div class="list" style="margin-bottom:16px">
       <button class="dl" id="tClearDots"><span class="t"><b data-t="tClearDots"></b><span data-t="tClearDotsD"></span></span></button>
@@ -425,7 +237,7 @@ details.more[open] summary::after{content:"\2212"}
 
 <!-- help -->
 <div class="sheet" id="helpSheet">
-  <div class="sh"><h3 data-t="lHelp"></h3><button class="ib" data-close aria-label="fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sh"><h3 data-t="lHelp"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="sb" id="helpBody"></div>
 </div>
 
@@ -441,8 +253,8 @@ const CONFIG = {{CONFIG}};      // from config.json at build time: where to send
 /* ---------- words (French first, English second) ---------- */
 const T = {
 fr:{
-appName:"Comptage Djoudj", hello:"Bonjour {n}", helloAnon:"Bonjour", change:"Modifier", today:"Aujourd'hui", chooseSite:"Choisir le site", dotsBy:"Points par {n}",
-tPhoto:"Pointer une photo", tPhotoD:"Une photo prise sur le terrain", tTally:"Compter à la main", tTallyD:"Compteur +1, sans photo", tList:"Mes relevés", tSend:"Envoyer", lTut:"Exemple guidé (2 minutes)", lHelp:"Aide", lSettings:"Réglages",
+appName:"Comptage Djoudj", heroKick:"Recensement des oiseaux d'eau", photoCredit:"Pélicans blancs, vue de drone", pickKick:"Pointer une photo", tipLang:"Langue : français, wolof, english", tipHelp:"Aide sur cet écran", tipBack:"Retour", tipClose:"Fermer", tipUndo:"Annuler le dernier geste (Z)", tipFit:"Voir toute la photo (F)", tipMore:"Plus d'outils : effacer, recommencer, autre photo", tipZoomIn:"Zoomer (+)", tipZoomOut:"Dézoomer (−)", vUndo:"Annuler", vFit:"Recadrer", vMore:"Outils", keysH:"Raccourcis clavier", keysL:"<kbd>Z</kbd> annuler <kbd>F</kbd> toute la photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>Espace</kbd> + glisser : déplacer", legFound:"Oiseau pointé", legMissed:"Oiseau oublié", legExtra:"Point en trop", tutTruthNote:"Les cercles jaunes montrent les oiseaux sans point. Zoomez pour les voir.", hello:"Bonjour {n}", helloAnon:"Bonjour", change:"Modifier", today:"Aujourd'hui", chooseSite:"Choisir le site", dotsBy:"Points par {n}",
+tPhoto:"Pointer une photo", tPhotoD:"Une photo prise sur le terrain", tTally:"Compter à la main", tTallyD:"Compteur +1, sans photo", tList:"Mes relevés", tSend:"Envoyer", lTut:"Exemple guidé", lHelp:"Aide", lSettings:"Réglages",
 listD:"{n} relevés aujourd'hui", listD0:"Rien pour l'instant", sendDok:"Tout est envoyé", sendDwait:"{n} en attente d'envoi", sendDoff:"Envoi par fichier",
 pickH:"Choisissez une photo du groupe", pickP:"Ouvrez une photo prise dans le bateau ou à pied. Une photo par groupe d'oiseaux.", pickBtn:"Ouvrir une photo",
 counting:"Comptage…", stepOf:"Étape {a} sur {b}",
@@ -454,14 +266,14 @@ s5H:"Touchez chaque oiseau", s5Hsq:"Touchez chaque oiseau dans les carrés jaune
 s6H:"Vérifiez et enregistrez", dotsL:"Points posés", estL:"Total estimé", eyeL:"Votre comptage au carnet (facultatif)", eyeD:"Le nombre noté sur le terrain, avant de pointer. Il ne sert qu'à comparer.", promise:"J'ai pointé chaque oiseau {where}", whereSq:"dans les carrés", whereAll:"de la photo", save:"Enregistrer", back:"Retour",
 s7H:"Enregistré", s7P:"{n} {sp}. D'autres espèces sur cette photo ?", another:"Autre espèce sur cette photo", newPhoto:"Nouvelle photo", home:"Accueil",
 tutTap:"Touchez 5 oiseaux", tutTapP:"Touchez la tête de chaque oiseau. Un point orange apparaît. ({n} sur 5)", tutDel:"Effacez un point", tutDelP:"Touchez un des points orange : il disparaît. C'est ainsi qu'on corrige une erreur.", tutZoom:"Les oiseaux collés : la loupe", tutZoomP:"Là où les oiseaux se touchent, maintenez le doigt immobile : une loupe apparaît, visez la tête avec la croix, levez le doigt. Pointez tous les oiseaux, puis touchez J'ai fini.",
-tutEnd:"Bravo, vous savez pointer", tutEndP:"Dans l'exemple, rien n'est enregistré. Il y avait {n} oiseaux ; vous en avez pointé {m}. En vrai, chaque relevé part dans la fiche officielle.", tutBadge:"Exemple", tutSite:"Exemple (non enregistré)",
+tutEnd:"Bravo, vous savez pointer", tutEndP:"Cette vraie photo compte {n} pélicans. Vous en avez trouvé {f}, oublié {miss}, et mis {x} point(s) en trop. Rien n'est enregistré dans l'exemple ; en vrai, chaque relevé part dans la fiche officielle.", tutBadge:"Exemple", tutSite:"Exemple (non enregistré)",
 toolsH:"Outils", tClearDots:"Effacer mes points", tClearDotsD:"Pour l'espèce en cours, sur cette photo", tRestart:"Recommencer les étapes", tRestartD:"Taille, contour et carrés", tNewPhoto:"Changer de photo", tNewPhotoD:"Abandonner cette photo",
 detSettings:"Réglages de détection", sens:"Sensibilité", birdsAre:"Les oiseaux sont", pAuto:"Auto", pLight:"Clairs", pDark:"Sombres",
 isEstimate:"C'est une estimation, pas un comptage exact", species:"Espèce", countL:"Nombre", qualityL:"Qualité",
 emptyList:"Aucun relevé pour l'instant.", emptyListP:"Les relevés apparaissent ici dès que vous enregistrez une photo ou un comptage.", birds:"oiseaux", speciesN:"espèces", records:"relevés", srcPhoto:"photo", srcTally:"à la main", srcBlock:"carrés",
 files:"Fichiers", xIWC:"Fiche IWC (Excel)", xIWCd:"Votre formulaire officiel, feuille Counts remplie", otherFormats:"Autres formats", xCSV:"Tableau CSV", xCSVd:"Les mêmes 18 colonnes", xZIP:"Photos et points", xZIPd:"Pour entraîner et vérifier le modèle", xJSON:"Sauvegarde", xJSONd:"Pour réunir plusieurs téléphones", xImport:"Importer des sauvegardes", xImportd:"Ajoute les relevés d'autres téléphones", previewH:"Aperçu de la feuille Counts",
 sendNow:"Envoyer maintenant", sendNoUrl:"Partager la fiche IWC", stOk:"Tout est envoyé", stOkD:"Dernier envoi : {d}", stWait:"{n} photos et relevés en attente", stWaitD:"L'envoi se fait tout seul dès qu'il y a du réseau.", stOff:"Envoi automatique non réglé", stOffD:"Partagez la fiche IWC par WhatsApp ou e-mail. Le responsable peut régler l'envoi dans Réglages.", stSending:"Envoi en cours…", stFail:"Pas de réseau pour l'instant. Rien n'est perdu : nouvel essai automatique.",
-learnH:"L'outil apprend", learnP:"{d} points reçus de toute l'équipe. {g}", learnG:"Prochaine étape quand il y aura 1 000 points sur 30 photos et 5 journées.",
+learnH:"L'outil apprend", learnP:"{d} points reçus de toute l'équipe. {g}", storeP:"Boîte d'envoi : {u} Mo utilisés sur {l} Mo gratuits.", storePruned:"{p} anciennes photos retirées de la boîte après copie ; tous leurs points sont gardés.", learnG:"Prochaine étape quand il y aura 1 000 points sur 30 photos et 5 journées.",
 fName:"Votre nom ou vos initiales", fNameD:"Il accompagne vos points, pour savoir qui a pointé quoi.", fLang:"Langue", fLab:"Période d'apprentissage", fLabD:"L'outil ne propose aucun point : vous pointez chaque oiseau, et ces points lui apprennent à reconnaître les oiseaux de Djoudj. À laisser activé tant que le responsable ne dit pas le contraire.",
 fAdvanced:"Pour le responsable", fUpload:"Adresse d'envoi", fUploadD:"Fournie par le responsable du projet. Vide : envoi par fichier seulement.", fToken:"Clé d'envoi", gridShare:"Part du groupe dans les carrés", gridShareD:"15 % convient à la plupart des groupes.", replayIntro:"Revoir l'introduction", wipe:"Tout effacer sur ce téléphone", confirmWipe:"Effacer tous les relevés et photos de ce téléphone ? Ceux déjà envoyés restent à l'abri.",
 privacy:"Tout reste sur ce téléphone tant que rien n'est envoyé. Les photos et points sont envoyés au projet de suivi des oiseaux, pas ailleurs.",
@@ -480,8 +292,8 @@ tally:[["Quand compter à la main ?","Quand il n'y a pas de photo utilisable : u
 send:[["Où partent les données ?","Au projet de suivi (Wetlands International et la DPN). Les photos servent seulement à entraîner et vérifier l'outil."],["Rien ne part","Vérifiez le réseau. Les données restent sur le téléphone jusqu'à ce que l'envoi réussisse."],["Je dois rendre la fiche aujourd'hui","Touchez « Fiche IWC (Excel) » : le fichier peut être partagé par WhatsApp ou e-mail."]]
 }},
 en:{
-appName:"Djoudj Count", hello:"Hello {n}", helloAnon:"Hello", change:"Change", today:"Today", chooseSite:"Choose the site", dotsBy:"Dots by {n}",
-tPhoto:"Dot a photo", tPhotoD:"A photo taken in the field", tTally:"Count by hand", tTallyD:"A +1 counter, no photo", tList:"My records", tSend:"Send", lTut:"Guided example (2 minutes)", lHelp:"Help", lSettings:"Settings",
+appName:"Djoudj Count", heroKick:"Waterbird census", photoCredit:"White pelicans, drone view", pickKick:"Dot a photo", tipLang:"Language: français, wolof, english", tipHelp:"Help for this screen", tipBack:"Back", tipClose:"Close", tipUndo:"Undo the last action (Z)", tipFit:"See the whole photo (F)", tipMore:"More tools: clear, restart, another photo", tipZoomIn:"Zoom in (+)", tipZoomOut:"Zoom out (−)", vUndo:"Undo", vFit:"Fit", vMore:"Tools", keysH:"Keyboard shortcuts", keysL:"<kbd>Z</kbd> undo <kbd>F</kbd> whole photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>Space</kbd> + drag: move", legFound:"Bird dotted", legMissed:"Bird missed", legExtra:"Extra dot", tutTruthNote:"Yellow rings show birds with no dot. Zoom in to see them.", hello:"Hello {n}", helloAnon:"Hello", change:"Change", today:"Today", chooseSite:"Choose the site", dotsBy:"Dots by {n}",
+tPhoto:"Dot a photo", tPhotoD:"A photo taken in the field", tTally:"Count by hand", tTallyD:"A +1 counter, no photo", tList:"My records", tSend:"Send", lTut:"Guided example", lHelp:"Help", lSettings:"Settings",
 listD:"{n} records today", listD0:"Nothing yet", sendDok:"Everything sent", sendDwait:"{n} waiting to be sent", sendDoff:"Send by file",
 pickH:"Choose a photo of the flock", pickP:"Open a photo taken from the boat or on foot. One photo per flock.", pickBtn:"Open a photo",
 counting:"Counting…", stepOf:"Step {a} of {b}",
@@ -493,14 +305,14 @@ s5H:"Tap every bird", s5Hsq:"Tap every bird inside the yellow squares", s5P:"One
 s6H:"Check and save", dotsL:"Dots placed", estL:"Estimated total", eyeL:"Your field notebook count (optional)", eyeD:"The number written in the field, before dotting. Only used for comparison.", promise:"I dotted every bird {where}", whereSq:"inside the squares", whereAll:"in the photo", save:"Save", back:"Back",
 s7H:"Saved", s7P:"{n} {sp}. Other species in this photo?", another:"Another species in this photo", newPhoto:"New photo", home:"Home",
 tutTap:"Tap 5 birds", tutTapP:"Tap the head of each bird. An orange dot appears. ({n} of 5)", tutDel:"Remove a dot", tutDelP:"Tap one of the orange dots: it disappears. That is how you fix a mistake.", tutZoom:"Touching birds: the magnifier", tutZoomP:"Where birds touch, hold your finger still: a magnifier appears, aim at the head with the cross, lift your finger. Dot every bird, then tap I'm done.",
-tutEnd:"Well done, you can dot", tutEndP:"Nothing is saved in the example. There were {n} birds; you dotted {m}. For real, each record goes into the official sheet.", tutBadge:"Example", tutSite:"Example (not saved)",
+tutEnd:"Well done, you can dot", tutEndP:"This real photo holds {n} pelicans. You found {f}, missed {miss}, and placed {x} extra dot(s). Nothing is saved in the example; for real, each record goes into the official sheet.", tutBadge:"Example", tutSite:"Example (not saved)",
 toolsH:"Tools", tClearDots:"Clear my dots", tClearDotsD:"For the current species, on this photo", tRestart:"Restart the steps", tRestartD:"Size, outline and squares", tNewPhoto:"Change photo", tNewPhotoD:"Leave this photo",
 detSettings:"Detection settings", sens:"Sensitivity", birdsAre:"Birds are", pAuto:"Auto", pLight:"Light", pDark:"Dark",
 isEstimate:"This is an estimate, not an exact count", species:"Species", countL:"Number", qualityL:"Quality",
 emptyList:"No records yet.", emptyListP:"Records appear here as soon as you save a photo or a count.", birds:"birds", speciesN:"species", records:"records", srcPhoto:"photo", srcTally:"by hand", srcBlock:"squares",
 files:"Files", xIWC:"IWC sheet (Excel)", xIWCd:"Your official form, Counts sheet filled", otherFormats:"Other formats", xCSV:"CSV table", xCSVd:"The same 18 columns", xZIP:"Photos and dots", xZIPd:"To train and check the model", xJSON:"Backup", xJSONd:"To combine several phones", xImport:"Import backups", xImportd:"Adds records from other phones", previewH:"Counts sheet preview",
 sendNow:"Send now", sendNoUrl:"Share the IWC sheet", stOk:"Everything is sent", stOkD:"Last sent: {d}", stWait:"{n} photos and records waiting", stWaitD:"Sending happens by itself as soon as there is signal.", stOff:"Automatic sending not set up", stOffD:"Share the IWC sheet by WhatsApp or email. The project lead can set up sending in Settings.", stSending:"Sending…", stFail:"No signal for now. Nothing is lost: it will try again by itself.",
-learnH:"The tool is learning", learnP:"{d} dots received from the whole team. {g}", learnG:"Next stage when there are 1,000 dots on 30 photos over 5 days.",
+learnH:"The tool is learning", learnP:"{d} dots received from the whole team. {g}", storeP:"Inbox: {u} MB used of {l} MB free.", storePruned:"{p} old photos removed from the inbox after copying; all their dots are kept.", learnG:"Next stage when there are 1,000 dots on 30 photos over 5 days.",
 fName:"Your name or initials", fNameD:"It goes with your dots, so we know who dotted what.", fLang:"Language", fLab:"Learning period", fLabD:"The tool suggests no dots: you dot every bird, and those dots teach it the birds of Djoudj. Leave it on until the project lead says otherwise.",
 fAdvanced:"For the project lead", fUpload:"Sending address", fUploadD:"Given by the project lead. Empty: send by file only.", fToken:"Sending key", gridShare:"Share of the flock in squares", gridShareD:"15% suits most flocks.", replayIntro:"Show the introduction again", wipe:"Erase everything on this phone", confirmWipe:"Erase all records and photos on this phone? Anything already sent stays safe.",
 privacy:"Everything stays on this phone until it is sent. Photos and dots go to the bird monitoring project, nowhere else.",
@@ -522,9 +334,12 @@ send:[["Where does the data go?","To the monitoring project (Wetlands Internatio
 /* ---------- small helpers ---------- */
 function $(s, r = document){ return r.querySelector(s); }
 function ls(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){ return null; } }
-let LANG = ls("flock.lang") || "fr";
+T.wo = {{WO}};   // Wolof: a cross-checked draft (i18n/wo_notes.md); any missing word falls back to French
+const LANGS = [["fr", "Français"], ["wo", "Wolof"], ["en", "English"]];
+let LANG = ls("flock.lang") || "fr"; if (!T[LANG]) LANG = "fr";
+const FRISH = () => LANG !== "en";   // species names, IWC labels and dates stay French in Wolof, as rangers use them
 const t = (k, v) => { let s = (T[LANG][k] ?? T.fr[k] ?? k); if (v) for (const x in v) s = s.split("{" + x + "}").join(v[x]); return s; };
-const fmt = n => Number(n).toLocaleString(LANG === "fr" ? "fr-FR" : "en-US");
+const fmt = n => Number(n).toLocaleString(FRISH() ? "fr-FR" : "en-US");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&apos;" }[c]));
 function toast(msg){ const e = $("#toast"); e.textContent = msg; e.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => e.classList.remove("on"), 2000); }
@@ -532,7 +347,8 @@ function applyLang(){
   document.documentElement.lang = LANG;
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
   document.querySelectorAll("[data-tp]").forEach(e => e.placeholder = t(e.dataset.tp));
-  $("#langBtn").textContent = LANG === "fr" ? "EN" : "FR";
+  document.querySelectorAll("[data-tip-t]").forEach(e => { e.dataset.tip = t(e.dataset.tipT); e.setAttribute("aria-label", t(e.dataset.tipT)); });
+  $("#langBtn").textContent = LANG.toUpperCase();
   document.querySelectorAll("#setLang button").forEach(b => b.classList.toggle("on", b.dataset.v === LANG));
 }
 /* ---------- species ---------- */
@@ -541,7 +357,7 @@ const BYCODE = {}; SPECIES.forEach(s => { if (!BYCODE[s.code]) BYCODE[s.code] = 
 const DJOUDJ = ["ANAAC","DENVI","PELON","PHOMI","PHORO","NYCNY","ANAQU","ANACL","DENBI","PLEGA","SARME","PELRU","PHAAF","PHACA","ANHRU","LIMLI","PHIPU","HIMHI","RECAV","PLALE","PLEFA","THRAE","ARDCI","ARDPU","EGRAL","EGRGA","MYCIB","STECA","LARGE","LARCI"];
 const UNID = ["DUCKS","DENDR","PELEC","PHOEN","PHALA","ARDEI","EGRET","IBISE","WADER","CALID","TRING","LIMOS","GULTE","TERNS"];
 const PALETTE = ["#ff5a36","#2f8cff","#ffbf1f","#b24bff","#00b894","#ff3d8b","#7bd000","#00c2d1"];
-const spName = c => { const s = BYCODE[c]; return s ? (LANG === "fr" ? s.fr : s.en) : c; };
+const spName = c => { const s = BYCODE[c]; return s ? (FRISH() ? s.fr : s.en) : c; };
 /* ---------- what the phone remembers ---------- */
 const DEF_VISIT = () => ({ site:"", code:"", parent:"Parc national des oiseaux du Djoudj", region:"Saint-Louis", date:new Date().toISOString().slice(0,10), isNew:false, lat:null, lon:null, method:["B","T"], countType:"W", coverage:"U", water:"U", ice:"N", tidal:"N", weather:"U", disturbed:"U", part:"" });
 let VISIT = Object.assign(DEF_VISIT(), JSON.parse(ls("flock.visit") || "{}"));
@@ -592,7 +408,7 @@ document.addEventListener("click", e => {
 function openSheet(s){ $("#scrim").classList.add("on"); $(s).classList.add("on"); }
 function closeSheets(){ $("#scrim").classList.remove("on"); document.querySelectorAll(".sheet").forEach(s => s.classList.remove("on")); }
 $("#scrim").onclick = closeSheets;
-function openHelp(k){ $("#helpBody").innerHTML = (T[LANG].help[k] || T[LANG].help.home).map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join(""); openSheet("#helpSheet"); }
+function openHelp(k){ $("#helpBody").innerHTML = ((T[LANG].help || T.fr.help)[k] || T.fr.help[k] || T.fr.help.home).map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join(""); openSheet("#helpSheet"); }
 
 /* ---------- home ---------- */
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -612,17 +428,15 @@ function renderHome(){
 $("#todayBtn").onclick = openVisit;
 
 /* ---------- first run: four short pages ---------- */
-const ART = `<svg class="art" viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8a8e"/><stop offset="1" stop-color="#2c4a52"/></linearGradient></defs><rect width="320" height="58" fill="#dfe5e1"/><path d="M0 52 Q40 44 80 50 T160 48 T240 51 T320 47 V60 H0Z" fill="#5f6b45"/><rect y="58" width="320" height="112" fill="url(#w)"/>${
-  [[70,92],[96,88],[120,98],[146,90],[170,100],[196,92],[222,99],[110,118],[138,124],[164,116],[190,122],[216,118],[244,108],[84,110],[256,128]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="5.5" fill="#f5f3ec"/><ellipse cx="${x + 7}" cy="${y - 5}" rx="3" ry="2.8" fill="#f5f3ec"/>` + (i < 9 ? `<circle cx="${x}" cy="${y}" r="3.6" fill="#ff5a36" stroke="#fff" stroke-width="1.2"/>` : "")).join("")
-}</svg>`;
+const ART = `<div class="art">${[[54,30],[60,44],[66,22],[72,38],[80,52],[86,30],[63,62],[76,70]].map(([x, y]) => `<i style="left:${x}%;top:${y}%"></i>`).join("")}</div>`;
 const WHY = () => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px">${[[true, t("whyOk")], [false, t("whyMiss")]].map(([d, l]) => `<div class="card" style="text-align:center;padding:16px 12px"><svg viewBox="0 0 120 70" width="100%" height="70"><rect width="120" height="70" rx="10" fill="#3d5a60"/><ellipse cx="58" cy="40" rx="22" ry="12" fill="#f5f3ec"/><ellipse cx="76" cy="27" rx="7" ry="6.5" fill="#f5f3ec"/><rect x="81" y="25" width="16" height="4" rx="2" fill="#e9a23b"/>${d ? `<circle cx="58" cy="40" r="7" fill="#ff5a36" stroke="#fff" stroke-width="2.5"/>` : ""}</svg><p style="font-size:16px;margin-top:8px;color:var(--ink)">${l}</p></div>`).join("")}</div>`;
 let IP = 0;
 function renderIntro(){
   const pages = [
-    () => `${ART}<h2>${t("i1H")}</h2><p>${t("i1P")}</p>`,
+    () => `${ART}<div class="kick">${t("heroKick")}</div><h2>${t("i1H")}</h2><p>${t("i1P")}</p>`,
     () => `<h2>${t("i2H")}</h2><div class="day"><div><em>1</em><span><b>${t("d1")}</b><span>${t("d1d")}</span></span></div><div><em>2</em><span><b>${t("d2")}</b><span>${t("d2d")}</span></span></div><div><em>3</em><span><b>${t("d3")}</b><span>${t("d3d")}</span></span></div></div>`,
     () => `<h2>${t("i3H")}</h2><p>${t("i3P")}</p>${WHY()}`,
-    () => `<h2>${t("i4H")}</h2><p style="margin-bottom:20px">${t("i4P")}</p><input type="text" id="introName" autocomplete="name" value="${esc(PREFS.name)}" placeholder="${LANG === "fr" ? "ex. Mamadou Sow" : "e.g. Mamadou Sow"}">`
+    () => `<h2>${t("i4H")}</h2><p style="margin-bottom:20px">${t("i4P")}</p><input type="text" id="introName" autocomplete="name" value="${esc(PREFS.name)}" placeholder="${FRISH() ? "ex. Mamadou Sow" : "e.g. Mamadou Sow"}">`
   ];
   $("#introPage").innerHTML = pages[IP]();
   document.querySelectorAll("#introProg i").forEach((x, i) => x.classList.toggle("on", i <= IP));
@@ -660,6 +474,8 @@ function paint(){
   if (V.drag && V.drag.rect) rect(V.drag.rect, V.mode === "size" ? "#f2b705" : "#fff", true);
   const rad = dotRadius();
   const order = classesInPhoto();
+  if (V.tutRings && F.tut){ ctx.save(); ctx.lineWidth = 3 * px; ctx.strokeStyle = "#f5b400"; for (const [x, y] of V.tutRings.miss){ ctx.beginPath(); ctx.arc(x, y, V.tutRings.r, 0, 6.2832); ctx.stroke(); }
+    ctx.strokeStyle = "#fff"; ctx.setLineDash([5 * px, 4 * px]); for (const [x, y] of V.tutRings.extra){ ctx.beginPath(); ctx.arc(x, y, rad * 2.2, 0, 6.2832); ctx.stroke(); } ctx.restore(); }
   for (const p of V.pts){ ctx.beginPath(); ctx.arc(p[0], p[1], rad, 0, 6.2832); ctx.fillStyle = PALETTE[order.indexOf(p[2]) % PALETTE.length]; ctx.fill(); ctx.lineWidth = 1.4 * px; ctx.strokeStyle = "#fff"; ctx.stroke(); }
 }
 function classesInPhoto(){ const s = [ACTIVE]; for (const p of V.pts) if (!s.includes(p[2])) s.push(p[2]); return s; }
@@ -673,6 +489,7 @@ cv.addEventListener("pointerdown", e => {
   else if (pointers.size === 1){
     gesture = { type:"tap", moved:false }; if (V.mode === "zone" || V.mode === "size"){ const [ix, iy] = toImg(e.offsetX, e.offsetY); V.drag = { ix, iy, rect:null }; }
     // in a clump the finger hides the bird: holding still for a quarter second opens a magnifier with a crosshair
+    if (SPACE){ gesture.moved = true; V.drag = null; return; }
     if (V.mode === "edit"){ const g = gesture; g.hold = setTimeout(() => { if (gesture === g && !g.moved){ g.loupe = true; showLoupe(e.offsetX, e.offsetY); if (navigator.vibrate) navigator.vibrate(10); } }, 250); }
   }
   else if (gesture) { clearTimeout(gesture.hold); hideLoupe(); }
@@ -765,7 +582,7 @@ async function loadImage(src, truth, srcHash){
   const sc = Math.min(1, (PREFS.lab ? 4096 : 1600) / Math.max(img.naturalWidth, img.naturalHeight));
   const W = Math.round(img.naturalWidth * sc), H = Math.round(img.naturalHeight * sc);
   const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently:true }); x.drawImage(img, 0, 0, W, H);
-  Object.assign(V, { img:c, W, H, data:x.getImageData(0, 0, W, H).data, pts:[], labels:[], cache:null, zone:null, sample:null, birdArea:0, sizeBox:null, undo:[], truth:truth || 0, photoId:uid(), t0:Date.now(), userZoom:false, srcHash:srcHash || null, origW:img.naturalWidth, origH:img.naturalHeight });
+  Object.assign(V, { img:c, W, H, data:x.getImageData(0, 0, W, H).data, pts:[], labels:[], cache:null, zone:null, sample:null, birdArea:0, sizeBox:null, undo:[], truth:truth || 0, photoId:uid(), t0:Date.now(), userZoom:false, srcHash:srcHash || null, origW:img.naturalWidth, origH:img.naturalHeight, tutRings:null });
   $("#photoEmpty").style.display = "none"; $("#photoWork").style.display = "flex";
   Object.assign(F, { many:false, promise:false, savedN:0 });
   requestAnimationFrame(() => { sizeCanvas(); fit(); });
@@ -810,7 +627,7 @@ function setStep(s){
   refreshCount(); renderStep(); draw();
 }
 function renderStep(){
-  const S = STEPS(), i = S.indexOf(F.step), k = i >= 0 ? `<div class="k">${t("stepOf", { a:i + 1, b:S.length })}</div>` : "";
+  const S = STEPS(), i = S.indexOf(F.step), k = i >= 0 ? `<div class="k"><span>${t("stepOf", { a:i + 1, b:S.length })}</span><span class="pips">${S.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</span></div>` : "";
   const card = $("#stepCard"); card.classList.toggle("coach", !!F.tut && F.step === "dot");
   const est = sampleEstimate(), n = activeCount();
   if (F.step === "species"){
@@ -829,7 +646,7 @@ function renderStep(){
   } else if (F.step === "dot"){
     const tut = F.tut ? tutCard() : null;
     const h = tut ? tut.h : t(V.sample ? "s5Hsq" : "s5H"), p = tut ? tut.p : t(PREFS.lab ? "s5P" : "s5Pa");
-    card.innerHTML = `${tut ? `<div class="k">${t("tutBadge")}</div>` : k}<h3>${h}</h3><p>${p}</p><div class="dotsbar">${!PREFS.lab && !F.tut ? `<button class="btn line sm" id="stRe" style="flex:0 0 auto;width:auto">${t("recount")}</button>` : ""}<button class="btn primary" id="stDone" ${(tut && !tut.canFinish) || (!n && !V.sample) ? "disabled" : ""}>${t("finished")}</button></div>`;
+    card.innerHTML = `${tut ? `<div class="k">${t("tutBadge")}</div>` : k}<h3>${h}</h3><p>${p}</p><div class="dotsbar">${!PREFS.lab && !F.tut ? `<button class="btn line sm" id="stRe" style="flex:0 0 auto;width:auto">${t("recount")}</button>` : ""}<button class="btn primary" id="stDone" ${(tut && !tut.canFinish) || (!n && !V.sample) ? "disabled" : ""}>${t("finished")}</button></div><div class="keys"><b>${t("keysH")}</b><br>${t("keysL")}</div>`;
     if ($("#stRe")) $("#stRe").onclick = () => { pushUndo(); V.pts = V.pts.filter(p => p[2] !== ACTIVE); autoCount(); };
     $("#stDone").onclick = () => F.tut ? tutFinish() : setStep("check");
   } else if (F.step === "check"){
@@ -877,6 +694,22 @@ $("#fileIn").onchange = async e => {
 };
 $("#undoBtn").onclick = undo; $("#fitBtn").onclick = () => { V.userZoom = false; fit(); };
 $("#moreBtn").onclick = () => { $("#assistTools").style.display = PREFS.lab ? "none" : ""; openSheet("#toolsSheet"); };
+/* laptops: zoom buttons and keyboard shortcuts (Z undo, F fit, + and - zoom, space + drag pans, Escape closes a panel) */
+function zoomBy(f){ if (!V.img) return; const r = $("#viewer").getBoundingClientRect(), cx = r.width / 2, cy = r.height / 2, ns = Math.max(0.05, Math.min(40, V.s * f)); V.tx = cx - (cx - V.tx) * ns / V.s; V.ty = cy - (cy - V.ty) * ns / V.s; V.s = ns; V.userZoom = true; tutEvent("zoom"); draw(); }
+$("#zoomIn").onclick = () => zoomBy(1.5); $("#zoomOut").onclick = () => zoomBy(1 / 1.5);
+let SPACE = false;
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input,select,textarea")) return;
+  if (e.key === "Escape"){ closeSheets(); return; }
+  if (!$("#s-photo").classList.contains("on") || !V.img) return;
+  const k = e.key.toLowerCase();
+  if ((k === "z" && !e.shiftKey) || ((e.ctrlKey || e.metaKey) && k === "z")){ e.preventDefault(); undo(); }
+  else if (k === "f"){ V.userZoom = false; fit(); }
+  else if (k === "+" || k === "="){ zoomBy(1.4); }
+  else if (k === "-" || k === "_"){ zoomBy(1 / 1.4); }
+  else if (k === " "){ e.preventDefault(); SPACE = true; cv.style.cursor = "grab"; }
+});
+document.addEventListener("keyup", e => { if (e.key === " "){ SPACE = false; cv.style.cursor = ""; } });
 $("#tClearDots").onclick = () => { pushUndo(); V.pts = V.pts.filter(p => p[2] !== ACTIVE); V.labels = V.labels.filter(l => l.c !== ACTIVE); refreshCount(); draw(); closeSheets(); if (F.step === "dot") renderStep(); };
 $("#tRestart").onclick = () => { pushUndo(); Object.assign(V, { zone:null, sample:null, birdArea:0, sizeBox:null }); V.pts = V.pts.filter(p => p[2] !== ACTIVE); closeSheets(); setStep("species"); };
 $("#tNewPhoto").onclick = () => { if (activeCount() && F.step !== "saved" && !confirm(t("confirmNew"))) return; closeSheets(); closePhoto(); };
@@ -885,12 +718,13 @@ $("#polChips").onclick = e => { const b = e.target.closest("button"); if (!b) re
 /* the step card changes height between steps, which resizes the photo area: keep the drawing in step with it */
 new ResizeObserver(() => { if (!V.img) return; sizeCanvas(); if (!V.userZoom) fit(); }).observe($("#viewer"));
 
-/* ---------- guided example: a small flock drawn on the phone, nothing saved ---------- */
+const TUT = Object.assign({ url:"data:image/jpeg;base64,{{TUTJPG}}", w:{{TUTW}} }, {{TUTJSON}});   // a real drone photo of a white pelican colony; every bird placed by hand
+/* ---------- guided example: a real photo of 36 pelicans, nothing saved; at the end, missed birds get yellow rings ---------- */
 function startTutorial(){
-  const d = makeDemo({ small:true }); go("photo");
-  F.tut = { stage:"tap", adds:0, removed:false, zoomed:false, truth:d.n };
+  go("photo"); V.tutRings = null;
+  F.tut = { stage:"tap", adds:0, removed:false, zoomed:false, truth:TUT.pos.length };
   $("#photoTitle").textContent = t("lTut");
-  loadImage(d.url, d.n).then(() => { V.birdArea = 0; ACTIVE = ACTIVE || "PELON"; setStep("species"); });
+  loadImage(TUT.url, TUT.pos.length).then(() => { V.birdArea = 0; ACTIVE = ACTIVE || "PELON"; setStep("species"); });
 }
 function tutCard(){
   const s = F.tut;
@@ -906,9 +740,17 @@ function tutEvent(ev){
   renderStep();
 }
 function tutFinish(){
-  const m = activeCount(), n = F.tut.truth;
+  // match each hand-placed pelican to the nearest unused dot within one bird radius
+  const R = TUT.birdR * (V.W / TUT.w), dots = V.pts.filter(p => p[2] === ACTIVE).map(p => ({ x:p[0], y:p[1], used:false })), miss = [];
+  for (const [bx, by] of TUT.pos.map(([x, y]) => [x * V.W / TUT.w, y * V.W / TUT.w])){
+    let best = null, bd = R;
+    for (const d of dots) if (!d.used){ const dd = Math.hypot(d.x - bx, d.y - by); if (dd < bd){ bd = dd; best = d; } }
+    if (best) best.used = true; else miss.push([bx, by]);
+  }
+  const n = TUT.pos.length, f = n - miss.length, x = dots.filter(d => !d.used).length;
+  V.sizeBox = null; V.tutRings = { miss, extra:dots.filter(d => !d.used).map(d => [d.x, d.y]), r:R }; V.userZoom = false; fit();
   $("#stepCard").classList.remove("coach");
-  $("#stepCard").innerHTML = `<div class="k">${t("tutBadge")}</div><h3>${t("tutEnd")}</h3><p>${t("tutEndP", { n, m })}</p><div class="acts"><label class="btn primary" for="fileIn">${t("pickBtn")}</label><button class="btn line" id="tutHome">${t("home")}</button></div>`;
+  $("#stepCard").innerHTML = `<div class="k">${t("tutBadge")}</div><h3>${t("tutEnd")}</h3><p>${t("tutEndP", { n, f, miss:miss.length, x })}</p>${miss.length ? `<p>${t("tutTruthNote")}</p>` : ""}<div class="legend"><span><i style="background:var(--dot)"></i>${t("legFound")}</span><span><i style="border:3px solid var(--sun)"></i>${t("legMissed")}</span><span><i style="border:2px dashed var(--ink)"></i>${t("legExtra")}</span></div><div class="acts"><label class="btn primary" for="fileIn">${t("pickBtn")}</label><button class="btn line" id="tutHome">${t("home")}</button></div>`;
   $("#tutHome").onclick = () => { closePhoto(); go("home"); };
   F.step = "tutdone"; V.mode = "view";
 }
@@ -919,7 +761,7 @@ let spTarget = null;
 function openSpecies(target){ spTarget = target; $("#spSearch").value = ""; renderSpecies(""); openSheet("#spSheet"); }
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function renderSpecies(q){
-  const row = s => `<button class="sp-row" data-code="${s.code}"><span class="t"><b>${esc(LANG === "fr" ? s.fr : s.en)}</b><i>${esc(s.sci)}</i></span><code>${s.code}</code></button>`;
+  const row = s => `<button class="sp-row" data-code="${s.code}"><span class="t"><b>${esc(FRISH() ? s.fr : s.en)}</b><i>${esc(s.sci)}</i></span><code>${s.code}</code></button>`;
   let h = "";
   if (!q){
     const rec = RECENT.filter(c => BYCODE[c]);
@@ -962,7 +804,7 @@ $("#tallySave").onclick = () => {
   addRecord(ACTIVE, TALLY, EST ? -1 : 0, "tally"); toast(`${t("saved")} : ${fmt(TALLY)} ${spName(ACTIVE)}`); setTally(0); EST = false; $("#estChk").classList.remove("on"); sendQueue();
 };
 let EDIT = null;
-const QUAL = () => LANG === "fr" ? [["0","0  Comptage"],["-1","-1  Estimation"],["-2","-2  Extrapolé (carrés)"],["-3","-3  Inconnu"]] : [["0","0  Count"],["-1","-1  Estimate"],["-2","-2  Extrapolated (squares)"],["-3","-3  Unknown"]];
+const QUAL = () => FRISH() ? [["0","0  Comptage"],["-1","-1  Estimation"],["-2","-2  Extrapolé (carrés)"],["-3","-3  Inconnu"]] : [["0","0  Count"],["-1","-1  Estimate"],["-2","-2  Extrapolated (squares)"],["-3","-3  Unknown"]];
 function fillSelect(id, list, val){ $(id).innerHTML = list.map(([v, l]) => `<option value="${v}"${v === val ? " selected" : ""}>${esc(l)}</option>`).join(""); }
 function renderList(){
   const tot = RECORDS.reduce((a, r) => a + r.count, 0), sp = new Set(RECORDS.map(r => r.sp)).size;
@@ -972,7 +814,7 @@ function renderList(){
   $("#listBody").innerHTML = Object.entries(groups).reverse().map(([k, rs]) => {
     const [site, date] = k.split("|");
     return `<div class="sec">${esc(site)}, ${dmy(date)}</div><div class="list">` + rs.slice().reverse().map(r => {
-      const tm = new Date(r.at).toLocaleTimeString(LANG === "fr" ? "fr-FR" : "en-GB", { hour:"2-digit", minute:"2-digit" });
+      const tm = new Date(r.at).toLocaleTimeString(FRISH() ? "fr-FR" : "en-GB", { hour:"2-digit", minute:"2-digit" });
       const src = { photo:t("srcPhoto"), tally:t("srcTally"), block:t("srcBlock") }[r.source] || r.source;
       const q = r.quality < 0 ? `<span class="tag">${r.quality === -2 ? t("srcBlock") : "~"}</span>` : "";
       return `<button class="item" data-id="${r.id}"><span class="t"><b>${esc(spName(r.sp))}${q}</b><span>${src}, ${tm}</span></span><span class="n num">${fmt(r.count)}</span></button>`;
@@ -998,7 +840,7 @@ function openVisit(){
   $("#vNew").classList.toggle("on", VISIT.isNew);
   $("#siteList").innerHTML = SITES.map(s => `<option value="${esc(s)}">`).join("");
   ["countType","coverage","water","tidal","weather","disturbed"].forEach(k => fillSelect("#v" + k[0].toUpperCase() + k.slice(1), CODES[k], VISIT[k]));
-  $("#vMethod").innerHTML = (LANG === "fr" ? [["B","Bateau"],["F","À pied ou en véhicule"],["T","Télescope"],["A","Avion"]] : [["B","Boat"],["F","On foot or vehicle"],["T","Telescope"],["A","Aircraft"]]).map(([v, l]) => `<button data-v="${v}" class="${VISIT.method.includes(v) ? "on" : ""}">${l}</button>`).join("");
+  $("#vMethod").innerHTML = (FRISH() ? [["B","Bateau"],["F","À pied ou en véhicule"],["T","Télescope"],["A","Avion"]] : [["B","Boat"],["F","On foot or vehicle"],["T","Telescope"],["A","Aircraft"]]).map(([v, l]) => `<button data-v="${v}" class="${VISIT.method.includes(v) ? "on" : ""}">${l}</button>`).join("");
   $("#gpsBtn").textContent = VISIT.lat ? `${VISIT.lat.toFixed(4)}, ${VISIT.lon.toFixed(4)}` : t("getGps");
   openSheet("#visitSheet");
 }
@@ -1027,9 +869,8 @@ let SENDING = false, SEND_ERR = false;
 async function sessionPayload(id){
   if (id.startsWith("r:")){ const r = RECORDS.find(x => x.id === id.slice(2)); return r ? { kind:"record", record:r } : null; }
   const p = await DB.get(id); if (!p) return null;
-  const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.readAsDataURL(p.blob); });
   const { blob, ...meta } = p;
-  return { kind:"session", id, meta, records:RECORDS.filter(r => r.photoId === id), visit:RECORDS.find(r => r.photoId === id)?.v || snapshotVisit(), jpg:b64 };
+  return { kind:"session", id, meta, records:RECORDS.filter(r => r.photoId === id), visit:RECORDS.find(r => r.photoId === id)?.v || snapshotVisit(), photo:blob };
 }
 async function sendQueue(){
   if (SENDING || !PREFS.upload || !QUEUE.length || !navigator.onLine) { if (SCREEN === "send") renderSend(); return; }
@@ -1038,9 +879,16 @@ async function sendQueue(){
     try {
       const body = await sessionPayload(id);
       if (body){
-        Object.assign(body, { app:"flock-count", version:2, phone:PHONE_ID, sent:new Date().toISOString() });
-        // text/plain keeps the request "simple", so the browser sends it without a CORS pre-check
-        const r = await fetch(PREFS.upload, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(body) });
+        Object.assign(body, { app:"flock-count", version:3, phone:PHONE_ID, sent:new Date().toISOString() });
+        const base = PREFS.upload.replace(/\/+$/, "");
+        // the photo first, as raw bytes (an untyped blob sends no Content-Type, so the browser skips the CORS pre-check)
+        if (body.photo){
+          const q = `app=flock-count&name=session_${id}&day=${encodeURIComponent((body.visit && body.visit.date) || "")}`;
+          const r0 = await fetch(`${base}/photo?${q}`, { method:"POST", body:new Blob([await body.photo.arrayBuffer()]) });
+          const j0 = await r0.json(); if (!j0.ok) throw new Error(j0.error || "refused"); delete body.photo;
+        }
+        // then the dots and counts; text/plain keeps this request "simple" too
+        const r = await fetch(base, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(body) });
         const j = await r.json(); if (!j.ok) throw new Error(j.error || "refused");
       }
       QUEUE = QUEUE.filter(x => x !== id); PREFS.lastSent = new Date().toISOString(); persist();
@@ -1054,7 +902,7 @@ let STATUS = null;    // written every week by the cloud pipeline: how far the l
 async function fetchStatus(){ try { const r = await fetch("status.json", { cache:"no-store" }); if (r.ok){ STATUS = await r.json(); ls("flock.status", JSON.stringify(STATUS)); } } catch(e){ STATUS = JSON.parse(ls("flock.status") || "null"); } }
 function renderSend(){
   const q = QUEUE.length, el = $("#sendStatus");
-  const last = PREFS.lastSent ? new Date(PREFS.lastSent).toLocaleString(LANG === "fr" ? "fr-FR" : "en-GB", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) : "";
+  const last = PREFS.lastSent ? new Date(PREFS.lastSent).toLocaleString(FRISH() ? "fr-FR" : "en-GB", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) : "";
   if (!PREFS.upload){ el.className = "status"; el.innerHTML = `<i class="dotc"></i><span><b>${t("stOff")}</b><span>${t("stOffD")}</span></span>`; }
   else if (SENDING){ el.className = "status"; el.innerHTML = `<i class="dotc"></i><span><b>${t("stSending")}</b><span>${t("stWait", { n:q })}</span></span>`; }
   else if (q){ el.className = "status"; el.innerHTML = `<i class="dotc"></i><span><b>${t("stWait", { n:q })}</b><span>${SEND_ERR ? t("stFail") : t("stWaitD")}</span></span>`; }
@@ -1062,7 +910,7 @@ function renderSend(){
   // one useful action at all times: send what waits, or, when everything is sent, share the official sheet
   const b = $("#sendNow"), share = !PREFS.upload || !q; b.textContent = share ? t("sendNoUrl") : t("sendNow"); b.disabled = SENDING; b.classList.toggle("primary", !share || !PREFS.upload); b.classList.toggle("line", share && !!PREFS.upload);
   const s = STATUS;
-  $("#learnCard").innerHTML = s && s.dots != null ? `<div class="card" style="margin-top:12px"><b>${t("learnH")}</b><div class="meter"><i style="width:${Math.min(100, Math.round(100 * s.dots / 1000))}%"></i></div><p class="note">${t("learnP", { d:fmt(s.dots), g:esc((s.next && s.next[LANG]) || t("learnG")) })}</p></div>` : "";
+  $("#learnCard").innerHTML = s && s.dots != null ? `<div class="card" style="margin-top:12px"><b>${t("learnH")}</b><div class="meter"><i style="width:${Math.min(100, Math.round(100 * s.dots / 1000))}%"></i></div><p class="note">${t("learnP", { d:fmt(s.dots), g:esc((s.next && (s.next[LANG] || s.next.fr)) || t("learnG")) })}</p>${s.storage ? `<p class="note" style="margin-top:8px">${t("storeP", { u:fmt(s.storage.used_mb), l:fmt(s.storage.limit_mb) })}${s.storage.pruned_photos ? " " + t("storePruned", { p:fmt(s.storage.pruned_photos) }) : ""}</p>` : ""}</div>` : "";
   renderPreview();
 }
 $("#sendNow").onclick = async () => { if (!PREFS.upload || !QUEUE.length){ if (needRecords()) deliver(await buildXlsx(), fileStem() + ".xlsx"); return; } sendQueue(); };
@@ -1070,9 +918,7 @@ $("#sendNow").onclick = async () => { if (!PREFS.upload || !QUEUE.length){ if (n
 /* ---------- files ---------- */
 function renderPreview(){ const rows = countRows(); $("#preview").innerHTML = `<table><tr>${HEAD.map(h => `<th>${h}</th>`).join("")}</tr>${rows.slice(0, 50).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`; }
 function fileStem(){ const s = (VISIT.site || "site").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, ""); return `IWC_${s}_${VISIT.date}`; }
-let DL = null; try { if (window.claude && window.claude.use) window.claude.use("downloads").then(d => { DL = d; }).catch(() => {}); } catch(e){}
 async function deliver(blob, name){
-  if (DL){ try { await DL.save({ filename:name, data:blob }); toast(t("exported")); return; } catch(e){ if (e && e.code === "declined") return; } }
   const file = new File([blob], name, { type:blob.type });
   if (navigator.canShare && navigator.canShare({ files:[file] }) && matchMedia("(pointer:coarse)").matches){ try { await navigator.share({ files:[file], title:name }); return; } catch(e){ if (e.name === "AbortError") return; } }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast(t("exported"));
@@ -1117,7 +963,8 @@ $("#gridChips").onclick = e => { const b = e.target.closest("button"); if (!b) r
 $("#replayIntro").onclick = showIntro;
 $("#wipeBtn").onclick = async () => { if (!confirm(t("confirmWipe"))) return; RECORDS = []; QUEUE = []; await DB.clear(); persist(); toast("OK"); go("home"); };
 function setLang(l){ LANG = l; ls("flock.lang", LANG); applyLang(); renderHome(); paintSp(); if (V.img){ refreshCount(); renderStep(); } if (SCREEN === "list") renderList(); if (SCREEN === "send") renderSend(); }
-$("#langBtn").onclick = () => setLang(LANG === "fr" ? "en" : "fr");
+$("#langBtn").onclick = () => { $("#langList").innerHTML = LANGS.map(([c, n]) => `<button class="sp-row" data-lang="${c}"><span class="t"><b>${n}</b></span>${c === LANG ? `<code>✓</code>` : ""}</button>`).join(""); openSheet("#langSheet"); };
+$("#langList").onclick = e => { const b = e.target.closest("[data-lang]"); if (!b) return; setLang(b.dataset.lang); closeSheets(); };
 
 /* ---------- start ---------- */
 history.replaceState({ s:"home" }, "");
@@ -1125,7 +972,7 @@ applyLang(); renderHome(); paintSp(); setTally(0); fetchStatus().then(() => { if
 if (!PREFS.onboarded) showIntro();
 sendQueue();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-window.__app = { V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, go, setStep, tapAt, loadImage, startTutorial, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, makeDemo, buildXlsx, countRows, addRecord, completeRegion };
+window.__app = { TUT, V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, go, setStep, tapAt, loadImage, startTutorial, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, makeDemo, buildXlsx, countRows, addRecord, completeRegion };
 </script>
 </body>
 </html>

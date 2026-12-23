@@ -6,7 +6,7 @@ Read this before changing anything. It explains why the project exists, who it i
 
 ## 1. The project in one paragraph
 
-**Comptage Djoudj** is an offline phone web app (a PWA) for the yearly waterbird census at Djoudj National Bird Park, Senegal (a Ramsar and UNESCO site). Rangers (DPN agents and eco-guards) photograph each flock in the field. Back at base they dot every bird on the phone, and the app writes the official **IWC "Count results data Form"** (Wetlands International, January 2026 version) column for column. During the first season every dotted photo is also training data. When there is signal, phones send it to the project's Google Drive. Every Monday a GitHub Actions workflow checks its quality and, once there is enough, trains a bird detector. No one's personal computer is involved after the one-time setup.
+**Comptage Djoudj** is an offline phone web app (a PWA) for the yearly waterbird census at Djoudj National Bird Park, Senegal (a Ramsar and UNESCO site). Rangers (DPN agents and eco-guards) photograph each flock in the field. Back at base they dot every bird on the phone, and the app writes the official **IWC "Count results data Form"** (Wetlands International, January 2026 version) column for column. During the first season every dotted photo is also training data. When there is signal, phones send it to the project's free Cloudflare inbox (a Worker and a Workers KV namespace). Every Monday and Thursday a GitHub Actions workflow downloads it, checks its quality and, once there is enough, trains a bird detector. No one's personal computer, and no personal Google account, is involved after the one-time setup. Running cost is zero: every service is on a free plan with no card, so a request over a limit is refused, never billed.
 
 ## 2. How it started, and who it is for
 
@@ -50,6 +50,8 @@ Each step was driven by a test result, not by taste. Keep this history in mind b
 | 10 | Scripted walkthrough of a new ranger | Photo drawing went out of sync when the step card changed height; taps near a dot at low zoom erased neighbours | `ResizeObserver` and `fit()`; auto-zoom when dotting starts |
 | 11 | Touching birds (a dot landed between two pelicans) | The finger hides the bird; the remove area (one bird radius) reached the neighbour; no rule for where to dot | Press-and-hold magnifier; remove only within half a bird (never more than one); **one dot per bird, on the head**. Heads at risk fell from 6 of 31 to 2 of 31; 9 of 9 taps landed at auto zoom |
 | 12 | Self-running back end | The requirement: nothing on a personal computer | Phone send queue, then a Google Apps Script inbox and Drive, then a weekly GitHub Actions run, then `status.json` shown in the app |
+| 13 | Owner's review of the inbox | A Drive script runs under one person's Google account and can read that whole Drive; handing over means handing over an account | **Cloudflare Worker + Workers KV** on a project account: free with hard limits, no card, members can be invited. Photos sent as raw bytes (the free plan allows 10 ms of CPU per request, too little to decode base64), dots as JSON. Above 750 MB the learning run prunes the oldest photos it holds a copy of; dots are never pruned. Tested with the real Worker under `wrangler dev` |
+| 14 | Owner's design review | Default-looking type and colours, icon-only tools, a phone column stretched on laptops, a drawn example flock | New design system (Fraunces, Atkinson Hyperlegible Next, JetBrains Mono; lagoon ink, coral, sun), labelled photo tools with tooltips, a two-pane layout from 900 px with keyboard shortcuts, a real pelican photo with 36 hand-placed positions as the guided example, missed birds ringed at the end, and Wolof as a third language |
 
 ## 5. Decisions that are settled (change only with new evidence)
 
@@ -78,27 +80,31 @@ Each step was driven by a test result, not by taste. Keep this history in mind b
 ## 6. Architecture
 
 ```
-phone (offline PWA)                Google (project's account)          GitHub (project's account)
-photo -> dots -> save  --signal--> Apps Script inbox -> Drive folder <-- Mondays 03:17 UTC: learn.yml
-queue waits offline                one folder per day                   fetch -> merge -> agree -> split
-Send screen shows progress <---------------- status.json on GitHub Pages <-- gate -> (train -> score)
+phone (offline PWA)                  Cloudflare (project account, free)     GitHub (project account, free)
+photo -> dots -> save  --signal-->  POST /photo (raw JPEG)  -> KV          <-- Mon + Thu 03:17 UTC: learn.yml
+queue waits offline                 POST / (dots JSON)      -> KV          fetch -> prune -> merge -> agree -> split
+Send screen shows progress <---------------- status.json on GitHub Pages <-- gate -> (train -> score -> promote)
 ```
 
 ### Repository layout
 
 | Path | Role | Edit? |
 |---|---|---|
-| `src/app.html` | Screens, words (FR and EN), touch handling, guided flow, tutorial, send queue, files, settings | Yes |
+| `src/app.html` | Screens, words (FR and EN inline, WO from `i18n/wo.json`), touch handling, guided flow, tutorial, send queue, files, settings | Yes |
+| `src/style.css` | The design system and both layouts (phone; two panes from 900 px) | Yes |
+| `src/assets/` | `tutorial.jpg` + `tutorial.json` (36 hand-placed pelican positions, bird radius), `hero.jpg`, and `make_assets.py` that made them from DeepForest's MIT-licensed AWPE photo | Rarely |
+| `i18n/` | `fr.json`, `en.json` (exports), `wo.json` (Wolof, inlined at build), `wo_notes.md` (sources, doubtful terms for a native speaker) | Yes |
 | `src/engine.js` | Counting maths (`detect`, `morph`, `candidates`, `features`, `learnCount`, `mergeFragments`, `kmeans`, `clampRect`), example photo (`makeDemo`), IWC writer (`HEAD`, `countRows`, `siteRows`, `buildXlsx`) | Rarely; covered by tests |
 | `src/iwc_form.xlsx` | Wetlands International's own template, January 2026 version | Only when they publish a new one |
 | `species.json` | 987 species from the form's "Codes & Species" tab; rebuild with `extract_species.py` | Generated |
-| `config.json` | `upload_url` (the inbox address); baked in at build. No sending key: the app is public, so the inbox validates shape and size instead | Yes |
-| `build.py` | Inlines fonts, JSZip, template, species, engine and config into `dist/index.html`; writes `sw.js` with a new cache name each build, `manifest.json`, icons, and `status.json` if missing | Yes |
+| `config.json` | `upload_url` (the inbox address, `https://comptage-inbox.comptage-djoudj.workers.dev`); baked in at build. No sending key: the app is public, so the inbox validates shape and size instead | Yes |
+| `build.py` | Inlines the stylesheet, fonts, banner and tutorial photos, JSZip, template, species, Wolof words, engine and config into `dist/index.html`; writes `sw.js` with a new cache name each build, `manifest.json`, icons, and `status.json` if missing | Yes |
 | `dist/` | The built app that GitHub Pages serves | **Never by hand**, except `status.json`, which the pipeline writes |
 | `backend/ramp.py` | Back office: `merge`, `agree`, `split`, `evaluate`, `reconcile`, `gate`, `status` | Yes |
-| `backend/fetch_drive.py` | Downloads every upload through the inbox (`{action: list}` then `{action: get}`, with the `INBOX_READ_KEY` secret) and rebuilds the phone's export format | Yes |
+| `backend/fetch_inbox.py` | Downloads every upload through the inbox (`{action: list}`, then `{action: get}` which streams raw bytes, with the `INBOX_READ_KEY` secret), prunes old photos above `PRUNE_AT_MB` (750) down to `PRUNE_TO_MB` (600), writes `backend/state/pruned.json` and `storage.json`, and rebuilds the phone's export format | Yes |
 | `backend/train_detector.py` | DeepForest fine-tuning: crops of promised areas, dot to box by bird size, cut-off tuned on validation, test predictions, ONNX export attempt | Yes (**not yet run**) |
-| `backend/apps_script/Code.gs` | The inbox: validates each upload's shape and size, saves `session_<id>.json` and `.jpg` (or `record_<id>.json`) into a per-day Drive folder; `setup()` creates the read key; `{action: list or get, key}` serves files to the weekly run | Yes |
+| `backend/cloudflare/worker.js` | The inbox: `POST /photo?app&name&day` stores a JPEG (checked: size up to 12 MB, JPEG magic bytes); `POST /` stores a session's or record's JSON after a shape check; `GET /setup` makes the read key once; `{action: list, get, delete, key}` serves the learning run (delete accepts photos only). `wrangler.toml` is for local tests only; the live Worker is pasted in the dashboard | Yes |
+| `backend/optimize.py` | Sample share by flock size, the double-dotting plan, the detector cut-off (see `docs/optimization.md`) | Yes |
 | `backend/state/` | What the pipeline must remember: `splits.json`, `champion.json`, `champion_report.json`, `gate.txt`. Keep the folder in git (add an empty `.gitkeep`) | Pipeline writes |
 | `.github/workflows/learn.yml` | The weekly run | Yes |
 | `.github/workflows/pages.yml` | Publishes `dist/` | Yes |
@@ -137,7 +143,7 @@ Send screen shows progress <---------------- status.json on GitHub Pages <-- gat
 
   It adds the session id to `QUEUE` and calls `sendQueue()`.
 - `loadImage` keeps up to 4,096 px in the learning period and 1,600 px otherwise.
-- Guided example: `makeDemo({small:true})` draws about 25 to 31 birds. Its stages are tap 5, remove 1, then the rest using the magnifier; it **saves nothing**.
+- Guided example: the real photo `TUT` (956 x 760 px, 36 pelicans placed by hand, `TUT.pos`, `TUT.birdR` 22 px). Stages: tap 5, remove 1, then the rest using the magnifier; it **saves nothing**. `tutFinish()` matches each pelican to the nearest unused dot within one bird radius and stores `V.tutRings` (missed: yellow rings; extra: dashed rings). `makeDemo()` is still used by the tests for big synthetic flocks.
 
 ### Other screens
 
@@ -148,14 +154,16 @@ Send screen shows progress <---------------- status.json on GitHub Pages <-- gat
 
 ### Words
 
-Every visible string lives in `T.fr` and `T.en`, read with `t(key, vars)`; `{name}` placeholders are replaced. Elements use `data-t` (text) and `data-tp` (placeholder). **Add both languages for every new string.** Help content is `T[lang].help[screen]` as question and answer pairs.
+Every visible string lives in `T.fr` and `T.en` (in `app.html`) and `T.wo` (from `i18n/wo.json`), read with `t(key, vars)`, which falls back to French; `{name}` placeholders are replaced. Elements use `data-t` (text), `data-tp` (placeholder) and `data-tip-t` (tooltip). **Add French and English for every new string, and a Wolof draft marked in `i18n/wo_notes.md`.** In Wolof, species names, IWC labels and date formats stay French (`FRISH()`). Help content is `T[lang].help[screen]` as question and answer pairs.
 
 ### Design rules (keep them)
 
 - Outdoor phones: body text 17 px and nothing under 15 px; grey text `#55615b` on `#f5f3ec`, about 6:1 contrast.
 - Primary buttons 56 px tall, secondary 48 px. **One primary action per screen.**
-- Colours: one action colour (`--brand #0b5d4f`), one dot colour (`--dot #ff5a36`), one sample colour (`--sun #f2b705`, the squares only), warnings `--warn #a4471a`. Nothing else competes.
-- Spacing in steps of 4 (8, 12, 16, 24, 32). Font: Inter Tight, bundled, no network.
+- Colours: one action colour (`--brand #0b3c5d`, lagoon ink), one dot colour (`--dot #ff4b2b`), one sample colour (`--sun #f5b400`, the squares only), warnings `--warn #a33a12`. Nothing else competes.
+- Spacing in steps of 4 (8, 12, 16, 24, 32). Type: Fraunces 600 for headlines and counts, Atkinson Hyperlegible Next 400/700 for all reading text, JetBrains Mono 500 for labels and codes; all bundled, no network.
+- Every icon button has words or a tooltip: set `data-tip-t="<key>"` (both languages); `applyLang` fills `data-tip` and `aria-label`. Photo tools show their name on the button.
+- Two layouts: one column on phones; from 900 px the home, photo and first-run screens become two panes and sheets become dialogs. Laptop extras: zoom buttons and keys Z, F, +, −, space-drag, Escape.
 - Pop-ups (toasts) sit below the top bar and never cover buttons.
 - No middle dots (·) as separators anywhere.
 - Every new screen gets a back arrow, a help entry, and an empty state that says what to do next.
@@ -183,14 +191,13 @@ Every visible string lives in `T.fr` and `T.en`, read with `t(key, vars)`; `{nam
 **Photo session** (IndexedDB database `flock`, store `photos`, key = session id; one session = one photo + one species):
 `{blob (JPEG), w, h, pts: [[x, y, code]], labels, eye, zone, sample, at, site, date, mode: label|assist, labeller, complete: {type: grid|zone|image, rects}, srcHash (SHA-256 of the original file), origW, origH, secs, birdArea, species}`. Coordinates are in working pixels; multiply by `origW / w` for original pixels (`ramp.py` does this).
 
-**Upload body** (POST, `Content-Type: text/plain`, so the browser skips the CORS pre-check):
-`{kind: "session", id, meta, records, visit, jpg (base64), app: "flock-count", version, phone, sent}` or `{kind: "record", record, ...}`. The inbox must answer `{"ok": true}`, or the item stays in the queue.
+**Upload** (version 3): for a session, first `POST <inbox>/photo?app=flock-count&name=session_<id>&day=<YYYY-MM-DD>` with the JPEG as an untyped blob, then `POST <inbox>` with `Content-Type: text/plain` and `{kind: "session", id, meta, records, visit, app: "flock-count", version: 3, phone, sent}`; a hand count is only the second request with `{kind: "record", record, ...}`. Both are CORS-simple (no pre-check). Each must answer `{"ok": true}`, or the item stays in the queue. KV keys: `<day>/session_<id>.jpg`, `<day>/session_<id>.json`, `<day>/record_<id>.json`, plus `_cfg/readkey`.
 
-**Export zip and Drive conversion:**
+**Export zip and inbox conversion (`fetch_inbox.py`):**
 - `photos.csv`: image, site, date, labeller, mode, complete, src_sha256, eye_count, dots, seconds, width, height, orig_width, orig_height, bird_px (plus phone)
 - `points.csv`: image, x, y, species_code, species_name, labeller, mode, t_ms
 - `regions_complete.csv`: image, x, y, w, h
-- `records.csv`, from Drive only: hand counts
+- `records.csv`, from the inbox only: hand counts
 
 **IWC Counts columns** (`HEAD`, exact order; never add, remove or reorder):
 SITECODE\*\*, SITENAME\*\*, DAY\*, MONTH\*, YEAR\*, SPECIESCODE\*\*, SPECIESNAME\*\*, COUNT\*, COUNTTYPE, COVERAGE, QUALITY, METHOD, WATER, ICE, TIDAL, WEATHER, DISTURBED, PARTICIPANTS.
@@ -198,7 +205,7 @@ SITECODE\*\*, SITENAME\*\*, DAY\*, MONTH\*, YEAR\*, SPECIESCODE\*\*, SPECIESNAME
 - New sites go to the Sites sheet with code NEW.
 
 **`status.json`** (written by the pipeline, read by the Send screen):
-`{updated, stage: collecting|training|model_ready|stop, dots, photos, site_days, sites, double_dotted, next: {fr, en}, model?: {median_error, bias, photos}}`
+`{updated, stage: collecting|training|model_ready|stop, dots, photos, site_days, sites, double_dotted, next: {fr, en}, model?: {median_error, bias, photos}, storage?: {used_mb, limit_mb, pruned_photos}}`
 
 ## 9. Back office and pipeline
 
@@ -209,9 +216,10 @@ SITECODE\*\*, SITENAME\*\*, DAY\*, MONTH\*, YEAR\*, SPECIESCODE\*\*, SPECIESNAME
 - `evaluate` scores model points against dots inside promised areas, on one split: median and 90th-percentile absolute error, bias, precision, recall, per flock size, a bootstrap 90% interval over site-days, and promotion against a champion report. **Caveat it prints:** a reference of one person's dots flatters the model's recall.
 - `reconcile` measures each method's lean (log bias) and wobble (log spread) against double-dotted photos, combines eye, dots and model by inverse variance with a 90% range, flags gaps over 3 combined wobbles, and fits `log(dots) = a + b·log(eye)` on whole-flock photos.
 - `gate` checks the data gate, the stop rule, and, with `--report`, the model gate. `--github-output` writes `data_ready`, `model_ready` and `stop`.
-- `status` writes `status.json`.
-- `learn.yml`:
-  1. cache `incoming/` and fetch through the inbox (secret `INBOX_READ_KEY`; the address comes from `config.json`). With no inbox or key yet, it fetches nothing and still writes a "collecting" status;
+- `status` writes `status.json` (with inbox storage from `backend/state/storage.json`).
+- `optimize` (`backend/optimize.py`, see `docs/optimization.md`): `grid` fits the grid estimate's error against share and flock size on fully dotted photos and solves the share-versus-time allocation; `review` picks next week's double-dotted photos with an integer programme under a minutes budget (the list names labellers, so it is a workflow artifact, never a commit); `cutoff` tunes the detector's score cut-off on validation only, per density band only when it wins on held-out site-days. `all` runs the first two and writes `dist/plan.json`.
+- `learn.yml` (Mondays and Thursdays 03:17 UTC; twice a week keeps the `incoming/` cache in use, since GitHub drops caches unused for 7 days):
+  1. restore `incoming/`, fetch through the inbox (secret `INBOX_READ_KEY`; the address comes from `config.json`) and prune old photos if the inbox is nearly full. With no inbox or key yet, it fetches nothing and still writes a "collecting" status;
   2. merge, agree, split (persist `splits.json`);
   3. gate and status;
   4. if the data gate passes and at least 500 new dots arrived: install DeepForest, train (from the champion in the GitHub release `models` if present), evaluate, and promote if better (release assets `champion.pt` and `roundN.pt`);
@@ -225,26 +233,33 @@ SITECODE\*\*, SITENAME\*\*, DAY\*, MONTH\*, YEAR\*, SPECIESCODE\*\*, SPECIESNAME
 python3 build.py                                  # src/ -> dist/ ; run after every change to src/ or config.json
 python3 -m http.server -d dist 8080               # local check; the service worker needs https or localhost
 pip install playwright openpyxl && playwright install chromium
-python3 test/ui_walk.py      # a new ranger's session: intro, guided example (saves nothing), outline and squares,
-                             # the promise check, tally, send queue against a stand-in inbox (expects 0 page errors)
+npm i -g wrangler            # Cloudflare's runtime, to run the real inbox locally (no account needed)
+python3 test/ui_walk.py      # a new ranger's session: intro, guided example on the real photo (saves nothing, rings 4 missed),
+                             # outline and squares, the promise check, tally, send queue -> the real Worker (wrangler dev)
+                             # -> fetch_inbox.py; wrong key and foreign uploads refused (expects 0 page errors)
+python3 test/desktop_shots.py # laptop layout at 1440 x 900, tooltip on hover, dialogs, 0 page errors
+python3 test/prune_test.py   # pruning: oldest copied photos removed, dots never
 python3 test/iwc_check.py    # the official sheet: 5 tabs, 18 columns, same-day same-species rows summed
 python3 test/clump_test.py   # touching birds: every head tapped at auto zoom must land
 python3 test/loupe_test.py   # press-and-hold magnifier places a dot and does not pan
-python3 backend/test_ramp.py # back office on planted errors; must recover the miss rates
+(cd backend && python3 test_ramp.py)  # back office on planted errors; must recover the miss rates (run from backend/)
+python3 backend/test_optimize.py # optimisation layer: 29 checks on planted answers, about 5 s
 ```
 
 `test/sim_real.py`, `test/runner.py`, `test/transfer_test.py` and `test/sampling_mc.py` need the BirdDetector and MDBA labelled data, which is not in the repository. Run them from a folder that holds `gt.json`, `clean/` and `real/`.
 
-**Before any pull request:** rebuild, then run `ui_walk.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py` and `backend/test_ramp.py`. All must pass with no page errors.
+**Before any pull request:** rebuild, then run `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `backend/test_ramp.py` and `backend/test_optimize.py`. All must pass with no page errors.
 
 ## 11. Rules that must not be broken
 
 1. **Never change the IWC column order or content mapping**, or write into any tab other than Counts and Sites.
 2. **The app must work fully offline.** No CDN, no external fonts, no runtime network calls except `status.json` and the inbox POST. Bundle everything through `build.py`.
-3. **Never edit `dist/` by hand** (except `status.json`). Edit `src/`, then run `build.py`; it stamps a new service-worker cache so phones update.
+3. **Never edit `dist/` by hand** (except `status.json` and `plan.json`, which the pipeline writes). Edit `src/`, then run `build.py`; it stamps a new service-worker cache so phones update.
 4. **Never show tool dots while `PREFS.lab` is true**, and never let a labelling-mode save skip the promise, the name or the site.
 5. **Never delete a queued item before the inbox answers `{"ok": true}`.**
-6. **Never commit photos or dots.** They belong to the project's Drive; `.gitignore` covers `incoming/`, `data/`, `models/` and test output.
+6. **Never commit photos or dots.** They belong to the project's inbox and the pipeline's cache; `.gitignore` covers `incoming/`, `data/`, `models/` and test output.
+11. **Zero cost, no AI services.** Keep every piece on a free plan with no payment method; never add a paid API, and never call Claude or any other AI service from the app, the inbox or the workflows.
+12. **No personal details in the public app or repository** (no personal e-mail, no personal account names in addresses).
 7. **Never change `splits.json` assignments** once written, and never train or tune on test site-days.
 8. **Every visible string in both languages.** Plain French first, short sentences, no jargon on ranger screens (IWC codes belong only under "Conditions et codes IWC").
 9. **Keep `engine.js` changes measurable.** Rerun the real-photo tests and report precision, recall and count error before and after.
@@ -259,7 +274,7 @@ python3 backend/test_ramp.py # back office on planted errors; must recover the m
   1. Add ONNX Runtime Web to the app (bundled, offline) to run the champion model when the learning period is switched off. Show its dots only on half of new photos (the other half stays dotted from scratch for honest scoring), and record the model version on every record.
   2. Add a "whole flock in photo" tick, so the eye-to-dots conversion uses only photos that cover the whole flock (it currently uses `complete == image` as a stand-in).
   3. Report two-person disagreement by flock density, since clumps are where it concentrates.
-  4. Build a combined IWC sheet across phones from the Drive data (today a sector lead imports JSON backups).
+  4. Build a combined IWC sheet across phones from the inbox data (today a sector lead imports JSON backups).
   5. Add a species-mix field per flock (the ranger's field estimate), so a photo total can be split by species.
 
 ## 13. Glossary

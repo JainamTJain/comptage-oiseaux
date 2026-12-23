@@ -1,12 +1,14 @@
 # The weekly learning run. Nobody needs to start it, and no personal computer is involved.
-# Every Monday at 03:17 UTC (and whenever someone presses "Run workflow"):
-#   1. download every new upload from the project's inbox (Drive folder)
+# Mondays and Thursdays at 03:17 UTC (and whenever someone presses "Run workflow"). Twice a week keeps the photo
+# cache in use: GitHub drops a cache nobody has opened for 7 days. Free: public repositories have unlimited minutes.
+#   1. download every new upload from the project's inbox (a free Cloudflare Worker); when the inbox nears its
+#      1 GB free storage, remove the oldest photos it already holds a copy of (their dots are never removed)
 #   2. rebuild the dataset, measure how much two counters disagree, keep the frozen test split
 #   3. check the data gate and the stop rule, and publish dist/status.json (the app shows it)
 #   4. when the data gate passes and enough new dots arrived: train, score on the frozen test, keep the better model
 name: weekly-learning
 on:
-  schedule: [{ cron: "17 3 * * 1" }]
+  schedule: [{ cron: "17 3 * * 1,4" }]
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: learning, cancel-in-progress: false }
@@ -21,11 +23,11 @@ jobs:
         with: { python-version: "3.11" }
       - name: Remember downloaded photos between runs
         uses: actions/cache@v4
-        with: { path: incoming, key: "drive-${{ github.run_id }}", restore-keys: drive- }
+        with: { path: incoming, key: "inbox-${{ github.run_id }}", restore-keys: inbox- }
       - run: pip install numpy pandas scipy opencv-python-headless
-      - name: 1. Fetch uploads from the inbox (the Apps Script reads the Drive folder for us)
+      - name: 1. Fetch uploads from the inbox, and prune old photos when it is nearly full
         env: { INBOX_READ_KEY: "${{ secrets.INBOX_READ_KEY }}" }
-        run: python backend/fetch_drive.py incoming uploads.zip
+        run: python backend/fetch_inbox.py incoming uploads.zip
       - name: 2. Dataset, agreement, frozen split
         run: |
           mkdir -p data && cp backend/state/splits.json data/ 2>/dev/null || true
@@ -39,6 +41,11 @@ jobs:
           python backend/ramp.py gate data --github-output | tee backend/state/gate.txt
           REPORT=""; [ -f backend/state/champion_report.json ] && REPORT="--report backend/state/champion_report.json"
           python backend/ramp.py status data dist/status.json $REPORT
+      - name: 3b. Plans (grid share per flock size, which photos to double-dot)
+        run: python backend/ramp.py optimize all data --plan dist/plan.json | tee backend/state/optimize.txt
+      - name: Keep the double-dot list private (it names labellers)
+        uses: actions/upload-artifact@v4
+        with: { name: review-double-dot, path: data/review_double_dot.csv, retention-days: 30, if-no-files-found: ignore }
       - name: 4. Train when ready (and when at least 500 new dots arrived since the last round)
         id: train
         if: steps.gate.outputs.data_ready == 'true' && steps.gate.outputs.stop != 'true'
@@ -68,7 +75,7 @@ jobs:
         id: commit
         run: |
           git config user.name "weekly-learning"; git config user.email "actions@users.noreply.github.com"
-          git add dist/status.json backend/state
+          git add dist/status.json dist/plan.json backend/state 2>/dev/null || git add dist/status.json backend/state
           if git diff --cached --quiet; then echo "changed=false" >> $GITHUB_OUTPUT; else git commit -m "Weekly learning run $(date -u +%F)"; git push; echo "changed=true" >> $GITHUB_OUTPUT; fi
   publish:
     needs: learn

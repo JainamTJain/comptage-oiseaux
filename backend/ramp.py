@@ -9,6 +9,7 @@ Every step reads and writes plain CSV files, so anyone can open them in Excel.
     python ramp.py evaluate data predictions.csv [--split test]    # score a model honestly
     python ramp.py reconcile data [--pred predictions.csv]         # combine eye, dots and model into one number
     python ramp.py gate    data [--report data/report_test.json]   # are we ready for the next stage? should we stop?
+    python ramp.py optimize all data [--plan dist/plan.json]       # grid share plan, double-dot list, cut-off (optimize.py)
 
 Coordinates are always in pixels of the ORIGINAL photo, so photos opened at different sizes line up.
 """
@@ -359,9 +360,13 @@ def status(data, out, report=None):
              next=dict(fr=nxt[0], en=nxt[1]))
     if report and os.path.exists(report):
         o = json.load(open(report))["overall"]; s["model"] = dict(median_error=o["median_abs_error"], bias=o["bias"], photos=o["photos"])
+    st = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state", "storage.json")   # written by fetch_inbox.py
+    if os.path.exists(st): s["storage"] = json.load(open(st))
     json.dump(s, open(out, "w"), ensure_ascii=False, indent=1); print("status:", json.dumps(s, ensure_ascii=False)); return s
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["optimize"]:          # planning tools live in optimize.py; this only forwards to them
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import optimize; sys.exit(optimize.main(sys.argv[2:]))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("merge"); s.add_argument("zips", nargs="+"); s.add_argument("-o", "--out", default="data")

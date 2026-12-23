@@ -9,7 +9,7 @@ out = (src.replace('{{FONT400}}', b64('vendor/font/files/inter-tight-latin-400-n
           .replace('{{TEMPLATE_B64}}', b64('src/iwc_form.xlsx'))
           .replace('{{SPECIES}}', (R/'species.json').read_text())
           .replace('{{JSZIP}}', (R/'vendor/jszip/dist/jszip.min.js').read_text())
-          .replace('{{CONFIG}}', json.dumps({k: cfg.get(k, '') for k in ('upload_url', 'token')}))
+          .replace('{{CONFIG}}', json.dumps({'upload_url': cfg.get('upload_url', '')}))
           .replace('{{ENGINE}}', (R/'src/engine.js').read_text()))
 d = R/'dist'; d.mkdir(exist_ok=True)
 (d/'index.html').write_text(out)

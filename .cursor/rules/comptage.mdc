@@ -1,0 +1,20 @@
+---
+description: Comptage Djoudj, an offline waterbird census app with a self-running learning back end. Always read AGENTS.md first.
+alwaysApply: true
+---
+
+Before any change, read `AGENTS.md` at the repository root: the project's history, the decisions and why they were made, the code map, the data formats and the tests.
+
+Never break these:
+
+1. The IWC Counts export: 18 columns in this exact order, written into Wetlands International's own template (`src/iwc_form.xlsx`), Counts and Sites sheets only. One row per site, date and species; counts summed; least certain QUALITY kept.
+2. Fully offline. No CDN, no external fonts, no new network calls. Bundle through `build.py`.
+3. Edit `src/app.html` and `src/engine.js`, never `dist/` (except `dist/status.json`, written by the pipeline). Run `python3 build.py` after every change.
+4. In the learning period (`PREFS.lab === true`), never show tool dots, and never save without the site, the ranger's name and the "every bird dotted" promise.
+5. Never remove an item from the send queue before the inbox answers `{"ok": true}`.
+6. Never commit photos or dots. Never change `backend/state/splits.json` assignments. Never train or tune on test site-days.
+7. Every visible string goes in both `T.fr` and `T.en`, plain French first, with no jargon on ranger screens.
+8. Design: body 17 px, nothing under 15 px, primary buttons 56 px, one primary action per screen, one action colour (`--brand`), coral dots, yellow only for sample squares, no middle dots as separators.
+9. Dot rule: one dot per bird, on the head (middle of the body if the head is hidden). Tap removal stays within half a bird and never wider than one bird.
+
+Before finishing: rebuild, then run `test/ui_walk.py`, `test/iwc_check.py`, `test/clump_test.py`, `test/loupe_test.py` and `backend/test_ramp.py`. Report what was tested and what was not.

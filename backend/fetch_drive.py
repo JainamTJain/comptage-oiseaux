@@ -1,43 +1,33 @@
-"""fetch_drive.py: collect every upload from the project's Drive folder and turn it into one zip,
+"""fetch_drive.py: collect every upload from the project's inbox and turn it into one zip,
 in exactly the format the phone's "Photos and dots" export uses, so ramp.py merge reads it unchanged.
 
-In the cloud pipeline (GitHub Actions), with two secrets set once by the project owner:
-    GDRIVE_SA_JSON   the key file of a Google service account (the folder is shared with its email, as Viewer)
-    DRIVE_FOLDER_ID  the id of the Drive folder the inbox writes to
+In the weekly GitHub run:
+    INBOX_URL      the inbox address (read from config.json's upload_url if not set)
+    INBOX_READ_KEY the read key printed by setup() in the Apps Script (a GitHub secret)
     python backend/fetch_drive.py incoming uploads.zip
 
-To test without Google (folder of .json and .jpg files laid out like the Drive folder):
+To test without Google (a folder laid out like the Drive folder: one sub-folder per day, session_<id>.json + .jpg):
     python backend/fetch_drive.py --local path/to/folder uploads.zip
 """
-import argparse, io, json, os, sys, zipfile
+import argparse, base64, json, os, sys, urllib.request, zipfile
 
-def download_all(dest):
-    """Mirror the Drive folder into `dest`, skipping files already there (the pipeline caches this folder)."""
-    from google.oauth2 import service_account
-    from googleapiclient.discovery import build
-    from googleapiclient.http import MediaIoBaseDownload
-    creds = service_account.Credentials.from_service_account_info(json.loads(os.environ["GDRIVE_SA_JSON"]),
-                                                                  scopes=["https://www.googleapis.com/auth/drive.readonly"])
-    drive = build("drive", "v3", credentials=creds, cache_discovery=False)
-    def children(fid):
-        token = None
-        while True:
-            r = drive.files().list(q=f"'{fid}' in parents and trashed=false", fields="nextPageToken, files(id, name, mimeType, size)",
-                                   pageSize=1000, pageToken=token, supportsAllDrives=True, includeItemsFromAllDrives=True).execute()
-            yield from r.get("files", []); token = r.get("nextPageToken")
-            if not token: return
+def post(url, body):
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "text/plain;charset=utf-8"})
+    with urllib.request.urlopen(req, timeout=300) as r:      # Apps Script answers through a redirect; urllib follows it
+        return json.loads(r.read().decode())
+
+def download_all(dest, url, key):
+    """Mirror the inbox into `dest`, skipping files already there (the pipeline caches this folder)."""
+    lst = post(url, {"action": "list", "key": key})
+    if not lst.get("ok"): sys.exit(f"inbox refused the list: {lst.get('error')}")
     new = 0
-    for day in children(os.environ["DRIVE_FOLDER_ID"]):
-        if day["mimeType"] != "application/vnd.google-apps.folder": continue
-        os.makedirs(f"{dest}/{day['name']}", exist_ok=True)
-        for f in children(day["id"]):
-            path = f"{dest}/{day['name']}/{f['name']}"
-            if os.path.exists(path) and os.path.getsize(path) == int(f.get("size", -1)): continue
-            buf = io.BytesIO(); dl = MediaIoBaseDownload(buf, drive.files().get_media(fileId=f["id"]))
-            done = False
-            while not done: _, done = dl.next_chunk()
-            open(path, "wb").write(buf.getvalue()); new += 1
-    print(f"downloaded {new} new files")
+    for f in lst["files"]:
+        path = os.path.join(dest, f["day"], f["name"])
+        if os.path.exists(path) and os.path.getsize(path) == int(f.get("size", -1)): continue
+        g = post(url, {"action": "get", "key": key, "id": f["id"]})
+        if not g.get("ok"): print("skip", f["name"], g.get("error")); continue
+        os.makedirs(os.path.dirname(path), exist_ok=True); open(path, "wb").write(base64.b64decode(g["b64"])); new += 1
+    print(f"inbox holds {len(lst['files'])} files; downloaded {new} new")
 
 def to_zip(src, out):
     """Every session_*.json (+ its .jpg) becomes one row of photos.csv, its dots in points.csv, its fully dotted
@@ -73,5 +63,11 @@ def to_zip(src, out):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("folder"); ap.add_argument("out"); ap.add_argument("--local", action="store_true")
     a = ap.parse_args()
-    if not a.local: download_all(a.folder)
+    if not a.local:
+        url = os.environ.get("INBOX_URL") or json.load(open("config.json")).get("upload_url", "")
+        key = os.environ.get("INBOX_READ_KEY", "")
+        if not url or not key:
+            print("inbox not set up yet (no upload_url in config.json or no INBOX_READ_KEY secret): nothing to fetch")
+            os.makedirs(a.folder, exist_ok=True)
+        else: download_all(a.folder, url, key)
     to_zip(a.folder, a.out)

@@ -343,7 +343,6 @@ details.more[open] summary::after{content:"\2212"}
       <details class="more">
         <summary data-t="fAdvanced"></summary>
         <label class="field"><span data-t="fUpload"></span><input type="url" id="setUpload" placeholder="https://script.google.com/macros/s/…/exec"><small data-t="fUploadD"></small></label>
-        <label class="field"><span data-t="fToken"></span><input type="text" id="setToken"></label>
         <div class="field"><span data-t="gridShare"></span><div class="chips" id="gridChips"><button data-v="0.1">10 %</button><button data-v="0.15">15 %</button><button data-v="0.2">20 %</button></div><small data-t="gridShareD"></small></div>
         <button class="btn line sm" id="replayIntro" data-t="replayIntro" style="margin-bottom:12px"></button>
         <button class="btn line sm danger" id="wipeBtn" data-t="wipe"></button>
@@ -550,7 +549,8 @@ if (VISIT.date !== new Date().toISOString().slice(0, 10) && !ls("flock.dateKept"
 let RECORDS = JSON.parse(ls("flock.records") || "[]");
 let RECENT = JSON.parse(ls("flock.recent") || "[]");
 let ACTIVE = ls("flock.active") || "PELON";
-const PREFS = Object.assign({ name:"", lab:true, onboarded:false, upload:CONFIG.upload_url || "", token:CONFIG.token || "", gridF:0.15, lastSent:null }, JSON.parse(ls("flock.prefs") || "{}"));
+const PREFS = Object.assign({ name:"", lab:true, onboarded:false, upload:"", uploadSet:false, gridF:0.15, lastSent:null }, JSON.parse(ls("flock.prefs") || "{}"));
+if (!PREFS.uploadSet) PREFS.upload = CONFIG.upload_url || "";     // follow config.json (and its updates) unless someone typed an address in Settings
 let QUEUE = JSON.parse(ls("flock.queue") || "[]");       // photo sessions and records not yet sent
 const persist = () => { ls("flock.visit", JSON.stringify(VISIT)); ls("flock.records", JSON.stringify(RECORDS)); ls("flock.recent", JSON.stringify(RECENT)); ls("flock.active", ACTIVE); ls("flock.prefs", JSON.stringify(PREFS)); ls("flock.queue", JSON.stringify(QUEUE)); };
 /* photos live in IndexedDB (too big for localStorage) */
@@ -1038,7 +1038,7 @@ async function sendQueue(){
     try {
       const body = await sessionPayload(id);
       if (body){
-        Object.assign(body, { app:"flock-count", version:2, token:PREFS.token, phone:PHONE_ID, sent:new Date().toISOString() });
+        Object.assign(body, { app:"flock-count", version:2, phone:PHONE_ID, sent:new Date().toISOString() });
         // text/plain keeps the request "simple", so the browser sends it without a CORS pre-check
         const r = await fetch(PREFS.upload, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(body) });
         const j = await r.json(); if (!j.ok) throw new Error(j.error || "refused");
@@ -1106,12 +1106,11 @@ $("#xZIP").onclick = async () => {
 
 /* ---------- settings ---------- */
 function renderSettings(){
-  $("#setName").value = PREFS.name; $("#setLab").classList.toggle("on", PREFS.lab); $("#setUpload").value = PREFS.upload; $("#setToken").value = PREFS.token;
+  $("#setName").value = PREFS.name; $("#setLab").classList.toggle("on", PREFS.lab); $("#setUpload").value = PREFS.upload;
   document.querySelectorAll("#gridChips button").forEach(b => b.classList.toggle("on", +b.dataset.v === PREFS.gridF)); applyLang();
 }
 $("#setName").oninput = e => { PREFS.name = e.target.value.trim(); persist(); };
-$("#setUpload").onchange = e => { PREFS.upload = e.target.value.trim(); persist(); sendQueue(); };
-$("#setToken").onchange = e => { PREFS.token = e.target.value.trim(); persist(); };
+$("#setUpload").onchange = e => { PREFS.upload = e.target.value.trim(); PREFS.uploadSet = !!PREFS.upload; if (!PREFS.upload) PREFS.upload = CONFIG.upload_url || ""; persist(); sendQueue(); };
 $("#setLab").onclick = () => { PREFS.lab = !PREFS.lab; $("#setLab").classList.toggle("on", PREFS.lab); persist(); };
 $("#setLang").onclick = e => { const b = e.target.closest("button"); if (!b) return; setLang(b.dataset.v); };
 $("#gridChips").onclick = e => { const b = e.target.closest("button"); if (!b) return; PREFS.gridF = +b.dataset.v; persist(); renderSettings(); };

@@ -30,7 +30,7 @@ def merge(zips, out):
     """Read every phone's 'Photos and dots' zip into one folder. A photo saved twice is kept once."""
     os.makedirs(f"{out}/images", exist_ok=True)
     P, D, R = [], [], []
-    seen = set(pd.read_csv(f"{out}/photos.csv").image) if os.path.exists(f"{out}/photos.csv") else set()   # merging the same zip twice adds nothing
+    seen = set(_read(f"{out}/photos.csv").image)   # merging the same zip twice adds nothing
     for zp in zips:
         z = zipfile.ZipFile(zp)
         if "photos.csv" not in z.namelist():
@@ -59,24 +59,28 @@ def merge(zips, out):
                 if r["image"] == img:
                     R.append(dict(image=iid, x=float(r["x"]) * sx, y=float(r["y"]) * sx, w=float(r["w"]) * sx, h=float(r["h"]) * sx))
     _append(f"{out}/photos.csv", P, "image"); _append(f"{out}/points.csv", D, None); _append(f"{out}/regions.csv", R, None)
-    ph = pd.read_csv(f"{out}/photos.csv")
+    ph = _read(f"{out}/photos.csv")
     print(f"dataset: {len(ph)} dotting sessions, {ph.photo_key.nunique()} distinct photos, "
-          f"{len(pd.read_csv(f'{out}/points.csv'))} dots, {(ph['mode'] == 'label').sum()} in labelling mode")
+          f"{len(_read(f'{out}/points.csv'))} dots, {(ph['mode'] == 'label').sum()} in labelling mode")
 
 def _num(v):
     try: return float(v)
     except (TypeError, ValueError): return None
 
+COLS = {"photos.csv": ["image", "photo_key", "site", "date", "labeller", "mode", "complete", "eye", "seconds", "scale", "width", "height", "bird_px", "source"],
+        "points.csv": ["image", "x", "y", "species", "t_ms"], "regions.csv": ["image", "x", "y", "w", "h"]}
 def _append(path, rows, key):
-    new = pd.DataFrame(rows)
+    new = pd.DataFrame(rows, columns=COLS[os.path.basename(path)])      # fixed columns, so an empty week still writes valid files
     if os.path.exists(path):
-        old = pd.read_csv(path); new = pd.concat([old, new], ignore_index=True)
+        old = _read(path); new = pd.concat([old, new], ignore_index=True) if len(old) else new
         if key: new = new.drop_duplicates(key)
     new.to_csv(path, index=False)
 
+def _read(path):
+    try: return pd.read_csv(path)
+    except (FileNotFoundError, pd.errors.EmptyDataError): return pd.DataFrame(columns=COLS[os.path.basename(path)])
 def load(data):
-    ph = pd.read_csv(f"{data}/photos.csv"); pt = pd.read_csv(f"{data}/points.csv"); rg = pd.read_csv(f"{data}/regions.csv")
-    return ph, pt, rg
+    return _read(f"{data}/photos.csv"), _read(f"{data}/points.csv"), _read(f"{data}/regions.csv")
 
 def inside(xy, rects):
     """True for each point that falls in at least one fully dotted rectangle."""
@@ -149,7 +153,7 @@ def truth_counts(data):
             n, gold = len(A2) + len(B) - len(match(A2, B, radius_for(a))), True
         out.append(dict(photo_key=key, image=a.image, site=a.site, date=a.date, dots=n, gold=gold, eye=a.eye,
                         complete=a.complete, bird_px=a.bird_px))
-    return pd.DataFrame(out)
+    return pd.DataFrame(out, columns=["photo_key", "image", "site", "date", "dots", "gold", "eye", "complete", "bird_px"])
 
 # ---------- 3. split: frozen, by site and day ----------
 def split(data, by="site_day"):

@@ -7,6 +7,8 @@ For each pair (A -> B):
   bankA+3    : the same, plus 3 taps on B
   half       : upper bound: left half of B fully dotted, scored on the right half
 Each photo's features are standardised against its own spots, so the bank travels as 'relative' looks."""
+import pathlib as _pl
+APP_URL = (_pl.Path(__file__).resolve().parent.parent / 'dist' / 'index.html').as_uri()   # the built app in this repository
 import asyncio, base64, json, io, sys
 from PIL import Image
 from playwright.async_api import async_playwright
@@ -76,7 +78,7 @@ async def main():
         imgs[k] = { 'b64':base64.b64encode(buf.getvalue()).decode(), 'boxes':[b[:4] for b in G[k]['boxes']] }
     res = []
     async with async_playwright() as p:
-        b = await p.chromium.launch(); pg = await b.new_page(); await pg.goto('file:///home/claude/bird/dist/index.html')
+        b = await p.chromium.launch(); pg = await b.new_page(); await pg.goto(APP_URL)
         for pair in PAIRS:
             r = await pg.evaluate(JS, [imgs, list(pair)]); res.append(r)
             print(f"   spot finder reaches {r['spotReach']:.0%} of birds"); print(f"\n## learn on {pair[0][:24]} ({r['birdsA']} birds)  ->  count {pair[1][:24]} ({r['birdsB']} birds, {r['spotsB']} spots)")
@@ -94,7 +96,7 @@ async def real():
         if s < 1: im = im.resize((round(im.width*s), round(im.height*s)), Image.LANCZOS)
         buf = io.BytesIO(); im.save(buf, 'PNG'); imgs[k] = {'b64':base64.b64encode(buf.getvalue()).decode(), 'boxes':[[v*s for v in b[:4]] for b in G[k]['boxes']]}
     async with async_playwright() as p:
-        b = await p.chromium.launch(); pg = await b.new_page(); await pg.goto('file:///home/claude/bird/dist/index.html')
+        b = await p.chromium.launch(); pg = await b.new_page(); await pg.goto(APP_URL)
         out = []
         for k in keep:
             r = await pg.evaluate(JS, [imgs, [k, k]]); out.append(r)

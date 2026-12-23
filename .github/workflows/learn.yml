@@ -1,6 +1,6 @@
 # The weekly learning run. Nobody needs to start it, and no personal computer is involved.
 # Every Monday at 03:17 UTC (and whenever someone presses "Run workflow"):
-#   1. download every new upload from the project's Drive folder
+#   1. download every new upload from the project's inbox (Drive folder)
 #   2. rebuild the dataset, measure how much two counters disagree, keep the frozen test split
 #   3. check the data gate and the stop rule, and publish dist/status.json (the app shows it)
 #   4. when the data gate passes and enough new dots arrived: train, score on the frozen test, keep the better model
@@ -22,9 +22,9 @@ jobs:
       - name: Remember downloaded photos between runs
         uses: actions/cache@v4
         with: { path: incoming, key: "drive-${{ github.run_id }}", restore-keys: drive- }
-      - run: pip install numpy pandas scipy opencv-python-headless google-api-python-client google-auth
-      - name: 1. Fetch uploads from Drive
-        env: { GDRIVE_SA_JSON: "${{ secrets.GDRIVE_SA_JSON }}", DRIVE_FOLDER_ID: "${{ secrets.DRIVE_FOLDER_ID }}" }
+      - run: pip install numpy pandas scipy opencv-python-headless
+      - name: 1. Fetch uploads from the inbox (the Apps Script reads the Drive folder for us)
+        env: { INBOX_READ_KEY: "${{ secrets.INBOX_READ_KEY }}" }
         run: python backend/fetch_drive.py incoming uploads.zip
       - name: 2. Dataset, agreement, frozen split
         run: |

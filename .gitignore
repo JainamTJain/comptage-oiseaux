@@ -3,8 +3,11 @@ incoming/
 uploads.zip
 data/
 models/
+# test output
 test/ui/
 test/inbox/
+test/fetched*/
+test/*.zip
 backend/rehearsal/
 *.pyc
 __pycache__/

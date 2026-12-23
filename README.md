@@ -8,11 +8,11 @@ Rangers photograph each flock in the field, dot every bird on the phone back at 
 |---|---|
 | `src/app.html` | The app's screens, words (French and English), touch handling, guided steps, sending queue, files. |
 | `src/engine.js` | The counting maths (brightness counter, learning from taps, example photo) and the IWC sheet writer. Unchanged by the redesign; covered by the tests. |
-| `config.json` | Where phones send their data: `upload_url` (the inbox address) and `token` (the shared key). Empty means "send by file only". |
+| `config.json` | Where phones send their data: `upload_url` (the inbox address). Empty means "send by file only". |
 | `build.py` | Builds `dist/` from `src/`: inlines the font, JSZip, the IWC form, the species list, the engine and the config. |
 | `dist/` | The built app, served on GitHub Pages: `index.html`, `sw.js`, `manifest.json`, two icons, and `status.json` (rewritten every week by the pipeline). |
-| `backend/apps_script/Code.gs` | The inbox. Runs on Google's servers and saves each upload in the project's Drive folder. |
-| `backend/fetch_drive.py` | Downloads every upload from Drive and rebuilds the phone's own export format. |
+| `backend/apps_script/Code.gs` | The inbox. Runs on Google's servers: saves each upload in the project's Drive folder, and serves them to the weekly run with a read key. |
+| `backend/fetch_drive.py` | Downloads every upload through the inbox and rebuilds the phone's own export format. |
 | `backend/ramp.py` | The back office: merge, two-person agreement, frozen site/day split, honest scoring, reconciling eye, dots and model, gates, stop rule, status. |
 | `backend/train_detector.py` | Fine-tunes the public DeepForest bird model on the rangers' dots. |
 | `backend/state/` | What the pipeline must remember between weeks: the frozen test split, the champion model's report, the last gate. Small text files, no photos. |
@@ -39,21 +39,21 @@ Use accounts that belong to the project (Wetlands International Afrique or the D
 **1. The code and the app's address (GitHub, free)**
 1. Create a GitHub repository, for example `comptage-djoudj`, and upload this whole folder.
 2. Settings > Pages > Source: **GitHub Actions**.
-3. Actions > `publish-app` > Run workflow. After a minute the app is at `https://<account>.github.io/comptage-djoudj/`.
+3. Actions > `publish-app` > Run workflow. After a minute the app is at `https://<account>.github.io/<repository>/`.
 
-**2. The inbox (Google Drive and Apps Script, free)**
+**2. The inbox (Google Drive and Apps Script, free, about 10 minutes)**
 1. In Google Drive, create a folder, for example `Comptage Djoudj - données`. Its id is the last part of its address.
-2. Go to script.google.com > New project. Paste `backend/apps_script/Code.gs`. Set `FOLDER_ID` and set `TOKEN` to a long random word. Save.
-3. Deploy > New deployment > Web app. Execute as: **Me**. Who has access: **Anyone**. Deploy and allow access.
-4. Open the address it gives (ending in `/exec`) in a browser: it should show `{"ok":true,"service":"flock-inbox"}`.
-5. Put that address and the token in `config.json`, then run `python3 build.py` and upload the new `dist/` (or edit `config.json` on GitHub and run the build locally once). Phones can also be set by hand in Settings > For the project lead.
+2. Go to script.google.com > New project, name it `Comptage Djoudj inbox`. Paste `backend/apps_script/Code.gs` and set `FOLDER_ID`. Save.
+3. Choose the function `setup` and press Run. Allow access to Drive when Google asks. The log prints a **read key**.
+4. Deploy > New deployment > Web app. Execute as: **Me**. Who has access: **Anyone**. Deploy.
+5. Open the address it gives (ending in `/exec`) in a browser: it should show `{"ok":true,"service":"flock-inbox"}`.
+6. Put that address in `config.json` as `upload_url`, run `python3 build.py`, and push. Phones pick it up the next time they open the app with signal.
 
-**3. Let the weekly run read the Drive folder (Google Cloud, free)**
-1. console.cloud.google.com > create a project > enable the **Google Drive API**.
-2. IAM > Service accounts > Create. Keys > Add key > JSON. Download the key file.
-3. In Drive, share the folder with the service account's email address, as **Viewer**.
-4. In GitHub: Settings > Secrets and variables > Actions > New secret: `GDRIVE_SA_JSON` = the whole key file's text; `DRIVE_FOLDER_ID` = the folder id.
-5. Actions > `weekly-learning` > Run workflow. The first run should end green and update `dist/status.json`.
+**3. Let the weekly run read the inbox (GitHub, 2 minutes)**
+1. GitHub: Settings > Secrets and variables > Actions > New repository secret. Name `INBOX_READ_KEY`; value: the read key from step 2.3.
+2. Actions > `weekly-learning` > Run workflow. The first run should end green and update `dist/status.json`.
+
+Phones need no key to send: the app is public, so any key inside it would be public too. The inbox instead refuses anything that is not shaped like the app's own uploads, and only the weekly run, holding the read key, can download.
 
 **4. Phones**
 1. Make a QR code of the app's address, or send it by WhatsApp.
@@ -106,4 +106,4 @@ python backend/test_ramp.py                                    # rehearsal on ma
 - Grid sampling on 32 real drone frames (25,259 birds): one block covering 10% missed by a median of 73%; 64 squares covering 15% missed by 9% to 14%.
 - Back-office rehearsal with planted errors: `ramp.py` recovered each counter's miss rate (2.1%, 5.4%, 9.8% for planted 3%, 6%, 10%) and the model's recall (86% for planted 88%).
 
-Not yet tested: Djoudj photos, photos taken from the ground at count distance, the Apps Script inbox and Drive download against the real Google services, and `train_detector.py` (written against DeepForest's documented interface; no PyTorch in the workspace where it was written).
+Not yet tested: Djoudj photos, photos taken from the ground at count distance, and `train_detector.py` (written against DeepForest's documented interface; no PyTorch in the workspace where it was written).

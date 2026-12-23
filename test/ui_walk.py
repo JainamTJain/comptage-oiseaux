@@ -3,20 +3,28 @@ Also proves the send queue: a tiny local inbox stands in for the Google Apps Scr
 import asyncio, json, threading, base64, os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from playwright.async_api import async_playwright
+import pathlib as _pl
+APP_URL = (_pl.Path(__file__).resolve().parent.parent / 'dist' / 'index.html').as_uri()   # the built app in this repository
 
 GOT = []
 class Inbox(BaseHTTPRequestHandler):
+    """Behaves like backend/apps_script/Code.gs: uploads are checked for shape, reads need the read key."""
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        def reply(o):
+            self.send_response(200); self.send_header('Access-Control-Allow-Origin', '*'); self.send_header('Content-Type', 'application/json'); self.end_headers()
+            self.wfile.write(json.dumps(o).encode())
+        if body.get('action'):
+            if body.get('key') != 'test-read-key': return reply({'ok': False, 'error': 'bad read key'})
+            if body['action'] == 'list':
+                return reply({'ok': True, 'files': [{'day': d, 'name': n, 'id': f'{d}/{n}', 'size': os.path.getsize(f'inbox/{d}/{n}')} for d in os.listdir('inbox') for n in os.listdir(f'inbox/{d}')]})
+            return reply({'ok': True, 'name': body['id'], 'b64': base64.b64encode(open('inbox/' + body['id'], 'rb').read()).decode()})
         GOT.append({k: (len(v) if k == 'jpg' else v) for k, v in body.items()})
-        ok = body.get('token') == 'test-key'
-        if ok:   # save exactly as backend/apps_script/Code.gs does: one folder per day, session_<id>.json + .jpg
-            day = (body.get('visit') or {}).get('date') or body['record']['v']['date']; os.makedirs(f'inbox/{day}', exist_ok=True)
-            name = f"session_{body['id']}" if body['kind'] == 'session' else f"record_{body['record']['id']}"
-            if body.get('jpg'): open(f'inbox/{day}/{name}.jpg', 'wb').write(base64.b64decode(body.pop('jpg')))
-            body.pop('token'); json.dump(body, open(f'inbox/{day}/{name}.json', 'w'))
-        self.send_response(200); self.send_header('Access-Control-Allow-Origin', '*'); self.send_header('Content-Type', 'application/json'); self.end_headers()
-        self.wfile.write(json.dumps({'ok': ok} if ok else {'ok': False, 'error': 'bad key'}).encode())
+        if body.get('app') != 'flock-count': return reply({'ok': False, 'error': 'unknown app'})
+        day = (body.get('visit') or {}).get('date') or body['record']['v']['date']; os.makedirs(f'inbox/{day}', exist_ok=True)
+        name = f"session_{body['id']}" if body['kind'] == 'session' else f"record_{body['record']['id']}"
+        if body.get('jpg'): open(f'inbox/{day}/{name}.jpg', 'wb').write(base64.b64decode(body.pop('jpg')))
+        json.dump(body, open(f'inbox/{day}/{name}.json', 'w')); reply({'ok': True})
     def log_message(self, *a): pass
 srv = HTTPServer(('127.0.0.1', 8765), Inbox); threading.Thread(target=srv.serve_forever, daemon=True).start()
 
@@ -27,7 +35,7 @@ async def main():
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=False, accept_downloads=True)
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
-        await pg.goto('file:///home/claude/bird/dist/index.html'); await pg.wait_for_timeout(500)
+        await pg.goto(APP_URL); await pg.wait_for_timeout(500)
         shot = lambda n: pg.screenshot(path=f'ui/{n}.png')
         # first run
         for i in range(3): await shot(f'01_intro{i+1}'); await pg.click('#introNext'); await pg.wait_for_timeout(200)
@@ -59,7 +67,7 @@ async def main():
         # settings: sending address and key, as the project lead would set them once
         await pg.click('[data-go="settings"]'); await pg.wait_for_timeout(200)
         await pg.click('#s-settings details.more summary'); await pg.fill('#setUpload', 'http://127.0.0.1:8765/exec'); await pg.dispatch_event('#setUpload', 'change')
-        await pg.fill('#setToken', 'test-key'); await pg.dispatch_event('#setToken', 'change'); await shot('09_settings')
+        await shot('09_settings')
         await pg.go_back(); await pg.wait_for_timeout(200)
         # today's site
         await pg.click('#todayBtn'); await pg.wait_for_timeout(300); await pg.fill('#vSite', 'Djoudj Grand Lac'); await shot('10_today')
@@ -88,7 +96,7 @@ async def main():
         await pg.go_back(); await pg.wait_for_timeout(200)
         await pg.click('[data-go="list"]'); await pg.wait_for_timeout(200); await shot('18_list'); await pg.go_back()
         await pg.click('[data-go="send"]'); await pg.wait_for_timeout(600); await shot('19_send')
-        print('queue after sending (want 0):', await pg.evaluate("__app.QUEUE().length"), ' inbox received', len(GOT), 'items:', [(g['kind'], g.get('jpg', 0) > 1000, g['token']) for g in GOT])
+        print('queue after sending (want 0):', await pg.evaluate("__app.QUEUE().length"), ' inbox received', len(GOT), 'items:', [(g['kind'], g.get('jpg', 0) > 1000) for g in GOT])
         await pg.click('#s-send details.more summary'); await pg.wait_for_timeout(200); await shot('20_send_more')
         await pg.go_back(); await pg.click('[data-help="home"]'); await pg.wait_for_timeout(300); await pg.click('#helpBody details'); await shot('21_help')
         # English
@@ -97,3 +105,11 @@ async def main():
 asyncio.run(main())
 s = GOT[0] if GOT else {}
 print('first upload: kind', s.get('kind'), '| meta keys', sorted(s.get('meta', {}).keys())[:12], '| dots', len(s.get('meta', {}).get('pts', [])))
+
+# the weekly run's download step, against the same stand-in inbox: it must get back exactly what the phone sent
+import subprocess, sys, zipfile
+env = dict(os.environ, INBOX_URL='http://127.0.0.1:8765/exec', INBOX_READ_KEY='test-read-key')
+print(subprocess.run([sys.executable, '../backend/fetch_drive.py', 'fetched', 'fetched.zip'], env=env, capture_output=True, text=True).stdout.strip())
+z = zipfile.ZipFile('fetched.zip'); print('fetched photos.csv rows:', len(z.read('photos.csv').decode().splitlines()) - 1, '| dots:', len(z.read('points.csv').decode().splitlines()) - 1, '| hand counts:', len(z.read('records.csv').decode().splitlines()) - 1)
+env['INBOX_READ_KEY'] = 'wrong'
+print('with a wrong key:', subprocess.run([sys.executable, '../backend/fetch_drive.py', 'fetched2', 'f2.zip'], env=env, capture_output=True, text=True).stderr.strip()[-60:])

@@ -1,12 +1,14 @@
 """Touching birds: tap the head of every bird of the tight example flock and count how many dots land.
 Compares the old remove area (one bird radius) with the new one (half a bird radius), at full-photo zoom and at
 the app's automatic zoom. The press-and-hold magnifier is tested in loupe_test.py."""
+import pathlib as _pl
+APP_URL = (_pl.Path(__file__).resolve().parent.parent / 'dist' / 'index.html').as_uri()   # the built app in this repository
 import asyncio
 from playwright.async_api import async_playwright
 async def run(hit_old):
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
-        await pg.goto('file:///home/claude/bird/dist/index.html'); await pg.wait_for_timeout(300)
+        await pg.goto(APP_URL); await pg.wait_for_timeout(300)
         await pg.evaluate("document.querySelector('#intro').classList.remove('on')")
         res = {}
         for zoom in ('fit', 'auto'):

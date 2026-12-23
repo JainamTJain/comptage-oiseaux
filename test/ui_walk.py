@@ -1,32 +1,27 @@
 """A new ranger's first session, end to end, at phone size, with screenshots.
-Also proves the send queue: a tiny local inbox stands in for the Google Apps Script web app."""
-import asyncio, json, threading, base64, os
-from http.server import BaseHTTPRequestHandler, HTTPServer
+Also proves the send queue end to end: phone -> the real inbox Worker (run locally) -> the weekly download."""
+import asyncio, json, os
 from playwright.async_api import async_playwright
 import pathlib as _pl
+os.chdir(_pl.Path(__file__).resolve().parent)   # paths below are relative to test/
 APP_URL = (_pl.Path(__file__).resolve().parent.parent / 'dist' / 'index.html').as_uri()   # the built app in this repository
 
-GOT = []
-class Inbox(BaseHTTPRequestHandler):
-    """Behaves like backend/apps_script/Code.gs: uploads are checked for shape, reads need the read key."""
-    def do_POST(self):
-        body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
-        def reply(o):
-            self.send_response(200); self.send_header('Access-Control-Allow-Origin', '*'); self.send_header('Content-Type', 'application/json'); self.end_headers()
-            self.wfile.write(json.dumps(o).encode())
-        if body.get('action'):
-            if body.get('key') != 'test-read-key': return reply({'ok': False, 'error': 'bad read key'})
-            if body['action'] == 'list':
-                return reply({'ok': True, 'files': [{'day': d, 'name': n, 'id': f'{d}/{n}', 'size': os.path.getsize(f'inbox/{d}/{n}')} for d in os.listdir('inbox') for n in os.listdir(f'inbox/{d}')]})
-            return reply({'ok': True, 'name': body['id'], 'b64': base64.b64encode(open('inbox/' + body['id'], 'rb').read()).decode()})
-        GOT.append({k: (len(v) if k == 'jpg' else v) for k, v in body.items()})
-        if body.get('app') != 'flock-count': return reply({'ok': False, 'error': 'unknown app'})
-        day = (body.get('visit') or {}).get('date') or body['record']['v']['date']; os.makedirs(f'inbox/{day}', exist_ok=True)
-        name = f"session_{body['id']}" if body['kind'] == 'session' else f"record_{body['record']['id']}"
-        if body.get('jpg'): open(f'inbox/{day}/{name}.jpg', 'wb').write(base64.b64decode(body.pop('jpg')))
-        json.dump(body, open(f'inbox/{day}/{name}.json', 'w')); reply({'ok': True})
-    def log_message(self, *a): pass
-srv = HTTPServer(('127.0.0.1', 8765), Inbox); threading.Thread(target=srv.serve_forever, daemon=True).start()
+# The inbox is the real one: backend/cloudflare/worker.js, run on this computer by Cloudflare's own runtime
+# (npx wrangler dev, with storage kept in a throwaway folder). Nothing leaves the computer.
+import shutil, subprocess, sys, time, urllib.request
+WR = os.environ.get('WRANGLER', 'npx wrangler'); INBOX = 'http://127.0.0.1:8787'
+shutil.rmtree('wr-state', ignore_errors=True)
+wr = subprocess.Popen(f'{WR} dev --local --port 8787 --ip 127.0.0.1 --persist-to {os.path.abspath("wr-state")}'.split(), cwd='../backend/cloudflare', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+for _ in range(60):
+    try: urllib.request.urlopen(INBOX, timeout=1); break
+    except Exception: time.sleep(0.5)
+KEY = json.loads(urllib.request.urlopen(INBOX + '/setup').read())['read_key']
+print('second /setup must refuse:', json.loads(urllib.request.urlopen(INBOX + '/setup').read())['ok'] is False)
+def inbox(body):
+    req = urllib.request.Request(INBOX, data=json.dumps(body).encode(), headers={'Content-Type': 'text/plain'})
+    try: return json.loads(urllib.request.urlopen(req).read())
+    except urllib.error.HTTPError as e: return json.loads(e.read())
+print('a stranger\'s upload is refused:', inbox({'app': 'other', 'kind': 'record'}))
 
 os.makedirs('ui', exist_ok=True)
 async def main():
@@ -44,29 +39,29 @@ async def main():
         await shot('02_tut_species'); await pg.click('#stNext'); await pg.wait_for_timeout(300)
         box = await pg.locator('#cv').bounding_box()
         V = await pg.evaluate("({W:__app.V.W,H:__app.V.H,s:__app.V.s,tx:__app.V.tx,ty:__app.V.ty})")
-        demo = await pg.evaluate("__app.makeDemo({small:true}).pos")
+        demo = await pg.evaluate("__app.TUT.pos")   # the real pelican photo: 36 birds placed by hand
         async def toS_(x, y):
             bb = await pg.locator('#cv').bounding_box(); v = await pg.evaluate("({s:__app.V.s,tx:__app.V.tx,ty:__app.V.ty})")
             return (bb['x'] + v['tx'] + x * v['s'], bb['y'] + v['ty'] + y * v['s'])
         toS = None
         await shot('03_tut_size')
-        x0, y0 = await toS_(demo[0][0] - 12, demo[0][1] - 9); x1, y1 = await toS_(demo[0][0] + 12, demo[0][1] + 9)
+        x0, y0 = await toS_(demo[0][0] - 24, demo[0][1] - 18); x1, y1 = await toS_(demo[0][0] + 24, demo[0][1] + 18)
         await pg.mouse.move(x0, y0); await pg.mouse.down(); await pg.mouse.move(x1, y1, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(400)
         await shot('04_tut_extent'); await pg.click('#stFew'); await pg.wait_for_timeout(300)
         print('auto zoom when dotting starts (want > 1x fit):', round(await pg.evaluate('__app.V.s') / V['s'], 1)); await shot('04b_tut_zoomed')
         await pg.click('#fitBtn'); await pg.wait_for_timeout(200)
-        for (x, y, s) in demo[:5]:
+        for (x, y) in demo[:5]:
             await pg.mouse.click(*(await toS_(x, y))); await pg.wait_for_timeout(80)
         await shot('05_tut_remove')
         await pg.mouse.click(*(await toS_(demo[0][0], demo[0][1]))); await pg.wait_for_timeout(200)
-        for (x, y, s) in demo[5:]:
+        for (x, y) in demo[5:-3]:   # leave 3 birds out: the end card must ring them
             await pg.mouse.click(*(await toS_(x, y))); await pg.wait_for_timeout(30)
         await shot('06_tut_rest'); await pg.click('#stDone'); await pg.wait_for_timeout(300); await shot('07_tut_end')
-        print('tutorial: records saved (want 0):', await pg.evaluate("__app.RECORDS().length"), ' dots placed', await pg.evaluate("__app.V.pts.length"), 'of', len(demo))
+        print('tutorial: records saved (want 0):', await pg.evaluate("__app.RECORDS().length"), ' dots placed', await pg.evaluate("__app.V.pts.length"), 'of', len(demo), '| missed rings (want 4: the removed one and the 3 left out):', await pg.evaluate("__app.V.tutRings && __app.V.tutRings.miss.length"))
         await pg.click('#tutHome'); await pg.wait_for_timeout(300); await shot('08_home_nosite')
         # settings: sending address and key, as the project lead would set them once
         await pg.click('[data-go="settings"]'); await pg.wait_for_timeout(200)
-        await pg.click('#s-settings details.more summary'); await pg.fill('#setUpload', 'http://127.0.0.1:8765/exec'); await pg.dispatch_event('#setUpload', 'change')
+        await pg.click('#s-settings details.more summary'); await pg.fill('#setUpload', INBOX); await pg.dispatch_event('#setUpload', 'change')
         await shot('09_settings')
         await pg.go_back(); await pg.wait_for_timeout(200)
         # today's site
@@ -96,20 +91,23 @@ async def main():
         await pg.go_back(); await pg.wait_for_timeout(200)
         await pg.click('[data-go="list"]'); await pg.wait_for_timeout(200); await shot('18_list'); await pg.go_back()
         await pg.click('[data-go="send"]'); await pg.wait_for_timeout(600); await shot('19_send')
-        print('queue after sending (want 0):', await pg.evaluate("__app.QUEUE().length"), ' inbox received', len(GOT), 'items:', [(g['kind'], g.get('jpg', 0) > 1000) for g in GOT])
+        files = inbox({'action': 'list', 'key': KEY})['files']
+        print('queue after sending (want 0):', await pg.evaluate("__app.QUEUE().length"), ' inbox holds', [(f['name'].split('_')[0], f['name'][-4:], f['size']) for f in files])
         await pg.click('#s-send details.more summary'); await pg.wait_for_timeout(200); await shot('20_send_more')
         await pg.go_back(); await pg.click('[data-help="home"]'); await pg.wait_for_timeout(300); await pg.click('#helpBody details'); await shot('21_help')
         # English
-        await pg.click('#helpSheet [data-close]'); await pg.wait_for_timeout(300); await pg.click('#langBtn'); await pg.wait_for_timeout(200); await shot('22_home_en')
+        await pg.click('#helpSheet [data-close]'); await pg.wait_for_timeout(300); await pg.click('#langBtn'); await pg.wait_for_timeout(300); await shot('22_lang_sheet'); await pg.click('[data-lang=en]'); await pg.wait_for_timeout(300); await shot('22_home_en')
         print('page errors:', errs); await b.close()
 asyncio.run(main())
-s = GOT[0] if GOT else {}
-print('first upload: kind', s.get('kind'), '| meta keys', sorted(s.get('meta', {}).keys())[:12], '| dots', len(s.get('meta', {}).get('pts', [])))
+import zipfile
+# the weekly run's download step, against the same inbox: it must get back exactly what the phone sent
 
-# the weekly run's download step, against the same stand-in inbox: it must get back exactly what the phone sent
-import subprocess, sys, zipfile
-env = dict(os.environ, INBOX_URL='http://127.0.0.1:8765/exec', INBOX_READ_KEY='test-read-key')
-print(subprocess.run([sys.executable, '../backend/fetch_drive.py', 'fetched', 'fetched.zip'], env=env, capture_output=True, text=True).stdout.strip())
+env = dict(os.environ, INBOX_URL=INBOX, INBOX_READ_KEY=KEY)
+print(subprocess.run([sys.executable, '../backend/fetch_inbox.py', 'fetched', 'fetched.zip'], env=env, capture_output=True, text=True).stdout.strip())
 z = zipfile.ZipFile('fetched.zip'); print('fetched photos.csv rows:', len(z.read('photos.csv').decode().splitlines()) - 1, '| dots:', len(z.read('points.csv').decode().splitlines()) - 1, '| hand counts:', len(z.read('records.csv').decode().splitlines()) - 1)
 env['INBOX_READ_KEY'] = 'wrong'
-print('with a wrong key:', subprocess.run([sys.executable, '../backend/fetch_drive.py', 'fetched2', 'f2.zip'], env=env, capture_output=True, text=True).stderr.strip()[-60:])
+print('with a wrong key:', subprocess.run([sys.executable, '../backend/fetch_inbox.py', 'fetched2', 'f2.zip'], env=env, capture_output=True, text=True).stderr.strip()[-60:])
+
+m = json.load(open([os.path.join(r, f) for r, _, fs in os.walk('fetched') for f in fs if f.startswith('session_') and f.endswith('.json')][0]))
+print('first session: dots', len(m['meta']['pts']), '| promise', (m['meta'].get('complete') or {}).get('type'), '| labeller', m['meta'].get('labeller'))
+wr.terminate()

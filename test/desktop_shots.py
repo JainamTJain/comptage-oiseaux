@@ -1,0 +1,35 @@
+"""Laptop-size screenshots (1440 x 900) of the main screens, plus a hover tooltip; checks for page errors."""
+import asyncio, os, pathlib
+from playwright.async_api import async_playwright
+os.chdir(pathlib.Path(__file__).resolve().parent)
+APP = (pathlib.Path('..') / 'dist' / 'index.html').resolve().as_uri()
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1440, 'height': 900})
+        errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.goto(APP); await pg.wait_for_timeout(600)
+        os.makedirs('ui_desktop', exist_ok=True); shot = lambda n: pg.screenshot(path=f'ui_desktop/{n}.png')
+        await shot('01_intro')
+        await pg.evaluate("localStorage.setItem('flock.prefs', JSON.stringify({name:'Mamadou Sow', onboarded:true, lab:true})); localStorage.setItem('flock.visit', JSON.stringify({site:'Djoudj Grand Lac', date:new Date().toISOString().slice(0,10), method:['boat']}))")
+        await pg.reload(); await pg.wait_for_timeout(600); await shot('02_home')
+        await pg.click('#tutBtn'); await pg.wait_for_timeout(700); await shot('03_tut_species')
+        await pg.click('#stNext'); await pg.wait_for_timeout(300)
+        pos = await pg.evaluate('__app.TUT.pos')
+        async def toS(x, y):
+            bb = await pg.locator('#cv').bounding_box(); v = await pg.evaluate("({s:__app.V.s,tx:__app.V.tx,ty:__app.V.ty})")
+            return (bb['x'] + v['tx'] + x * v['s'], bb['y'] + v['ty'] + y * v['s'])
+        a = await toS(pos[0][0] - 24, pos[0][1] - 18); c = await toS(pos[0][0] + 24, pos[0][1] + 18)
+        await pg.mouse.move(*a); await pg.mouse.down(); await pg.mouse.move(*c, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(300)
+        await pg.click('#stFew'); await pg.wait_for_timeout(400)
+        await pg.click('#fitBtn'); await pg.wait_for_timeout(200)
+        for x, y in pos[:5]: await pg.mouse.click(*(await toS(x, y))); await pg.wait_for_timeout(60)
+        await pg.mouse.click(*(await toS(*pos[0]))); await pg.wait_for_timeout(100)
+        for x, y in pos[5:-2]: await pg.mouse.click(*(await toS(x, y))); await pg.wait_for_timeout(25)
+        await pg.hover('#undoBtn'); await pg.wait_for_timeout(300); await shot('04_dot_tooltip')
+        await pg.click('#stDone'); await pg.wait_for_timeout(400); await shot('05_tut_end')
+        await pg.click('#tutHome'); await pg.wait_for_timeout(300)
+        await pg.click('#todayBtn'); await pg.wait_for_timeout(400); await shot('06_dialog')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+        await pg.click('[data-go=send]'); await pg.wait_for_timeout(400); await shot('07_send')
+        print('desktop page errors:', errs); await b.close()
+asyncio.run(main())

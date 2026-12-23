@@ -1,109 +1,167 @@
-# Comptage Djoudj: a phone app and a self-running learning loop for the waterbird census
+# Comptage Djoudj
 
-Rangers photograph each flock in the field, dot every bird on the phone back at base, and the app writes the official IWC "Count results data Form" (January 2026 version). Every dotted photo is sent, when there is signal, to the project's Google Drive. Every Monday a GitHub workflow collects the new photos, checks their quality, and, once there are enough, trains and scores a bird detector. Nobody's personal computer is involved after the one-time setup below.
+**An offline phone app for counting waterbirds from photos, and a cloud loop that learns to count from the people who use it. Free to run, forever.**
 
-## What is in this folder
+Built for the yearly waterbird census at Djoudj National Bird Park, Senegal (a Ramsar and UNESCO World Heritage wetland), with Wetlands International Afrique and the Direction des Parcs Nationaux. It works for any team that counts birds on photos and reports to the International Waterbird Census (IWC).
+
+**Open the app: [jainamtjain.github.io/comptage-oiseaux](https://jainamtjain.github.io/comptage-oiseaux/)** (phone or laptop; it keeps working with no signal once opened)
+
+| Phone | Laptop |
+|---|---|
+| <img src="docs/img/phone_home.jpg" width="240"> <img src="docs/img/phone_squares.jpg" width="240"> | <img src="docs/img/laptop_tutorial_end.jpg" width="560"> |
+
+---
+
+## Contents
+1. [For bird counters: use it today](#1-for-bird-counters-use-it-today)
+2. [For a project lead: set up your own copy in 30 minutes](#2-for-a-project-lead-set-up-your-own-copy-in-30-minutes)
+3. [How it works](#3-how-it-works)
+4. [Engineering notes](#4-engineering-notes)
+5. [Repository map](#5-repository-map)
+6. [What is tested, what is not](#6-what-is-tested-what-is-not)
+7. [Credits and licence](#7-credits-and-licence)
+
+---
+
+## 1. For bird counters: use it today
+
+No account, no install from a store, no cost.
+
+1. **Open the link on your phone** and add it to the home screen (Chrome: menu, *Add to home screen*; iPhone Safari: share, *Add to Home Screen*). From then on it opens without signal.
+2. **Do the guided example** (two minutes). It uses a real drone photo of 36 white pelicans. You dot them, remove one dot, use the magnifier where birds touch, and at the end the app rings every bird you missed.
+3. **In the field:** photograph each flock. Write your eye count in the notebook as usual.
+4. **Back at base:** *Pointer une photo*, then follow the steps on screen: species, box one bird, how many, dot each bird on its head, tick that the area is complete, save.
+   - Big flocks: draw an outline, dot only the yellow squares (15% of the outline); the app multiplies up and marks the count as extrapolated.
+   - No photo: *Compter à la main* is a +1 counter.
+5. **Send:** with signal, everything goes by itself. Without an inbox, *Envoyer* shares the official IWC Excel sheet by WhatsApp or e-mail.
+
+Languages: French, English, Wolof (switch on the home screen). Every screen has a help button.
+
+## 2. For a project lead: set up your own copy in 30 minutes
+
+You need a free GitHub account and a free Cloudflare account. No credit card anywhere: on these free plans, a request over a limit is refused, never billed.
+
+**Step 1. Your copy of the app (GitHub, 5 minutes)**
+1. Press **Fork** at the top of this page.
+2. In your fork: *Settings > Pages > Source: GitHub Actions*.
+3. *Actions > publish-app > Run workflow*. Your app is now at `https://<your-name>.github.io/comptage-oiseaux/`.
+4. Optional: edit `species.json` or the frequent-species list (`DJOUDJ` in `src/app.html`) for your region; the build runs by itself on every change.
+
+**Step 2. Your inbox (Cloudflare, 10 minutes, all in the dashboard)**
+1. *Storage & databases > Workers KV > Create*: name it `comptage-inbox`.
+2. *Workers & Pages > Create > Start with Hello World*: name it `comptage-inbox`, *Deploy*.
+3. *Settings > Bindings > Add binding > KV namespace*: variable name `INBOX`, namespace `comptage-inbox`.
+4. *Edit code*: replace everything with [`backend/cloudflare/worker.js`](backend/cloudflare/worker.js), *Deploy*.
+5. Open `https://comptage-inbox.<your-subdomain>.workers.dev/setup` once. It shows a **read key**, one time only.
+
+**Step 3. Connect them (5 minutes)**
+1. In your fork: *Settings > Secrets and variables > Actions > New secret*, name `INBOX_READ_KEY`, paste the key.
+2. Edit `config.json`: `{"upload_url": "https://comptage-inbox.<your-subdomain>.workers.dev"}`, then commit. The app rebuilds and phones pick up the address.
+3. *Actions > weekly-learning > Run workflow* once. It should end green.
+
+**Step 4. Phones**
+Open your app link on each phone, add it to the home screen, do the guided example, and check one save in airplane mode: the *Envoyer* screen shows it waiting, then sent when signal returns.
+
+What it costs and where the limits are:
+
+| Piece | Free allowance | What happens at the limit |
+|---|---|---|
+| GitHub Pages (the app) | public repositories | none in practice |
+| GitHub Actions (weekly learning) | unlimited minutes on public repositories | none in practice |
+| Cloudflare Worker (inbox) | 100,000 requests a day | refused; phones retry later |
+| Workers KV (inbox storage) | 1 GB, 1,000 writes a day (about 500 photos a day) | refused; phones keep the item and retry the next day |
+
+When the inbox passes 750 MB, the weekly run removes the oldest photos it has already copied, back to 600 MB. Dots, promises and counts are never removed. The *Envoyer* screen shows how full the inbox is and how many old photos were moved out.
+
+## 3. How it works
+
+```
+ PHONE (offline web app)                 CLOUDFLARE (free)              GITHUB (free)
+ photo ─▶ species ─▶ box one bird        Worker: checks shape and size   Mon + Thu 03:17 UTC: learn.yml
+       ─▶ dot every bird ─▶ promise      KV: <day>/session_<id>.jpg      fetch ─▶ prune old photos
+       ─▶ save ─▶ IWC sheet              KV: <day>/session_<id>.json     merge ─▶ agree ─▶ freeze split
+ send queue ── signal ──▶ /photo + JSON ─┘                               gate ─▶ (train ─▶ score ─▶ promote)
+ Send screen ◀──────────── status.json on GitHub Pages ◀───────────────── commit status + state
+```
+
+- **The phone app** is one self-contained HTML file (fonts, Excel writer, species list, the IWC template and the example photo are all inlined), cached by a service worker. Photos live in IndexedDB, records in localStorage. It never needs the network except to send.
+- **The official sheet** is written into Wetlands International's own January 2026 template: Counts sheet only, 18 columns A to R in their order, one row per site, date and species, the least certain QUALITY kept.
+- **The learning period.** For the first season nobody sees machine dots: rangers dot every bird themselves and tick which area they dotted completely. Those areas are the only pixels used to train and to score. A detector earns the right to suggest dots only by passing measured gates, and two decisions stay human: ending the learning period, and putting a model in the app.
+
+## 4. Engineering notes
+
+**Every design decision came from a measurement, not a guess.** The full log is in [`AGENTS.md`](AGENTS.md); the decisive ones:
+
+| Question | What we measured | Decision |
+|---|---|---|
+| Can a brightness detector count real flocks? | On textured ground 82% to 99% of its dots were wrong; it split each pelican into about 10 dots | Kept only as an assist |
+| Do dots on one photo teach the next photo? | 1% to 2% of dots correct on another photo; 40% even on the other half of the same photo | Rangers dot everything in season one; a real detector learns in the cloud |
+| Correct machine dots or dot from scratch? | Correcting took more taps for flocks under 50 (28 vs 16) and anchors the counter | No machine dots during the learning period |
+| How to sample big flocks? | On 25,259 real bird positions: one block covering 10% missed by a median 73%; 64 squares covering 15% missed by 9% to 14% | Systematic grid of 64 squares |
+| Touching birds | A dot between two pelicans erased the neighbour | Press-and-hold magnifier, remove radius capped at half a bird, dot rule "on the head": heads at risk fell from 6 of 31 to 2 of 31 |
+
+**Learning loop, built like a clinical trial.** Train, validation and test are split by site and day, never by photo, and the split is frozen in `backend/state/splits.json` so a test day can never leak into training. Model dots are matched to human dots with the Hungarian algorithm within half a bird. The bar a model must clear is not a fixed accuracy but the measured gap between two people dotting the same photo (one photo in ten is dotted twice). A challenger replaces the champion only if it wins on the same frozen test, with a bootstrap interval over site-days.
+
+**Reconciling three counts.** The eye count, the dots and the model each get a measured bias and spread against double-dotted photos, are combined by inverse variance with a 90% range, and a log-log fit converts decades of eye-count history to photo-count terms.
+
+**Optimisation layer** ([`backend/optimize.py`](backend/optimize.py), [`docs/optimization.md`](docs/optimization.md)): three decisions the pipeline now solves rather than guesses, each fitted on the project's own data and each tested on simulated data with planted answers.
+- *How big a share of a flock to dot.* The grid estimate's error is fitted as a function of share and flock size (CV² = a·((1 − f)/f)^c·N^(−b), fitted on the Gamma deviance), dotting speed is fitted from tap times, and a Lagrange allocation minimises the error of a day's total under a time budget. Finding: a different share per flock size cut that error by only 1.8%, so the plan keeps one share and instead shows the project lead the real trade-off (10%: 64 min per site-day and 18.9% error; 15%: 89 min and 15.0%; 30%: 164 min and 9.7%). The app is told to change only when the data shows at least a 5% gain in 90% of bootstrap re-fits.
+- *Which photos a second person should dot.* A 0-1 integer programme (scipy `milp`) maximises coverage of unseen sites, labellers and density bands under a weekly minutes budget. On a 14-photo case it matched the best of all 16,384 subsets.
+- *The detector's score cut-off.* Chosen to minimise median count error with a bias penalty on validation site-days only, with a per-density cut-off kept only if it wins on held-out site-days. In the test with truly different densities: 2.1% median error against 8.0% for one cut-off and 10.4% for the usual best-F1 choice.
+- *Why not reinforcement learning (yet).* There is no sequential decision with a reward to learn from; a bandit choosing which photos get model dots would make the scored photos easier than the real mix and flatter the model. Supervised retraining in champion-challenger rounds stays the core; the conditions for trying a bandit later are written down.
+
+**Constraints that shaped the code.**
+- Works offline on mid-range Android phones in sunlight: Atkinson Hyperlegible type (designed by the Braille Institute), 17 px body text, contrast about 6:1, 56 px buttons, one primary action per screen.
+- Zero running cost and no card: the Worker streams photos as raw bytes, so it never decodes anything and stays inside the free plan's 10 ms of CPU per request.
+- Nobody's laptop in the loop: phones queue and retry, the inbox validates, a scheduled workflow does the rest and reports back through a static `status.json`.
+
+## 5. Repository map
 
 | Path | What it is |
 |---|---|
-| `src/app.html` | The app's screens, words (French and English), touch handling, guided steps, sending queue, files. |
-| `src/engine.js` | The counting maths (brightness counter, learning from taps, example photo) and the IWC sheet writer. Unchanged by the redesign; covered by the tests. |
-| `config.json` | Where phones send their data: `upload_url` (the inbox address). Empty means "send by file only". |
-| `build.py` | Builds `dist/` from `src/`: inlines the font, JSZip, the IWC form, the species list, the engine and the config. |
-| `dist/` | The built app, served on GitHub Pages: `index.html`, `sw.js`, `manifest.json`, two icons, and `status.json` (rewritten every week by the pipeline). |
-| `backend/apps_script/Code.gs` | The inbox. Runs on Google's servers: saves each upload in the project's Drive folder, and serves them to the weekly run with a read key. |
-| `backend/fetch_drive.py` | Downloads every upload through the inbox and rebuilds the phone's own export format. |
-| `backend/ramp.py` | The back office: merge, two-person agreement, frozen site/day split, honest scoring, reconciling eye, dots and model, gates, stop rule, status. |
-| `backend/train_detector.py` | Fine-tunes the public DeepForest bird model on the rangers' dots. |
-| `backend/state/` | What the pipeline must remember between weeks: the frozen test split, the champion model's report, the last gate. Small text files, no photos. |
-| `.github/workflows/learn.yml` | The weekly learning run (Mondays 03:17 UTC, or by hand). |
-| `.github/workflows/pages.yml` | Publishes `dist/` as the app's web address. |
-| `test/` | `ui_walk.py` (a new ranger's first session, with a stand-in inbox), `iwc_check.py` (the official sheet), `sim_real.py` and `runner.py` (real expert-labelled photos), `transfer_test.py` (does learning carry across photos), `sampling_mc.py` (grid sampling on 25,259 real birds). |
-| `backend/test_ramp.py` | Rehearses the whole back office on made-up data where the truth is known. |
+| `src/app.html`, `src/style.css` | Screens, words (FR, EN, WO), touch handling, guided steps, send queue, files |
+| `src/engine.js` | Counting maths and the IWC sheet writer |
+| `src/assets/` | The guided example's real photo, its 36 hand-placed bird positions, and how they were made |
+| `i18n/` | The word tables as JSON, with notes on the Wolof translation |
+| `build.py` | Builds `dist/` (one HTML file, service worker, manifest, icons) |
+| `config.json` | The inbox address, built into the app |
+| `backend/cloudflare/worker.js` | The inbox |
+| `backend/fetch_inbox.py` | Weekly download and photo pruning |
+| `backend/ramp.py` | Back office: merge, agree, split, evaluate, reconcile, gate, status |
+| `backend/optimize.py` | Sample share, double-dotting plan, detector cut-off |
+| `backend/train_detector.py` | DeepForest fine-tuning on promised areas |
+| `.github/workflows/` | `learn.yml` (twice weekly), `pages.yml` (publishes the app) |
+| `test/` | Browser tests (Playwright), the inbox tests, the pruning test |
+| `AGENTS.md` | Full context for anyone changing the code: history, decisions, data formats, rules |
 
-## How it fits together
-
-```
- phone (offline app)                 Google (project's account)          GitHub (project's account)
- ───────────────────                 ──────────────────────────          ──────────────────────────
- photo -> dots -> save  ──signal──▶  Apps Script inbox ──▶ Drive folder ◀── every Monday: learn.yml
- queue waits offline                 one folder per day                      fetch -> merge -> agree -> split
-                                                                             -> gate -> (train -> score)
- Send screen shows progress ◀─────────────────────── status.json on GitHub Pages ◀── commit
-```
-
-## Set up once (about one hour, by the project owner)
-
-Use accounts that belong to the project (Wetlands International Afrique or the DPN), not a personal one, so the data and the app stay with them.
-
-**1. The code and the app's address (GitHub, free)**
-1. Create a GitHub repository, for example `comptage-djoudj`, and upload this whole folder.
-2. Settings > Pages > Source: **GitHub Actions**.
-3. Actions > `publish-app` > Run workflow. After a minute the app is at `https://<account>.github.io/<repository>/`.
-
-**2. The inbox (Google Drive and Apps Script, free, about 10 minutes)**
-1. In Google Drive, create a folder, for example `Comptage Djoudj - données`. Its id is the last part of its address.
-2. Go to script.google.com > New project, name it `Comptage Djoudj inbox`. Paste `backend/apps_script/Code.gs` and set `FOLDER_ID`. Save.
-3. Choose the function `setup` and press Run. Allow access to Drive when Google asks. The log prints a **read key**.
-4. Deploy > New deployment > Web app. Execute as: **Me**. Who has access: **Anyone**. Deploy.
-5. Open the address it gives (ending in `/exec`) in a browser: it should show `{"ok":true,"service":"flock-inbox"}`.
-6. Put that address in `config.json` as `upload_url`, run `python3 build.py`, and push. Phones pick it up the next time they open the app with signal.
-
-**3. Let the weekly run read the inbox (GitHub, 2 minutes)**
-1. GitHub: Settings > Secrets and variables > Actions > New repository secret. Name `INBOX_READ_KEY`; value: the read key from step 2.3.
-2. Actions > `weekly-learning` > Run workflow. The first run should end green and update `dist/status.json`.
-
-Phones need no key to send: the app is public, so any key inside it would be public too. The inbox instead refuses anything that is not shaped like the app's own uploads, and only the weekly run, holding the read key, can download.
-
-**4. Phones**
-1. Make a QR code of the app's address, or send it by WhatsApp.
-2. Each ranger opens it once **with internet**, then installs it: Android Chrome menu > Add to Home screen; iPhone Safari Share > Add to Home Screen.
-3. Check in airplane mode: open from the home screen, do the guided example, save a photo. Turn signal back on: the Send screen should reach "Everything is sent", and a new folder appears in Drive.
-
-## After setup: what runs by itself, and what a person decides
-
-Runs by itself: phones send when they have signal and retry every five minutes. The pipeline runs every Monday, rebuilds the dataset from every upload, keeps the same frozen test photos forever, and trains only when the data gate passes and at least 500 new dots have arrived. A new model replaces the champion only if it scores better on the frozen test. The app shows the progress (dots so far, next stage) on its Send screen.
-
-A person decides two things, on purpose, because each changes the official counts:
-1. **Ending the learning period.** When `status.json` says `model_ready` (the model's count error on the frozen test is no larger than the gap between two people dotting the same photo, and its bias is within ±5%), the project lead decides with Wetlands International whether to switch off "Learning period" on some phones. Recommended: half of new photos with suggested dots, half still dotted from scratch, so the evaluation never relies on photos the model has influenced.
-2. **Putting the model into the app.** The trained weights and an ONNX export are published as release assets. Running them on the phone needs ONNX Runtime Web added to the app, which should be written and tested against the first real model; it is not in the app yet.
-
-## Updating the app
-
-Edit `src/app.html` or `src/engine.js`, run `python3 build.py`, push. `pages.yml` republishes; the build stamps a new cache version into `sw.js`, so phones pick up the update the next time they open the app with signal.
-
-## Building from source
-
-Requirements: Python 3 with `openpyxl` and `Pillow`, and npm.
+Build and test locally:
 
 ```bash
-mkdir -p vendor && cd vendor
-npm pack jszip@3.10.1 @fontsource/inter-tight@5
-tar xzf jszip-3.10.1.tgz && mv package jszip
-tar xzf fontsource-inter-tight-*.tgz && mv package font
-cd ..
-python3 extract_species.py      # rebuilds species.json from src/iwc_form.xlsx
-python3 build.py
+python3 build.py                                   # src/ -> dist/
+pip install playwright openpyxl numpy pandas scipy && playwright install chromium
+npm i -g wrangler                                  # runs the real inbox on your computer, no account needed
+python3 test/ui_walk.py        # a new ranger's whole session; phone -> local inbox -> weekly download; 0 page errors
+python3 test/desktop_shots.py  # laptop layout, tooltips, no page errors
+python3 test/prune_test.py     # old photos pruned, dots never
+python3 test/iwc_check.py      # the official sheet: 5 tabs, 18 columns, rows summed
+python3 test/clump_test.py     # touching birds: every head lands at auto zoom
+python3 test/loupe_test.py     # the magnifier places a dot and does not pan
+(cd backend && python3 test_ramp.py)   # back office recovers planted error rates
+python3 backend/test_optimize.py
 ```
 
-## Running the back office by hand (optional)
+## 6. What is tested, what is not
 
-```bash
-pip install numpy pandas scipy
-python backend/ramp.py merge phone1.zip phone2.zip -o data   # zips from Send > Other formats > Photos and dots
-python backend/ramp.py agree data
-python backend/ramp.py split data
-python backend/ramp.py gate data
-python backend/ramp.py reconcile data
-python backend/test_ramp.py                                    # rehearsal on made-up data
-```
+Tested: everything listed above passes, including the full path phone, inbox (the real Worker code under Cloudflare's own runtime) and weekly download, and the live inbox answering from the app's address.
 
-## What was measured (23 Dec 2026)
+Not yet tested: Djoudj photos from the ground at count distance; the detector training (`train_detector.py` is written against DeepForest's documented interface but has not run on real data, because there is none yet); the Wolof words, which are a cross-checked draft waiting for a native speaker's review (`i18n/wo_notes.md`).
 
-- Real drone photos with expert labels (BirdDetector open data): the brightness counter alone put 82% to 99% of its dots on pebbles or mud; learning from about 30 to 50 taps in the same photo brought correct dots to 82% to 99%. Most of that gain comes from the counter's own corrections.
-- Dots from one photo did not help the phone's tap learner on another photo (1% to 2% of dots correct), and even with half a photo fully dotted, the other half reached only 40% correct. So the phone's learner is a correction aid; real learning happens in the weekly detector training.
-- On birds 7 to 8 px wide, the spot finder reached only 20% to 28% of birds. Hence full resolution in the learning period, the bird-size box, and the stop rule.
-- Grid sampling on 32 real drone frames (25,259 birds): one block covering 10% missed by a median of 73%; 64 squares covering 15% missed by 9% to 14%.
-- Back-office rehearsal with planted errors: `ramp.py` recovered each counter's miss rate (2.1%, 5.4%, 9.8% for planted 3%, 6%, 10%) and the model's recall (86% for planted 88%).
+## 7. Credits and licence
 
-Not yet tested: Djoudj photos, photos taken from the ground at count distance, and `train_detector.py` (written against DeepForest's documented interface; no PyTorch in the workspace where it was written).
+- Guided example and banner photo: *AWPE Pigeon Lake 2020*, a drone image of American white pelicans distributed with [DeepForest](https://github.com/weecology/DeepForest) (Weecology, MIT licence).
+- IWC Count results data Form: Wetlands International.
+- Fonts: Fraunces, Atkinson Hyperlegible Next and JetBrains Mono, all SIL Open Font Licence. Excel writing: JSZip (MIT).
+
+Code: MIT licence (see `LICENSE`), so any census team can use and adapt it.
+
+Built by [Jainam Jain](https://github.com/JainamTJain) ([LinkedIn](https://linkedin.com/in/jainamtjain)), with Wetlands International Afrique and the DPN.

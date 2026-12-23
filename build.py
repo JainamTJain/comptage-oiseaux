@@ -4,9 +4,19 @@ R = pathlib.Path(__file__).parent
 src = (R/'src/app.html').read_text()
 cfg = json.loads((R/'config.json').read_text()) if (R/'config.json').exists() else {}
 b64 = lambda p: base64.b64encode((R/p).read_bytes()).decode()
-out = (src.replace('{{FONT400}}', b64('vendor/font/files/inter-tight-latin-400-normal.woff2'))
-          .replace('{{FONT600}}', b64('vendor/font/files/inter-tight-latin-600-normal.woff2'))
-          .replace('{{TEMPLATE_B64}}', b64('src/iwc_form.xlsx'))
+from PIL import Image as _I
+tut = json.loads((R/'src/assets/tutorial.json').read_text())
+out = (src.replace('{{STYLE}}', (R/'src/style.css').read_text())
+          .replace('{{FR600}}', b64('vendor/fraunces/files/fraunces-latin-600-normal.woff2'))
+          .replace('{{AH400}}', b64('vendor/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-400-normal.woff2'))
+          .replace('{{AH700}}', b64('vendor/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-700-normal.woff2'))
+          .replace('{{JBM500}}', b64('vendor/jbm/files/jetbrains-mono-latin-500-normal.woff2'))
+          .replace('{{HERO}}', b64('src/assets/hero.jpg'))
+          .replace('{{TUTJPG}}', b64('src/assets/tutorial.jpg'))
+          .replace('{{TUTW}}', str(_I.open(R/'src/assets/tutorial.jpg').width))
+          .replace('{{TUTJSON}}', json.dumps(tut))
+          .replace('{{WO}}', (R/'i18n/wo.json').read_text() if (R/'i18n/wo.json').exists() else '{}')
+.replace('{{TEMPLATE_B64}}', b64('src/iwc_form.xlsx'))
           .replace('{{SPECIES}}', (R/'species.json').read_text())
           .replace('{{JSZIP}}', (R/'vendor/jszip/dist/jszip.min.js').read_text())
           .replace('{{CONFIG}}', json.dumps({'upload_url': cfg.get('upload_url', '')}))
@@ -20,13 +30,13 @@ self.addEventListener('install',e=>{{e.waitUntil(caches.open(C).then(c=>c.addAll
 self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();}});
 self.addEventListener('fetch',e=>{{if(e.request.method!=='GET')return;if(e.request.url.includes('status.json')){{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));return;}}e.respondWith(caches.match(e.request,{{ignoreSearch:true}}).then(r=>r||fetch(e.request).then(n=>{{const cp=n.clone();caches.open(C).then(c=>c.put(e.request,cp));return n;}}).catch(()=>caches.match('index.html'))));}});
 """)
-(d/'manifest.json').write_text(json.dumps({"name":"Comptage oiseaux d'eau","short_name":"Comptage","start_url":"./index.html","display":"standalone","background_color":"#f5f3ec","theme_color":"#f5f3ec","lang":"fr","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}, ensure_ascii=False))
+(d/'manifest.json').write_text(json.dumps({"name":"Comptage oiseaux d'eau","short_name":"Comptage","start_url":"./index.html","display":"standalone","background_color":"#edf1f2","theme_color":"#0b3c5d","lang":"fr","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}, ensure_ascii=False))
 for s in (192, 512):
-    im = Image.new('RGB', (s, s), '#0b5d4f'); dr = ImageDraw.Draw(im)
+    im = Image.new('RGB', (s, s), '#0b3c5d'); dr = ImageDraw.Draw(im)
     import random; random.seed(3)
     for i in range(23):
         x, y = random.uniform(.22,.78)*s, random.uniform(.3,.72)*s; r = s*.045
         dr.ellipse([x-r, y-r, x+r, y+r], fill='#f6f4ee')
-    dr.ellipse([s*.6-s*.06, s*.5-s*.06, s*.6+s*.06, s*.5+s*.06], fill='#ff5a36')
+    dr.ellipse([s*.6-s*.06, s*.5-s*.06, s*.6+s*.06, s*.5+s*.06], fill='#ff4b2b')
     im.save(d/f'icon-{s}.png')
 print('built', len(out)//1024, 'KB', ver)

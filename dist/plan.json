@@ -1,0 +1,90 @@
+{
+ "updated": "2026-12-24T10:29+00:00",
+ "apply": false,
+ "grid_share_by_size": [
+  {
+   "min": 300,
+   "max": 1000,
+   "share": 0.15,
+   "seen_in_data": false
+  },
+  {
+   "min": 1000,
+   "max": 3000,
+   "share": 0.15,
+   "seen_in_data": false
+  },
+  {
+   "min": 3000,
+   "max": 10000,
+   "share": 0.15,
+   "seen_in_data": false
+  },
+  {
+   "min": 10000,
+   "max": null,
+   "share": 0.15,
+   "seen_in_data": false
+  }
+ ],
+ "fitted": {
+  "a": 3.7,
+  "b": 1.0,
+  "c": 1.0,
+  "source": "prior",
+  "n_photos": 0,
+  "note": "only 0 fully dotted photos with 60+ dots (need 8); using the prior"
+ },
+ "time": {
+  "sec_per_dot": 1.0,
+  "overhead_sec": 60.0,
+  "source": "prior (no dotting times yet)"
+ },
+ "n_photos": 0,
+ "big_flocks": 0,
+ "days": 1,
+ "comparison": {
+  "minutes_now": 73.2,
+  "minutes_plan": 73.2,
+  "day_error_now": 0.0275,
+  "day_error_plan": 0.0275,
+  "day_error_any_share": 0.0275,
+  "minutes_for_same_error": 73.2,
+  "plan_better_in_refits": 0.0,
+  "gain_best_bands": 0.0,
+  "gain_any_share_per_flock": 0.0,
+  "plan_if_applied": {
+   "300-1000": 0.15,
+   "1000-3000": 0.15,
+   "3000-10000": 0.15,
+   "10000+": 0.15
+  },
+  "illustrative_mix": true
+ },
+ "tradeoff": [
+  {
+   "share": 0.1,
+   "minutes_per_site_day": 50.2,
+   "day_error": 0.0347
+  },
+  {
+   "share": 0.15,
+   "minutes_per_site_day": 73.2,
+   "day_error": 0.0275
+  },
+  {
+   "share": 0.2,
+   "minutes_per_site_day": 96.3,
+   "day_error": 0.0231
+  },
+  {
+   "share": 0.3,
+   "minutes_per_site_day": 142.5,
+   "day_error": 0.0177
+  }
+ ],
+ "advice": {
+  "fr": "Gardez 15 % pour tous les grands groupes : seulement 0 photos entièrement pointées de 60 oiseaux ou plus (il en faut 15). À 15 %, les carrés demandent environ 73 min de pointage par site et par jour, et le total d'une journée est juste à 2,8 % près (un écart type) ; 10 % : 50 min, 3,5 % ; 20 % : 96 min, 2,3 % ; 30 % : 142 min, 1,8 %.",
+  "en": "Keep 15% for every big flock: only 0 fully dotted photos of 60+ birds (need 15). At 15%, the squares take about 73 min of dotting per site-day and a day's total is off by about 2.8% (one standard error); 10%: 50 min, 3.5%; 20%: 96 min, 2.3%; 30%: 142 min, 1.8%."
+ }
+}

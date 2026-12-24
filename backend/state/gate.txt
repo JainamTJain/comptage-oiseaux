@@ -1,0 +1,9 @@
+Data gate (enough, and varied enough, to train and test fairly):
+  WAIT  0 dots inside fully dotted areas (need 1000)
+  WAIT  0 photos (need 30)
+  WAIT  0 site-days (need 5)
+  WAIT  0 sites (need 3)
+  WAIT  no photos
+Stop rule (can a photo even show these birds?):
+  ?     no bird boxed with Size yet: ask counters to box one bird per photo
+Verdict: keep dotting from scratch: more photos, more places

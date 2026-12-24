@@ -1,1 +1,18 @@
-{"dots": 0}
+{
+ "updated": "2026-12-24T10:29+00:00",
+ "stage": "collecting",
+ "dots": 0,
+ "photos": 0,
+ "site_days": 0,
+ "sites": 0,
+ "double_dotted": 0.0,
+ "next": {
+  "fr": "Prochaine étape quand il y aura 1 000 points, 30 photos, 5 journées de comptage, 3 sites.",
+  "en": "Next stage when there are 1,000 dots, 30 photos, 5 count days, 3 sites."
+ },
+ "storage": {
+  "used_mb": 0,
+  "limit_mb": 1000,
+  "pruned_photos": 0
+ }
+}

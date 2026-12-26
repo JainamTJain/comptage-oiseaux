@@ -239,6 +239,12 @@ def run():
     s, j = call('GET', '/data?from=2027-01-15&to=2027-01-15', token=col); check(next(r for r in j['records'] if r['id'] == rid)['excluded'] is True, 're-sending from the phone keeps the decision')
     s, j = call('POST', '/records/exclude', {'id': rid, 'excluded': False}, col); check(s == 200, 'colonel can count it again')
 
+    print('deleting on the phone after sending')
+    s, j = call('POST', '/upload', {'app': 'flock-count', 'version': 4, 'kind': 'delete', 'id': 'hand0001'}, r2); check(s == 409, 'nobody can delete another person\'s entry')
+    s, j = call('POST', '/upload', {'app': 'flock-count', 'version': 4, 'kind': 'delete', 'id': 'hand0001'}, r1); check(s == 200, 'the author deletes his hand count')
+    s, j = call('GET', '/data?from=2027-01-15&to=2027-01-15', token=col); check(next(r for r in j['records'] if r['id'] == 'hand0001')['excluded'] is True, '... and it leaves the sheets for every manager')
+    s, j = call('POST', '/upload', {'app': 'flock-count', 'version': 4, 'kind': 'delete', 'id': 'nothere1'}, r1); check(s == 200 and j.get('gone'), 'deleting something never sent is harmless')
+
     print('passcode change ends other sessions; moving people')
     ta, _ = login('DJ-02', '804299'); tb, _ = login('DJ-02', '804299')
     s, j = call('POST', '/auth/change', {'old': '804299', 'new': '804277'}, ta); check(s == 200, 'ranger changes passcode on phone A')

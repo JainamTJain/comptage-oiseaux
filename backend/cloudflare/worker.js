@@ -261,8 +261,14 @@ async function upload(me, d, env) {
       stmts.push(env.DB.prepare(`INSERT INTO sessions (id, code, sector, day, at, received, species, counts, total, dots_n, secs, mode, eye, complete, dots, meta)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
           ON CONFLICT(id) DO UPDATE SET sector = excluded.sector, day = excluded.day, at = excluded.at, received = excluded.received, species = excluded.species,
-            counts = excluded.counts, total = excluded.total, dots_n = excluded.dots_n, secs = excluded.secs, mode = excluded.mode, eye = excluded.eye,
-            complete = excluded.complete, dots = excluded.dots, meta = excluded.meta
+            counts = excluded.counts, total = excluded.total, eye = excluded.eye,
+            -- a resend without dots (photo unreadable on the phone) never erases dots the server already holds
+            dots_n = CASE WHEN excluded.dots_n = 0 THEN sessions.dots_n ELSE excluded.dots_n END,
+            secs = CASE WHEN excluded.dots_n = 0 THEN sessions.secs ELSE excluded.secs END,
+            mode = CASE WHEN excluded.dots_n = 0 THEN sessions.mode ELSE excluded.mode END,
+            complete = CASE WHEN excluded.dots_n = 0 THEN sessions.complete ELSE excluded.complete END,
+            dots = CASE WHEN excluded.dots_n = 0 THEN sessions.dots ELSE excluded.dots END,
+            meta = CASE WHEN excluded.dots_n = 0 THEN sessions.meta ELSE excluded.meta END
           WHERE sessions.code = excluded.code`)
         .bind(d.id, me.code, sector, day, String(m.at || ""), iso(), JSON.stringify(species), JSON.stringify(counts), total, pts.length,
               Math.max(0, Math.round(+m.secs || 0)), String(m.mode || ""), Number.isFinite(m.eye) ? m.eye : null,

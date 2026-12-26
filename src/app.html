@@ -885,7 +885,7 @@ function renderList(){
   }).join("");
 }
 $("#listBody").onclick = e => { const b = e.target.closest("[data-id]"); if (!b) return; const r = RECORDS.find(x => x.id === b.dataset.id); EDIT = { ...r }; paintSpBtn("#spEdit", r.sp); $("#eCount").value = r.count; fillSelect("#eQuality", QUAL(), String(r.quality)); openSheet("#editSheet"); };
-$("#eSave").onclick = () => { const r = RECORDS.find(x => x.id === EDIT.id); r.sp = EDIT.sp; r.count = Math.max(0, parseInt($("#eCount").value, 10) || 0); r.quality = +$("#eQuality").value; r.edited = new Date().toISOString(); if (!QUEUE.includes("r:" + r.id) && !r.photoId) QUEUE.push("r:" + r.id); persist(); renderList(); closeSheets(); };
+$("#eSave").onclick = () => { const r = RECORDS.find(x => x.id === EDIT.id); r.sp = EDIT.sp; r.count = Math.max(0, parseInt($("#eCount").value, 10) || 0); r.quality = +$("#eQuality").value; r.edited = new Date().toISOString(); const qid = r.photoId || "r:" + r.id; if (!QUEUE.includes(qid)) QUEUE.push(qid); persist(); renderList(); closeSheets(); };
 $("#eDelete").onclick = () => { RECORDS = RECORDS.filter(x => x.id !== EDIT.id); persist(); renderList(); closeSheets(); };
 
 /* ---------- today's visit ---------- */
@@ -931,9 +931,11 @@ $("#gpsBtn").onclick = () => {
 let SENDING = false, SEND_ERR = false;
 async function sessionPayload(id){
   if (id.startsWith("r:")){ const r = RECORDS.find(x => x.id === id.slice(2)); return r ? { kind:"record", record:r } : null; }
-  const p = await DB.get(id); if (!p) return null;
-  const { blob, ...meta } = p;
-  return { kind:"session", id, meta, records:RECORDS.filter(r => r.photoId === id), visit:RECORDS.find(r => r.photoId === id)?.v || snapshotVisit(), photo:blob };
+  const recs = RECORDS.filter(r => r.photoId === id), p = await DB.get(id);
+  if (!p && !recs.length) return null;          // photo and counts both deleted on this phone: nothing left to send
+  // photo gone from the phone's storage but its counts remain: send the counts without the photo, never drop them
+  const { blob, ...meta } = p || { pts:[], species:[...new Set(recs.map(r => r.sp))], counts:Object.fromEntries(recs.map(r => [r.sp, r.count])) };
+  return { kind:"session", id, meta, records:recs, visit:recs[0]?.v || snapshotVisit(), photo:blob };
 }
 async function sendQueue(){
   // try mode (no account) or passcode not yet chosen: nothing leaves the phone, the queue waits
@@ -951,11 +953,11 @@ async function sendQueue(){
         if (body.photo){
           const q = `name=session_${id}&day=${encodeURIComponent(v.date || "")}&sector=${encodeURIComponent(body.sector)}`;
           const r0 = await fetch(`${base}/photo?${q}`, { method:"POST", headers:hdr, body:new Blob([await body.photo.arrayBuffer()]) });
-          const j0 = await r0.json(); if (r0.status === 401) { signedOut(); break; } if (!j0.ok) throw new Error(j0.error || "refused"); delete body.photo;
+          const j0 = await r0.json(); if (r0.status === 401) { signedOut(); break; } if (r0.status === 409) { SEND_ERR = true; continue; } if (!j0.ok) throw new Error(j0.error || "refused"); delete body.photo;
         }
         // then the dots and counts
         const r = await fetch(`${base}/upload`, { method:"POST", headers:{ ...hdr, "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(body) });
-        const j = await r.json(); if (r.status === 401) { signedOut(); break; } if (!j.ok) throw new Error(j.error || "refused");
+        const j = await r.json(); if (r.status === 401) { signedOut(); break; } if (r.status === 409) { SEND_ERR = true; continue; } if (!j.ok) throw new Error(j.error || "refused");
       }
       QUEUE = QUEUE.filter(x => x !== id); PREFS.lastSent = new Date().toISOString(); persist();
     } catch(e){ SEND_ERR = true; break; }

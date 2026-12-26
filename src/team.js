@@ -26,7 +26,7 @@ const TEAM = (() => {
       tmSpecies:"Espèce", tmTotal:"Total parc", tmSheetSector:"Feuille IWC par secteur", tmSheetSectorD:"Une ligne par secteur et par espèce",
       tmSheetPark:"Feuille IWC du parc", tmSheetParkD:"Une ligne par espèce, tous secteurs ensemble", tmCheckCsv:"Liste à vérifier", tmCheckCsvD:"Doublons possibles et décisions",
       tmMatrix:"Tableau espèces par secteur", tmMatrixD:"Pour le rapport", tmDoubles:"Doublons possibles", tmDoublesD:"Même espèce, même secteur, même jour, plusieurs personnes, à moins de 60 minutes d'écart. Pour chaque groupe, décochez ce qui compte les mêmes oiseaux une deuxième fois. Les feuilles suivent vos choix.",
-      tmNoDoubles:"Aucun doublon possible sur cette période.", tmKeep:"Compter", tmExcluded:"{n} lignes exclues des feuilles",
+      tmNoDoubles:"Aucun doublon possible sur cette période.", tmMove:"Changer de secteur", tmMoved:"Secteur changé. La personne doit se reconnecter.", tmTruncated:"Trop de données pour une seule page : choisissez moins de jours ou un secteur. Les totaux ci-dessous sont incomplets.", tmKeep:"Compter", tmExcluded:"{n} lignes exclues des feuilles",
       tmCreate:"Créer un compte", tmName:"Nom (facultatif)", tmRole:"Rôle", tmReset:"Nouveau code provisoire", tmDisable:"Désactiver", tmEnable:"Réactiver",
       tmStActive:"Actif", tmStOff:"Désactivé", tmStLocked:"Bloqué 15 min", tmStNew:"Doit choisir son code",
       tmTempH:"Code secret provisoire", tmCodeOf:"Code de la personne", tmTempP:"Donnez-le à la personne, de vive voix ou sur papier. À sa première connexion, elle choisira son propre code. Ce code ne sera plus affiché.",
@@ -64,7 +64,7 @@ const TEAM = (() => {
       tmSpecies:"Species", tmTotal:"Park total", tmSheetSector:"IWC sheet by sector", tmSheetSectorD:"One row per sector and species",
       tmSheetPark:"IWC sheet for the park", tmSheetParkD:"One row per species, all sectors together", tmCheckCsv:"Check list", tmCheckCsvD:"Possible double counts and decisions",
       tmMatrix:"Species by sector table", tmMatrixD:"For the report", tmDoubles:"Possible double counts", tmDoublesD:"Same species, sector and day, several people, under 60 minutes apart. In each group, untick what counts the same birds a second time. The sheets follow your choices.",
-      tmNoDoubles:"No possible double counts in this period.", tmKeep:"Count", tmExcluded:"{n} rows left out of the sheets",
+      tmNoDoubles:"No possible double counts in this period.", tmMove:"Change sector", tmMoved:"Sector changed. The person must sign in again.", tmTruncated:"Too much data for one page: choose fewer days or one sector. The totals below are incomplete.", tmKeep:"Count", tmExcluded:"{n} rows left out of the sheets",
       tmCreate:"Create an account", tmName:"Name (optional)", tmRole:"Role", tmReset:"New temporary passcode", tmDisable:"Disable", tmEnable:"Enable",
       tmStActive:"Active", tmStOff:"Disabled", tmStLocked:"Locked 15 min", tmStNew:"Must choose a passcode",
       tmTempH:"Temporary passcode", tmCodeOf:"Their code", tmTempP:"Give it to the person, in person or on paper. At first sign-in they choose their own. It will not be shown again.",
@@ -88,7 +88,6 @@ const TEAM = (() => {
   const RANKS = ["ranger","captain","colonel","admin"];
   const rank = r => RANKS.indexOf(r);
   let SECTORS = JSON.parse(ls("flock.sectors") || "[]");
-  let EXCL = JSON.parse(ls("flock.excl") || "{}");
   const S = { tab:null, from:new Date().toISOString().slice(0, 10), to:new Date().toISOString().slice(0, 10), sector:"", data:null, team:null, people:null, person:null };
   const me = () => AUTH && AUTH.user;
   const base = () => (PREFS.upload || "").replace(/\/+$/, "");
@@ -335,21 +334,31 @@ const TEAM = (() => {
     }
     const out = new Map();
     for (const id in parent) { const root = find(id); (out.get(root) || out.set(root, []).get(root)).push(byId[id]); }
-    return [...out.values()].map(g => g.sort((a, b) => (a.at || a.received).localeCompare(b.at || b.received)));
+    // a group never stretches past 60 minutes from its first entry, and always holds two people or more
+    const tm = r => Date.parse(r.at || r.received), res = [];
+    for (const g of out.values()){
+      g.sort((a, b) => tm(a) - tm(b));
+      let cur = [];
+      const flush = () => { if (new Set(cur.map(r => r.code)).size > 1) res.push(cur); cur = []; };
+      for (const r of g){ if (cur.length && tm(r) - tm(cur[0]) > 60 * 60000) flush(); cur.push(r); }
+      flush();
+    }
+    return res;
   }
+  window.TEAM_DATA = () => S.data && JSON.parse(JSON.stringify(S.data));
   async function loadResults(){
     const j = await api("GET", "/data?" + q()); if (!j.ok) return failed(j);
     S.data = j; paintResults();
   }
   function paintResults(){
-    const j = S.data, kept = j.records.filter(r => !EXCL[r.id]);
+    const j = S.data, kept = j.records.filter(r => !r.excluded);
     const secs = [...new Set(kept.map(r => r.sector))].sort(), sps = [...new Set(kept.map(r => r.sp))];
     const cell = {}; for (const r of kept){ const k = r.sp + "|" + r.sector; cell[k] = (cell[k] || 0) + r.count; }
     const tot = sp => secs.reduce((a, s) => a + (cell[sp + "|" + s] || 0), 0);
     sps.sort((a, b) => tot(b) - tot(a));
-    const dbl = doubles(j.records), nEx = j.records.filter(r => EXCL[r.id]).length;
-    const recRow = r => `<label class="tm-dbl-r"><input type="checkbox" data-keep="${esc(r.id)}"${EXCL[r.id] ? "" : " checked"}><span><b class="mono">${esc(r.code)}</b> <b class="num">${fmt(r.count)}</b> <small>${srcName(r.source)}, ${when(r.at || r.received)}</small></span>${r.photo_id ? `<button class="btn text sm" data-ses="${esc(r.photo_id)}">${t("tmSee")}</button>` : ""}</label>`;
-    body(`${kept.length ? `<div class="tm-table"><table><tr><th>${t("tmSpecies")}</th>${secs.map(s => `<th class="r">${esc(secName(s))}</th>`).join("")}<th class="r">${t("tmTotal")}</th></tr>
+    const dbl = doubles(j.records), nEx = j.records.filter(r => r.excluded).length;
+    const recRow = r => `<label class="tm-dbl-r"><input type="checkbox" data-keep="${esc(r.id)}"${r.excluded ? "" : " checked"}><span><b class="mono">${esc(r.code)}</b> <b class="num">${fmt(r.count)}</b> <small>${srcName(r.source)}, ${when(r.at || r.received)}</small></span>${r.photo_id ? `<button class="btn text sm" data-ses="${esc(r.photo_id)}">${t("tmSee")}</button>` : ""}</label>`;
+    body(`${j.truncated ? `<p class="tm-err tm-pad">${t("tmTruncated")}</p>` : ""}${kept.length ? `<div class="tm-table"><table><tr><th>${t("tmSpecies")}</th>${secs.map(s => `<th class="r">${esc(secName(s))}</th>`).join("")}<th class="r">${t("tmTotal")}</th></tr>
         ${sps.map(sp => `<tr><td><b>${esc(spLabel(sp))}</b><br><small class="mono">${esc(sp)}</small></td>${secs.map(s => `<td class="r num">${cell[sp + "|" + s] ? fmt(cell[sp + "|" + s]) : ""}</td>`).join("")}<td class="r num"><b>${fmt(tot(sp))}</b></td></tr>`).join("")}</table></div>` : `<p class="note tm-pad">${t("tmNothing")}</p>`}
       ${nEx ? `<p class="note tm-pad">${t("tmExcluded", { n:nEx })}</p>` : ""}
       <div class="sec">${t("tmDoubles")}</div><p class="note">${t("tmDoublesD")}</p>
@@ -361,7 +370,13 @@ const TEAM = (() => {
         <button class="dl" id="xCheck"><span class="t"><b>${t("tmCheckCsv")}</b><span>${t("tmCheckCsvD")}</span></span><span class="x">CSV</span></button>
         <button class="dl" id="xMatrix"><span class="t"><b>${t("tmMatrix")}</b><span>${t("tmMatrixD")}</span></span><span class="x">CSV</span></button>
       </div>`);
-    $("#tmBody").querySelectorAll("[data-keep]").forEach(c => c.onchange = () => { if (c.checked) delete EXCL[c.dataset.keep]; else EXCL[c.dataset.keep] = 1; ls("flock.excl", JSON.stringify(EXCL)); paintResults(); });
+    // the decision is stored on the server, so every manager sees the same totals and the same sheets
+    $("#tmBody").querySelectorAll("[data-keep]").forEach(c => c.onchange = async () => {
+      const r = j.records.find(x => x.id === c.dataset.keep); c.disabled = true;
+      const res = await api("POST", "/records/exclude", { id:r.id, excluded:!c.checked });
+      if (res.ok) r.excluded = !c.checked; else toast(errText(res));
+      paintResults();
+    });
     bindSessions();
     const stem = `${S.from}${S.to !== S.from ? "_" + S.to : ""}${S.sector ? "_" + S.sector : ""}`;
     $("#xSecSheet").onclick = async () => deliver(await buildXlsx(appRecords(kept, "sector")), `IWC_Djoudj_secteurs_${stem}.xlsx`);
@@ -374,15 +389,16 @@ const TEAM = (() => {
     const common = k => { const c = {}; for (const r of recs){ const v = (r.visit || {})[k] || ""; c[v] = (c[v] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || ""; };
     const parkSite = common("site") || "Djoudj", parkCode = common("code");
     return recs.map(r => {
-      const v = Object.assign(DEF_VISIT(), r.visit || {}); v.date = r.day; v.isNew = false;
-      if (mode === "sector"){ const s = SECTORS.find(x => x.id === r.sector); v.site = `${parkSite} - ${s ? s.name : r.sector || t("tmNoSector")}`; v.code = (s && s.site_code) || parkCode; }
-      else { v.site = parkSite; v.code = parkCode; }
+      const v = Object.assign(DEF_VISIT(), r.visit || {}); v.date = r.day;
+      // a sector with no IWC site code yet is listed on the Sites sheet as a new site, so it can be registered
+      if (mode === "sector"){ const s = SECTORS.find(x => x.id === r.sector); v.site = `${parkSite} - ${s ? s.name : r.sector || t("tmNoSector")}`; v.code = (s && s.site_code) || ""; v.isNew = !(s && s.site_code); }
+      else { v.site = parkSite; v.code = parkCode; v.isNew = recs.some(x => (x.visit || {}).isNew && (x.visit || {}).site === parkSite); }
       return { sp:r.sp, count:r.count, quality:r.quality, v };
     });
   }
   function checkRows(dbl){
     const rows = [["group", "species_code", "species", "sector", "day", "code", "time", "count", "source", "photo_id", "decision"]];
-    dbl.forEach((g, i) => g.forEach(r => rows.push([i + 1, r.sp, spLabel(r.sp), secName(r.sector), r.day, r.code, r.at || r.received, r.count, r.source, r.photo_id || "", EXCL[r.id] ? "exclu" : "compté"])));
+    dbl.forEach((g, i) => g.forEach(r => rows.push([i + 1, r.sp, spLabel(r.sp), secName(r.sector), r.day, r.code, r.at || r.received, r.count, r.source, r.photo_id || "", r.excluded ? "exclu" : "compté"])));
     return rows;
   }
   const csvCell = v => { const s = String(v ?? ""); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -421,7 +437,7 @@ const TEAM = (() => {
         <label class="field" id="pcSecF"><span>${t("tmSector")}</span><select id="pcSec">${SECTORS.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select></label>
         <p class="tm-err" id="pcErr"></p><button class="btn primary" id="pcGo">${t("tmCreate")}</button></details>` : ""}
       <div class="list tm-people">${j.people.map(p => `<div class="dl tm-p${p.active ? "" : " tm-idle"}"><span class="t"><b><span class="mono">${esc(p.code)}</span>${p.name ? " " + esc(p.name) : ""}</b><span>${esc(roleName(p.role))}${p.sector ? ", " + esc(secName(p.sector)) : ""}, ${st(p)}</span></span>
-        <span class="tm-act">${canReset(p) ? `<button class="btn line sm" data-reset="${esc(p.code)}">${t("tmReset")}</button>` : ""}${canActive(p) ? `<button class="btn text sm" data-active="${esc(p.code)}" data-on="${p.active ? 0 : 1}">${p.active ? t("tmDisable") : t("tmEnable")}</button>` : ""}</span></div>`).join("")}</div>`);
+        <span class="tm-act">${canReset(p) ? `<button class="btn line sm" data-reset="${esc(p.code)}">${t("tmReset")}</button>` : ""}${canActive(p) && ["captain", "ranger"].includes(p.role) ? `<select class="tm-move" data-move="${esc(p.code)}" aria-label="${t("tmMove")}">${SECTORS.map(x => `<option value="${esc(x.id)}"${x.id === p.sector ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` : ""}${canActive(p) ? `<button class="btn text sm" data-active=""${esc(p.code)}" data-on="${p.active ? 0 : 1}">${p.active ? t("tmDisable") : t("tmEnable")}</button>` : ""}</span></div>`).join("")}</div>`);
     if (canCreate){
       const secF = () => { $("#pcSecF").style.display = ["captain", "ranger"].includes($("#pcRole").value) ? "" : "none"; };
       $("#pcRole").onchange = secF; secF();
@@ -432,6 +448,7 @@ const TEAM = (() => {
       };
     }
     $("#tmBody").querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => { const j2 = await api("POST", "/people/reset", { code:b.dataset.reset }); if (!j2.ok) return toast(errText(j2)); showTemp(j2.code, j2.temporary_passcode); loadPeople(); });
+    $("#tmBody").querySelectorAll("[data-move]").forEach(sel => sel.onchange = async () => { const j2 = await api("POST", "/people/move", { code:sel.dataset.move, sector:sel.value }); if (!j2.ok) toast(errText(j2)); else toast(t("tmMoved")); loadPeople(); });
     $("#tmBody").querySelectorAll("[data-active]").forEach(b => b.onclick = async () => { const j2 = await api("POST", "/people/active", { code:b.dataset.active, active:b.dataset.on === "1" }); if (!j2.ok) return toast(errText(j2)); loadPeople(); });
   }
   function showTemp(code, pass){

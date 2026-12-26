@@ -1,6 +1,8 @@
 -- Comptage Djoudj, team version: the D1 database (free plan). Run once in the D1 console, or with
 --   npx wrangler d1 execute comptage-db --local --file=schema.sql      (local tests)
 -- Every statement is safe to run twice.
+-- Databases made before 26 December 2026 need, once: ALTER TABLE records ADD COLUMN excluded INTEGER NOT NULL DEFAULT 0;
+--                                                  ALTER TABLE records ADD COLUMN excluded_by TEXT NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS users (
   code         TEXT PRIMARY KEY,           -- login, e.g. DJ-07 (not secret)
@@ -72,7 +74,9 @@ CREATE TABLE IF NOT EXISTS records (       -- the numbers that go into the IWC s
   source   TEXT NOT NULL DEFAULT '',       -- photo | block | tally
   photo_id TEXT,
   eye      INTEGER,
-  visit    TEXT NOT NULL DEFAULT '{}'
+  visit    TEXT NOT NULL DEFAULT '{}',
+  excluded INTEGER NOT NULL DEFAULT 0,     -- 1: a reviewer decided this counts birds already counted (possible double count)
+  excluded_by TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS records_day ON records(day, sector);
 CREATE INDEX IF NOT EXISTS records_code ON records(code, day);

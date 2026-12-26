@@ -67,6 +67,8 @@ export default {
         case "GET /img": return img(me, url, env);
         case "GET /storage": return storage(me, env);
         case "GET /audit": return audit(me, env);
+        case "POST /records/exclude": return exclude(me, await body(req), env);
+        case "POST /people/move": return peopleMove(me, await body(req), env);
       }
       return fail("not found", 404);
     } catch (e) {
@@ -80,7 +82,10 @@ async function body(req) { try { return JSON.parse(await req.text()); } catch (e
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 const randHex = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 const sha256 = async s => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
-function tempPass() { const a = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000; return String(a).padStart(6, "0"); }
+function tempPass() {        // 6 digits, no modulo bias
+  const lim = Math.floor(0x100000000 / 1e6) * 1e6;
+  for (;;) { const a = crypto.getRandomValues(new Uint32Array(1))[0]; if (a < lim) return String(a % 1e6).padStart(6, "0"); }
+}
 async function hashPass(pass, saltHex) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
   const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
@@ -97,9 +102,10 @@ async function sectorExists(env, id) { return !!(await env.DB.prepare("SELECT id
 async function who(req, env) {
   const tok = req.headers.get("X-Token") || "";
   if (!/^[a-f0-9]{64}$/.test(tok)) return null;
+  const th = await sha256(tok);
   const row = await env.DB.prepare("SELECT u.* FROM tokens t JOIN users u ON u.code = t.code WHERE t.token_hash = ? AND t.expires_at > ? AND u.active = 1")
-    .bind(await sha256(tok), now()).first();
-  return row || null;
+    .bind(th, now()).first();
+  return row ? { ...row, token_hash: th } : null;
 }
 /* the rows a person may see: own (ranger), own sector (captain), everything (colonel, admin) */
 function scope(me, alias = "") {
@@ -140,7 +146,7 @@ async function login(d, env) {
   const code = String(d && d.code || "").trim().toUpperCase(), pass = String(d && d.passcode || "");
   if (!CODE_RE.test(code) || !PASS_RE.test(pass)) return fail("wrong code or passcode", 401);
   const u = await user(env, code);
-  if (!u || !u.active) return fail("wrong code or passcode", 401);
+  if (!u || !u.active) { await hashPass(pass, "00".repeat(16)); return fail("wrong code or passcode", 401); }
   if (u.locked_until > now()) return out({ ok: false, error: "locked", minutes: Math.ceil((u.locked_until - now()) / 60000) }, 429);
   if (!same(await hashPass(pass, u.salt), u.pass_hash)) {
     const n = u.fail_count + 1, lock = n >= LOCK_AFTER ? now() + LOCK_MS : 0;
@@ -163,7 +169,10 @@ async function changePass(me, d, env) {
   if (!same(await hashPass(old, me.salt), me.pass_hash)) return fail("old passcode wrong", 401);
   if (old === nw) return fail("choose a new passcode");
   const salt = randHex(16);
-  await env.DB.prepare("UPDATE users SET pass_hash = ?, salt = ?, must_change = 0, updated_at = ? WHERE code = ?").bind(await hashPass(nw, salt), salt, iso(), me.code).run();
+  await env.DB.batch([
+    env.DB.prepare("UPDATE users SET pass_hash = ?, salt = ?, must_change = 0, updated_at = ? WHERE code = ?").bind(await hashPass(nw, salt), salt, iso(), me.code),
+    env.DB.prepare("DELETE FROM tokens WHERE code = ? AND token_hash <> ?").bind(me.code, me.token_hash)      // every other phone signs in again
+  ]);
   await log(env, me.code, "change_passcode", me.code);
   return out({ ok: true, user: pub({ ...me, must_change: 0 }) });
 }
@@ -173,18 +182,29 @@ async function logout(req, env) {
 }
 
 /* ---------- saving: photo bytes, then the session or record ---------- */
+/* the sector a write goes to: rangers and captains always their own (the phone cannot choose another);
+   colonels and administrators may name any active sector */
+async function writeSector(me, asked, env) {
+  if (me.role === "ranger" || me.role === "captain") return { sector: me.sector || "" };
+  const s = String(asked || "");
+  if (s && !(await sectorExists(env, s))) return { error: "unknown sector" };
+  return { sector: s };
+}
 async function photo(me, req, url, env) {
   const name = url.searchParams.get("name") || "", day = dayOf(url.searchParams.get("day"));
-  const sector = url.searchParams.get("sector") || me.sector || "";
   if (!/^session_[a-z0-9]{6,24}$/.test(name)) return fail("bad id");
-  if (sector && !(await sectorExists(env, sector))) return fail("unknown sector");
+  const ws = await writeSector(me, url.searchParams.get("sector"), env); if (ws.error) return fail(ws.error);
+  const sector = ws.sector, id = name.slice(8);
+  const owner = await env.DB.prepare("SELECT code FROM sessions WHERE id = ?").bind(id).first();
+  if (owner && owner.code !== me.code) return fail("id taken", 409);
   const size = Number(req.headers.get("content-length") || 0);
-  if (!size || size > MAX_PHOTO_BYTES) return fail("photo size");
-  const buf = await req.arrayBuffer(), head = new Uint8Array(buf, 0, 3);
+  if (size > MAX_PHOTO_BYTES) return fail("photo size");
+  const buf = await req.arrayBuffer();
+  if (!buf.byteLength || buf.byteLength > MAX_PHOTO_BYTES) return fail("photo size");
+  const head = new Uint8Array(buf, 0, 3);
   if (head[0] !== 0xff || head[1] !== 0xd8 || head[2] !== 0xff) return fail("not a jpeg");
   const key = `photos/${day}/${sector || "none"}/${me.code}/${name}.jpg`;
   await env.INBOX.put(key, buf, { metadata: { size: buf.byteLength, at: now(), code: me.code } });
-  const id = name.slice(8);
   // the session row may not exist yet (photo is sent first): keep the key so the upload can attach it
   await env.DB.prepare(`INSERT INTO sessions (id, code, sector, day, received, photo_key, photo_bytes) VALUES (?,?,?,?,?,?,?)
       ON CONFLICT(id) DO UPDATE SET photo_key = excluded.photo_key, photo_bytes = excluded.photo_bytes, photo_pruned = 0 WHERE sessions.code = excluded.code`)
@@ -196,12 +216,24 @@ function cleanSpecies(s) { return (Array.isArray(s) ? s : [s]).map(String).filte
 async function upload(me, d, env) {
   if (!d || d.app !== "flock-count") return fail("unknown app");
   const visit = d.visit || (d.record && d.record.v) || {};
-  const sector = String(d.sector || (d.meta && d.meta.sector) || visit.sector || me.sector || "");
-  if (sector && !(await sectorExists(env, sector))) return fail("unknown sector");
+  const ws = await writeSector(me, d.sector || (d.meta && d.meta.sector) || visit.sector, env); if (ws.error) return fail(ws.error);
+  const sector = ws.sector;
   const day = dayOf(visit.date || (d.meta && d.meta.date));
+  // ids belong to the person who first saved them: never let an upload land silently on someone else's row
+  const ids = d.kind === "record" ? [String(d.record && d.record.id || "")] : (d.records || []).map(r => String(r && r.id || ""));
+  if (d.kind === "session") {
+    const own = await env.DB.prepare("SELECT code FROM sessions WHERE id = ?").bind(String(d.id || "")).first();
+    if (own && own.code !== me.code) return fail("id taken", 409);
+  }
+  if (ids.length) {
+    const taken = await env.DB.prepare(`SELECT id FROM records WHERE code <> ? AND id IN (${ids.map(() => "?").join(",")})`).bind(me.code, ...ids).first();
+    if (taken) return fail("id taken", 409);
+  }
   const stmts = [];
   const recStmt = r => {
     if (!r || !ID_RE.test(String(r.id || "")) || typeof r.count !== "number" || !SP_RE.test(String(r.sp || ""))) throw new Error("bad record");
+    // a photo record must belong to the session it came with; a hand count has no photo
+    if (d.kind === "record" ? r.photoId : r.photoId !== d.id) throw new Error("bad record photo");
     return env.DB.prepare(`INSERT INTO records (id, code, sector, day, at, received, sp, count, quality, source, photo_id, eye, visit) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
         ON CONFLICT(id) DO UPDATE SET sp = excluded.sp, count = excluded.count, quality = excluded.quality, eye = excluded.eye, at = excluded.at, sector = excluded.sector, day = excluded.day, received = excluded.received
         WHERE records.code = excluded.code`)
@@ -314,6 +346,30 @@ async function peopleActive(me, d, env) {
   return out({ ok: true });
 }
 
+/* a reviewer's decision on a possible double count: kept in the database, so every manager sees the same sheet */
+async function exclude(me, d, env) {
+  if (RANK[me.role] < RANK.captain) return fail("not allowed", 403);
+  const id = String(d && d.id || ""), on = !!(d && d.excluded), s = scope(me);
+  const r = await env.DB.prepare(`SELECT id FROM records WHERE id = ? AND ${s.sql}`).bind(id, ...s.args).first();
+  if (!r) return fail("not found", 404);
+  await env.DB.prepare("UPDATE records SET excluded = ?, excluded_by = ? WHERE id = ?").bind(on ? 1 : 0, on ? me.code : "", id).run();
+  await log(env, me.code, on ? "exclude" : "include", id);
+  return out({ ok: true });
+}
+/* move a captain or ranger to another sector (before census day, teams change) */
+async function peopleMove(me, d, env) {
+  const code = String(d && d.code || "").trim().toUpperCase(), sector = String(d && d.sector || "").trim().toUpperCase(), u = await user(env, code);
+  if (!u) return fail("unknown code", 404);
+  if (!(u.role === "captain" || u.role === "ranger") || !canManage(me, u, "active") || RANK[me.role] < RANK.colonel) return fail("not allowed", 403);
+  if (!(await sectorExists(env, sector))) return fail("choose a sector");
+  await env.DB.batch([
+    env.DB.prepare("UPDATE users SET sector = ?, updated_at = ? WHERE code = ?").bind(sector, iso(), code),
+    env.DB.prepare("DELETE FROM tokens WHERE code = ?").bind(code)          // signs in again, so the phone learns its new sector
+  ]);
+  await log(env, me.code, "move", code, `${u.sector} -> ${sector}`);
+  return out({ ok: true });
+}
+
 /* ---------- reading results ---------- */
 function range(url) {
   const from = dayOf(url.searchParams.get("from") || "2000-01-01"), to = dayOf(url.searchParams.get("to") || "2999-12-31");
@@ -342,13 +398,16 @@ async function team(me, url, env) {
 async function data(me, url, env) {
   const { from, to, sector } = range(url), s = scope(me);
   const sec = sector ? " AND sector = ?" : "", sa = sector ? [sector] : [];
+  const SMAX = 10000, RMAX = 40000;
   const ses = await env.DB.prepare(`SELECT id, code, sector, day, at, received, species, counts, total, dots_n, secs, mode, eye, photo_key <> '' AS has_photo, photo_pruned
-      FROM sessions WHERE day BETWEEN ? AND ? AND ${s.sql}${sec} ORDER BY day, sector, code LIMIT 5000`).bind(from, to, ...s.args, ...sa).all();
-  const rec = await env.DB.prepare(`SELECT id, code, sector, day, at, received, sp, count, quality, source, photo_id, eye, visit
-      FROM records WHERE day BETWEEN ? AND ? AND ${s.sql}${sec} ORDER BY day, sector, sp LIMIT 20000`).bind(from, to, ...s.args, ...sa).all();
-  return out({ ok: true, from, to,
+      FROM sessions WHERE day BETWEEN ? AND ? AND ${s.sql}${sec} AND species <> '[]' ORDER BY day, sector, code LIMIT ?`).bind(from, to, ...s.args, ...sa, SMAX + 1).all();
+  const rec = await env.DB.prepare(`SELECT id, code, sector, day, at, received, sp, count, quality, source, photo_id, eye, visit, excluded, excluded_by
+      FROM records WHERE day BETWEEN ? AND ? AND ${s.sql}${sec} ORDER BY day, sector, sp LIMIT ?`).bind(from, to, ...s.args, ...sa, RMAX + 1).all();
+  const truncated = ses.results.length > SMAX || rec.results.length > RMAX;
+  ses.results = ses.results.slice(0, SMAX); rec.results = rec.results.slice(0, RMAX);
+  return out({ ok: true, from, to, truncated,
     sessions: ses.results.map(r => ({ ...r, species: JSON.parse(r.species), counts: JSON.parse(r.counts), has_photo: !!r.has_photo, photo_pruned: !!r.photo_pruned })),
-    records: rec.results.map(r => ({ ...r, visit: JSON.parse(r.visit || "{}") })) });
+    records: rec.results.map(r => ({ ...r, excluded: !!r.excluded, visit: JSON.parse(r.visit || "{}") })) });
 }
 async function sessionInScope(me, id, env) {
   if (!ID_RE.test(String(id || ""))) return null;

@@ -171,6 +171,8 @@ async def run():
         pel = [r for r in park if r[5] == 'PELON']
         check(len(pel) == 1 and pel[0][1] == 'Djoudj Grand Lac', 'park sheet: one PELON row under the park site')
         both = pel[0][7]
+        exp = sum(r['count'] for r in (await pc.evaluate("TEAM_DATA()"))['records'] if r['sp'] == 'PELON')
+        check(both == exp and both > 300, f'park sheet PELON total equals the sum of every entry ({both})')
         await pc.click(f'[data-keep="{rid}"]'); await pc.wait_for_timeout(500); await cshot('13_captain_excluded')
         p2, _ = await download(pc, '#xParkSheet')
         pel2 = [r for r in sheet_rows(p2) if r[5] == 'PELON']
@@ -214,6 +216,9 @@ async def run():
         check(await pa.is_visible('#tmSecWrap'), 'administrator can filter by sector')
         p5, _ = await download(pa, '#xSecSheet')
         check(any(r[0] == 'SN0012' and r[1].endswith('Grand Lac') for r in sheet_rows(p5)), 'sector sheet carries the new site code')
+        p6, _ = await download(pa, '#xParkSheet')
+        pel6 = [r for r in sheet_rows(p6) if r[5] == 'PELON']
+        check(pel6 and pel6[0][7] == both - 300, f'captain\'s exclusion holds on the administrator\'s own laptop ({pel6[0][7] if pel6 else None})')
 
         # ---------------- the ranger was reset? (DJ-02 is signed out) ----------------
         print('settings and sign out')

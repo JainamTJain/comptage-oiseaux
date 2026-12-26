@@ -208,6 +208,7 @@ details.more[open] summary::after{content:"\2212"}
 .note{font-size:15px;color:var(--mute);line-height:1.55}
 /* tally */
 .big{text-align:center;font-size:120px;line-height:1;margin:8px 0;font-variant-numeric:tabular-nums}
+.big-in{height:96px!important;font:700 64px/1 var(--display)!important;font-stretch:78%!important;text-align:center;letter-spacing:.02em}
 .tap{width:100%;flex:1;min-height:190px;border-radius:22px;background:var(--brand);color:#fff;font-size:64px;user-select:none}
 .tap:active{background:var(--brand-2);transform:translateY(2px)}
 .steprow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -472,7 +473,7 @@ details.more[open] summary::after{content:"\2212"}
       <div class="tiles">
         <button class="tile main" data-go="photo"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="3"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6.5 10 4.5h4l1.5 2"/></svg></span><span class="t"><b data-t="tPhoto"></b><span data-t="tPhotoD"></span></span><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
         <div class="rows">
-        <button class="tile" data-go="tally"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg></span><span class="t"><b data-t="tTally"></b><span data-t="tTallyD"></span></span></button>
+        <button class="tile" data-go="tally"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-11z"/><path d="M6.5 3.5v17M4.5 7.5h4M4.5 12h4M4.5 16.5h4M11 9h5M11 13h5"/></svg></span><span class="t"><b data-t="tTally"></b><span data-t="tTallyD"></span></span></button>
         <button class="tile" data-go="list"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17.5" r="1"/></svg></span><span class="t"><b data-t="tList"></b><span id="tListD"></span></span><span class="badge" id="listBadge">0</span></button>
         <button class="tile wide" data-go="send"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12.5 20 5l-5.5 15-3-6.5z"/><path d="m11.5 13.5 3-3"/></svg></span><span class="t"><b data-t="tSend"></b><span id="tSendD"></span></span><span class="badge" id="sendBadge" style="display:none"></span></button>
         </div>
@@ -532,9 +533,7 @@ details.more[open] summary::after{content:"\2212"}
     </div>
     <div class="scroll" style="display:flex;flex-direction:column;gap:12px">
       <button class="sp-btn" id="spTally"><i></i><b></b><span></span></button>
-      <div class="big num" id="tallyN">0</div>
-      <button class="tap" id="tapBtn">+1</button>
-      <div class="steprow"><button data-add="-1">&minus;1</button><button data-add="5">+5</button><button data-add="10">+10</button><button data-add="100">+100</button></div>
+      <label class="field"><span data-t="tallyNumL"></span><input type="text" id="tallyIn" class="big-in num" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" placeholder="0"></label>
       <button class="check" id="estChk"><i></i><span data-t="isEstimate"></span></button>
     </div>
     <div class="foot"><button class="btn primary" id="tallySave" data-t="save"></button></div>
@@ -716,7 +715,7 @@ const CONFIG = {"upload_url": "https://comptage-inbox.comptage-djoudj.workers.de
 const T = {
 fr:{
 appName:"Comptage Djoudj", heroKick:"Recensement des oiseaux d'eau", photoCredit:"Pélicans blancs, vue de drone", pickKick:"Pointer une photo", tipLang:"Langue : français, wolof, english", tipHelp:"Aide sur cet écran", tipBack:"Retour", tipClose:"Fermer", tipUndo:"Annuler le dernier geste (Z)", tipFit:"Voir toute la photo (F)", tipMore:"Plus d'outils : effacer, recommencer, autre photo", tipZoomIn:"Zoomer (+)", tipZoomOut:"Dézoomer (−)", vUndo:"Annuler", vFit:"Recadrer", vMore:"Outils", keysH:"Raccourcis clavier", keysL:"<kbd>Z</kbd> annuler <kbd>F</kbd> toute la photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>Espace</kbd> + glisser : déplacer", legFound:"Oiseau pointé", legMissed:"Oiseau oublié", legExtra:"Point en trop", tutTruthNote:"Les cercles jaunes montrent les oiseaux sans point. Zoomez pour les voir.", hello:"Bonjour {n}", helloAnon:"Bonjour", change:"Modifier", today:"Aujourd'hui", chooseSite:"Choisir le site", dotsBy:"Points par {n}",
-tPhoto:"Pointer une photo", tPhotoD:"Une photo prise sur le terrain", tTally:"Compter à la main", tTallyD:"Compteur +1, sans photo", tList:"Mes relevés", tSend:"Envoyer", lTut:"Exemple guidé", lHelp:"Aide", lSettings:"Réglages",
+tPhoto:"Pointer une photo", tPhotoD:"Une photo prise sur le terrain", tTally:"Reporter le carnet", tTallyD:"Un groupe noté sans photo", tList:"Mes relevés", tSend:"Envoyer", lTut:"Exemple guidé", lHelp:"Aide", lSettings:"Réglages",
 listD:"{n} relevés aujourd'hui", listD0:"Rien pour l'instant", sendDok:"Tout est envoyé", sendDwait:"{n} en attente d'envoi", sendDoff:"Envoi par fichier",
 pickH:"Choisissez une photo du groupe", pickP:"Ouvrez une photo prise dans le bateau ou à pied. Une photo par groupe d'oiseaux.", pickBtn:"Ouvrir une photo",
 counting:"Comptage…", stepOf:"Étape {a} sur {b}",
@@ -732,8 +731,8 @@ tutTap:"Touchez 5 oiseaux", tutTapP:"Touchez la tête de chaque oiseau. Un point
 tutEnd:"Bravo, vous savez pointer", tutEndP:"Cette vraie photo compte {n} pélicans. Vous en avez trouvé {f}, oublié {miss}, et mis {x} point(s) en trop. Rien n'est enregistré dans l'exemple ; en vrai, chaque relevé part dans la fiche officielle.", tutBadge:"Exemple", tutSite:"Exemple (non enregistré)",
 toolsH:"Outils", tMask:"Partie déjà comptée", tMaskD:"Griser la partie qui chevauche une photo déjà pointée : pas de point possible, elle ne compte pas", tMaskClear:"Retirer les parties grisées", tMaskClearD:"Pour pointer de nouveau toute la photo", maskHow:"Faites glisser le doigt sur la partie déjà comptée.", maskTap:"Partie déjà comptée : pas de point ici.", maskLabel:"Déjà comptée", maskNote:"Partie grisée : déjà comptée sur une autre photo, elle n'entre pas dans le total.", maskSq:"Avec les carrés, tracez le contour seulement autour de la partie pas encore comptée.", tClearDots:"Effacer mes points", tClearDotsD:"Pour l'espèce en cours, sur cette photo", tRestart:"Recommencer les étapes", tRestartD:"Taille, contour et carrés", tNewPhoto:"Changer de photo", tNewPhotoD:"Abandonner cette photo",
 detSettings:"Réglages de détection", sens:"Sensibilité", birdsAre:"Les oiseaux sont", pAuto:"Auto", pLight:"Clairs", pDark:"Sombres",
-isEstimate:"C'est une estimation, pas un comptage exact", species:"Espèce", countL:"Nombre", qualityL:"Qualité",
-emptyList:"Aucun relevé pour l'instant.", emptyListP:"Les relevés apparaissent ici dès que vous enregistrez une photo ou un comptage.", birds:"oiseaux", speciesN:"espèces", records:"relevés", srcPhoto:"photo", srcTally:"à la main", srcBlock:"carrés",
+isEstimate:"C'est une estimation, pas un comptage exact", tallyNumL:"Nombre noté dans le carnet", tallyNone:"Tapez le nombre du carnet", species:"Espèce", countL:"Nombre", qualityL:"Qualité",
+emptyList:"Aucun relevé pour l'instant.", emptyListP:"Les relevés apparaissent ici dès que vous enregistrez une photo ou un comptage.", birds:"oiseaux", speciesN:"espèces", records:"relevés", srcPhoto:"photo", srcTally:"carnet", srcBlock:"carrés",
 files:"Fichiers", xIWC:"Fiche IWC (Excel)", xIWCd:"Votre formulaire officiel, feuille Counts remplie", otherFormats:"Autres formats", xCSV:"Tableau CSV", xCSVd:"Les mêmes 18 colonnes", xZIP:"Photos et points", xZIPd:"Pour entraîner et vérifier le modèle", xJSON:"Sauvegarde", xJSONd:"Pour réunir plusieurs téléphones", xImport:"Importer des sauvegardes", xImportd:"Ajoute les relevés d'autres téléphones", previewH:"Aperçu de la feuille Counts",
 sendNow:"Envoyer maintenant", sendNoUrl:"Partager la fiche IWC", stOk:"Tout est envoyé", stOkD:"Dernier envoi : {d}", stWait:"{n} photos et relevés en attente", stWaitD:"L'envoi se fait tout seul dès qu'il y a du réseau.", stOff:"Envoi automatique non réglé", stOffD:"Partagez la fiche IWC par WhatsApp ou e-mail. Le responsable peut régler l'envoi dans Réglages.", stSending:"Envoi en cours…", stFail:"Pas de réseau pour l'instant. Rien n'est perdu : nouvel essai automatique.",
 learnH:"L'outil apprend", learnP:"{d} points reçus de toute l'équipe. {g}", storeP:"Boîte d'envoi : {u} Mo utilisés sur {l} Mo gratuits.", storePruned:"{p} anciennes photos retirées de la boîte après copie ; tous leurs points sont gardés.", learnG:"Prochaine étape quand il y aura 1 000 points sur 30 photos et 5 journées.",
@@ -749,14 +748,14 @@ i2H:"Une journée de comptage", d1:"Sur le terrain", d1d:"Photographiez chaque g
 i3H:"Pourquoi pointer chaque oiseau ?", i3P:"Vos points apprennent à l'outil à reconnaître les oiseaux de Djoudj. Pendant cette première saison, il ne propose rien : il apprend de vous. Un oiseau oublié lui apprendrait que ce n'est pas un oiseau.",
 whyOk:"Pointé : l'outil apprend « oiseau »",whyMiss:"Oublié : l'outil apprend « pas un oiseau »",i4H:"Comment vous appelez-vous ?", i4P:"Votre nom accompagne vos points. Vous pourrez le changer dans Réglages.", iNext:"Suivant", iStart:"Essayer l'exemple guidé", iSkip:"Passer", iLater:"Plus tard",
 help:{
-home:[["Par où commencer ?","Touchez « Modifier » pour choisir le site du jour. Puis « Pointer une photo » pour chaque groupe photographié."],["Je n'ai pas de photo du groupe","Utilisez « Compter à la main » : un grand bouton +1, comme un compteur mécanique."],["Je n'ai pas de réseau","Aucun problème : tout fonctionne sans réseau. L'envoi partira tout seul plus tard."],["J'ai fait une erreur dans un relevé","Ouvrez « Mes relevés » et touchez la ligne pour la corriger ou la supprimer."]],
-photo:[["Le groupe est trop loin, les oiseaux sont des points minuscules","Zoomez. Si vous ne distinguez pas les oiseaux, n'essayez pas : comptez à la main et notez-le."],["Je ne sais pas quelle espèce","Choisissez un groupe dans « Espèce incertaine » (par exemple Canards non identifiés). C'est mieux qu'un mauvais nom."],["Deux espèces sont mélangées","Touchez « + espèce » pour ajouter la suivante. Chaque espèce a sa couleur et son numéro. Touchez sa pastille avant de pointer. Un toucher n'efface un point que s'il est de l'espèce en cours."],["J'ai touché à côté","Touchez le point pour l'effacer, ou utilisez la flèche Annuler en haut à droite. Annuler marche d'une espèce à l'autre."],["Le groupe dépasse la photo","Pointez ce qui est sur la photo, et dites-le dans le carnet. N'ajoutez pas d'oiseaux au hasard."],["Deux photos du même groupe se chevauchent","Sur la deuxième photo, ouvrez Outils puis Partie déjà comptée, et faites glisser le doigt sur la partie déjà pointée sur la première photo. Elle devient grise : pas de point possible, elle n'entre pas dans le total. Au terrain, gardez un repère fixe (arbre, poteau) au bord de chaque photo pour savoir où couper."],["Des oiseaux se touchent ou se chevauchent","Un point par oiseau, sur la tête : dans un groupe serré, les têtes et les becs se distinguent mieux que les corps. Maintenez le doigt immobile : une loupe apparaît, visez avec la croix, levez le doigt pour poser le point. Tête cachée (canard qui dort) : au centre du corps. Si vous ne pouvez pas séparer deux oiseaux, mettez deux points sur la masse, un par tête visible."],["Pourquoi des carrés jaunes ?","Pour un grand groupe, pointer tout prendrait trop longtemps. Vous pointez les oiseaux dans des carrés répartis sur le groupe, et l'outil multiplie, espèce par espèce. Nos essais sur de vrais groupes : environ 10 % d'écart."]],
-tally:[["Quand compter à la main ?","Quand il n'y a pas de photo utilisable : un oiseau isolé, un groupe en vol, une photo floue."],["Estimation ou comptage ?","Cochez « estimation » si vous avez estimé (par dizaines, par centaines) plutôt que compté un par un. La fiche IWC le note avec le code qualité -1."]],
+home:[["Par où commencer ?","Touchez « Modifier » pour choisir le site du jour. Puis « Pointer une photo » pour chaque groupe photographié."],["Je n'ai pas de photo du groupe","Le chiffre reste dans le carnet. Au retour, recopiez-le avec « Reporter le carnet » pour qu'il entre dans la fiche IWC."],["Je n'ai pas de réseau","Aucun problème : tout fonctionne sans réseau. L'envoi partira tout seul plus tard."],["J'ai fait une erreur dans un relevé","Ouvrez « Mes relevés » et touchez la ligne pour la corriger ou la supprimer."]],
+photo:[["Le groupe est trop loin, les oiseaux sont des points minuscules","Zoomez. Si vous ne distinguez pas les oiseaux, n'essayez pas : gardez le chiffre du carnet et recopiez-le avec « Reporter le carnet »."],["Je ne sais pas quelle espèce","Choisissez un groupe dans « Espèce incertaine » (par exemple Canards non identifiés). C'est mieux qu'un mauvais nom."],["Deux espèces sont mélangées","Touchez « + espèce » pour ajouter la suivante. Chaque espèce a sa couleur et son numéro. Touchez sa pastille avant de pointer. Un toucher n'efface un point que s'il est de l'espèce en cours."],["J'ai touché à côté","Touchez le point pour l'effacer, ou utilisez la flèche Annuler en haut à droite. Annuler marche d'une espèce à l'autre."],["Le groupe dépasse la photo","Pointez ce qui est sur la photo, et dites-le dans le carnet. N'ajoutez pas d'oiseaux au hasard."],["Deux photos du même groupe se chevauchent","Sur la deuxième photo, ouvrez Outils puis Partie déjà comptée, et faites glisser le doigt sur la partie déjà pointée sur la première photo. Elle devient grise : pas de point possible, elle n'entre pas dans le total. Au terrain, gardez un repère fixe (arbre, poteau) au bord de chaque photo pour savoir où couper."],["Des oiseaux se touchent ou se chevauchent","Un point par oiseau, sur la tête : dans un groupe serré, les têtes et les becs se distinguent mieux que les corps. Maintenez le doigt immobile : une loupe apparaît, visez avec la croix, levez le doigt pour poser le point. Tête cachée (canard qui dort) : au centre du corps. Si vous ne pouvez pas séparer deux oiseaux, mettez deux points sur la masse, un par tête visible."],["Pourquoi des carrés jaunes ?","Pour un grand groupe, pointer tout prendrait trop longtemps. Vous pointez les oiseaux dans des carrés répartis sur le groupe, et l'outil multiplie, espèce par espèce. Nos essais sur de vrais groupes : environ 10 % d'écart."]],
+tally:[["Quand l'utiliser ?","Seulement pour un groupe noté dans le carnet sans photo utilisable : un oiseau isolé, un groupe en vol ou trop loin, une photo floue. Un groupe photographié se pointe sur sa photo, et son chiffre du carnet va dans la colonne Carnet, pas ici."],["Estimation ou comptage ?","Cochez « estimation » si vous avez estimé (par dizaines, par centaines) plutôt que compté un par un. La fiche IWC le note avec le code qualité -1."]],
 send:[["Où partent les données ?","Au projet de suivi (Wetlands International et la DPN). Les photos servent seulement à entraîner et vérifier l'outil."],["Rien ne part","Vérifiez le réseau. Les données restent sur le téléphone jusqu'à ce que l'envoi réussisse."],["Je dois rendre la fiche aujourd'hui","Touchez « Fiche IWC (Excel) » : le fichier peut être partagé par WhatsApp ou e-mail."]]
 }},
 en:{
 appName:"Djoudj Count", heroKick:"Waterbird census", photoCredit:"White pelicans, drone view", pickKick:"Dot a photo", tipLang:"Language: français, wolof, english", tipHelp:"Help for this screen", tipBack:"Back", tipClose:"Close", tipUndo:"Undo the last action (Z)", tipFit:"See the whole photo (F)", tipMore:"More tools: clear, restart, another photo", tipZoomIn:"Zoom in (+)", tipZoomOut:"Zoom out (−)", vUndo:"Undo", vFit:"Fit", vMore:"Tools", keysH:"Keyboard shortcuts", keysL:"<kbd>Z</kbd> undo <kbd>F</kbd> whole photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>Space</kbd> + drag: move", legFound:"Bird dotted", legMissed:"Bird missed", legExtra:"Extra dot", tutTruthNote:"Yellow rings show birds with no dot. Zoom in to see them.", hello:"Hello {n}", helloAnon:"Hello", change:"Change", today:"Today", chooseSite:"Choose the site", dotsBy:"Dots by {n}",
-tPhoto:"Dot a photo", tPhotoD:"A photo taken in the field", tTally:"Count by hand", tTallyD:"A +1 counter, no photo", tList:"My records", tSend:"Send", lTut:"Guided example", lHelp:"Help", lSettings:"Settings",
+tPhoto:"Dot a photo", tPhotoD:"A photo taken in the field", tTally:"From the notebook", tTallyD:"A flock noted with no photo", tList:"My records", tSend:"Send", lTut:"Guided example", lHelp:"Help", lSettings:"Settings",
 listD:"{n} records today", listD0:"Nothing yet", sendDok:"Everything sent", sendDwait:"{n} waiting to be sent", sendDoff:"Send by file",
 pickH:"Choose a photo of the flock", pickP:"Open a photo taken from the boat or on foot. One photo per flock.", pickBtn:"Open a photo",
 counting:"Counting…", stepOf:"Step {a} of {b}",
@@ -772,8 +771,8 @@ tutTap:"Tap 5 birds", tutTapP:"Tap the head of each bird. An orange dot appears.
 tutEnd:"Well done, you can dot", tutEndP:"This real photo holds {n} pelicans. You found {f}, missed {miss}, and placed {x} extra dot(s). Nothing is saved in the example; for real, each record goes into the official sheet.", tutBadge:"Example", tutSite:"Example (not saved)",
 toolsH:"Tools", tMask:"Part already counted", tMaskD:"Grey out the part that overlaps a photo already dotted: no dots there, it does not count", tMaskClear:"Remove the grey parts", tMaskClearD:"To dot the whole photo again", maskHow:"Drag your finger over the part already counted.", maskTap:"Part already counted: no dot here.", maskLabel:"Already counted", maskNote:"Grey part: already counted on another photo, it is not in the total.", maskSq:"With squares, draw the outline only around the part not yet counted.", tClearDots:"Clear my dots", tClearDotsD:"For the current species, on this photo", tRestart:"Restart the steps", tRestartD:"Size, outline and squares", tNewPhoto:"Change photo", tNewPhotoD:"Leave this photo",
 detSettings:"Detection settings", sens:"Sensitivity", birdsAre:"Birds are", pAuto:"Auto", pLight:"Light", pDark:"Dark",
-isEstimate:"This is an estimate, not an exact count", species:"Species", countL:"Number", qualityL:"Quality",
-emptyList:"No records yet.", emptyListP:"Records appear here as soon as you save a photo or a count.", birds:"birds", speciesN:"species", records:"records", srcPhoto:"photo", srcTally:"by hand", srcBlock:"squares",
+isEstimate:"This is an estimate, not an exact count", tallyNumL:"Number written in the notebook", tallyNone:"Type the notebook number", species:"Species", countL:"Number", qualityL:"Quality",
+emptyList:"No records yet.", emptyListP:"Records appear here as soon as you save a photo or a count.", birds:"birds", speciesN:"species", records:"records", srcPhoto:"photo", srcTally:"notebook", srcBlock:"squares",
 files:"Files", xIWC:"IWC sheet (Excel)", xIWCd:"Your official form, Counts sheet filled", otherFormats:"Other formats", xCSV:"CSV table", xCSVd:"The same 18 columns", xZIP:"Photos and dots", xZIPd:"To train and check the model", xJSON:"Backup", xJSONd:"To combine several phones", xImport:"Import backups", xImportd:"Adds records from other phones", previewH:"Counts sheet preview",
 sendNow:"Send now", sendNoUrl:"Share the IWC sheet", stOk:"Everything is sent", stOkD:"Last sent: {d}", stWait:"{n} photos and records waiting", stWaitD:"Sending happens by itself as soon as there is signal.", stOff:"Automatic sending not set up", stOffD:"Share the IWC sheet by WhatsApp or email. The project lead can set up sending in Settings.", stSending:"Sending…", stFail:"No signal for now. Nothing is lost: it will try again by itself.",
 learnH:"The tool is learning", learnP:"{d} dots received from the whole team. {g}", storeP:"Inbox: {u} MB used of {l} MB free.", storePruned:"{p} old photos removed from the inbox after copying; all their dots are kept.", learnG:"Next stage when there are 1,000 dots on 30 photos over 5 days.",
@@ -789,9 +788,9 @@ i2H:"A count day", d1:"In the field", d1d:"Photograph each flock. Write your cou
 i3H:"Why dot every bird?", i3P:"Your dots teach the tool to recognise the birds of Djoudj. During this first season it suggests nothing: it learns from you. A missed bird would teach it that this is not a bird.",
 whyOk:"Dotted: the tool learns \u201cbird\u201d",whyMiss:"Missed: the tool learns \u201cnot a bird\u201d",i4H:"What is your name?", i4P:"Your name goes with your dots. You can change it in Settings.", iNext:"Next", iStart:"Try the guided example", iSkip:"Skip", iLater:"Later",
 help:{
-home:[["Where do I start?","Tap Change to choose today's site. Then Dot a photo for each flock you photographed."],["I have no photo of the flock","Use Count by hand: a big +1 button, like a clicker."],["I have no signal","No problem: everything works offline. Sending will go by itself later."],["I made a mistake in a record","Open My records and tap the line to fix or delete it."]],
-photo:[["The flock is too far, birds are tiny specks","Zoom in. If you cannot tell the birds apart, do not try: count by hand and note it."],["I don't know which species","Pick a group under Species unsure (for example Unidentified ducks). Better than a wrong name."],["Two species are mixed","Tap + species to add the next one. Each species has its own colour and number. Tap its chip before you dot. A tap removes a dot only if it belongs to the species in use."],["I tapped next to the bird","Tap the dot to remove it, or use the Undo arrow at the top right. Undo works across species."],["The flock goes beyond the photo","Dot what is in the photo, and say so in the notebook. Do not add birds by guessing."],["Two photos of the same flock overlap","On the second photo, open Tools then Part already counted, and drag your finger over the part already dotted on the first photo. It turns grey: no dots there, and it is not in the total. In the field, keep a fixed landmark (a tree, a post) at the edge of each photo so you know where to cut."],["Birds touch or overlap","One dot per bird, on the head: in a tight group, heads and bills are easier to tell apart than bodies. Hold your finger still: a magnifier appears, aim with the cross, lift to place the dot. Head hidden (a sleeping duck): the middle of the body. If you cannot separate two birds, put two dots on the mass, one per visible head."],["Why yellow squares?","For a big flock, dotting everything would take too long. You dot the birds inside squares spread over the flock, and the tool multiplies, species by species. In our tests on real flocks: about 10% off."]],
-tally:[["When to count by hand?","When there is no usable photo: a lone bird, a flock in flight, a blurred photo."],["Estimate or count?","Tick estimate if you estimated (by tens, by hundreds) rather than counted one by one. The IWC sheet records it with quality code -1."]],
+home:[["Where do I start?","Tap Change to choose today's site. Then Dot a photo for each flock you photographed."],["I have no photo of the flock","The number stays in the notebook. Back at base, copy it with From the notebook so it reaches the IWC sheet."],["I have no signal","No problem: everything works offline. Sending will go by itself later."],["I made a mistake in a record","Open My records and tap the line to fix or delete it."]],
+photo:[["The flock is too far, birds are tiny specks","Zoom in. If you cannot tell the birds apart, do not try: keep the notebook number and copy it with From the notebook."],["I don't know which species","Pick a group under Species unsure (for example Unidentified ducks). Better than a wrong name."],["Two species are mixed","Tap + species to add the next one. Each species has its own colour and number. Tap its chip before you dot. A tap removes a dot only if it belongs to the species in use."],["I tapped next to the bird","Tap the dot to remove it, or use the Undo arrow at the top right. Undo works across species."],["The flock goes beyond the photo","Dot what is in the photo, and say so in the notebook. Do not add birds by guessing."],["Two photos of the same flock overlap","On the second photo, open Tools then Part already counted, and drag your finger over the part already dotted on the first photo. It turns grey: no dots there, and it is not in the total. In the field, keep a fixed landmark (a tree, a post) at the edge of each photo so you know where to cut."],["Birds touch or overlap","One dot per bird, on the head: in a tight group, heads and bills are easier to tell apart than bodies. Hold your finger still: a magnifier appears, aim with the cross, lift to place the dot. Head hidden (a sleeping duck): the middle of the body. If you cannot separate two birds, put two dots on the mass, one per visible head."],["Why yellow squares?","For a big flock, dotting everything would take too long. You dot the birds inside squares spread over the flock, and the tool multiplies, species by species. In our tests on real flocks: about 10% off."]],
+tally:[["When do I use it?","Only for a flock written in the notebook without a usable photo: a lone bird, a flock in flight or too far, a blurred photo. A photographed flock is dotted on its photo, and its notebook number goes in the Notebook column, not here."],["Estimate or count?","Tick estimate if you estimated (by tens, by hundreds) rather than counted one by one. The IWC sheet records it with quality code -1."]],
 send:[["Where does the data go?","To the monitoring project (Wetlands International and the DPN). Photos are only used to train and check the tool."],["Nothing is sending","Check the signal. The data stays on the phone until sending succeeds."],["I must hand in the sheet today","Tap IWC sheet (Excel): the file can be shared by WhatsApp or email."]]
 }}
 };
@@ -829,8 +828,6 @@ T.wo = {
  "dotsBy": "Tomb yi {n} teg",
  "tPhoto": "Teg tomb ci nataal",
  "tPhotoD": "Nataal bu ñu jël ci àll bi",
- "tTally": "Waññ ak loxo",
- "tTallyD": "Waññukaay +1, amul nataal",
  "tList": "Samay waññ",
  "tSend": "Yónnee",
  "lTut": "Misaal ngir jàng (2 simili)",
@@ -914,7 +911,6 @@ T.wo = {
  "speciesN": "xeet",
  "records": "waññ",
  "srcPhoto": "nataal",
- "srcTally": "ak loxo",
  "srcBlock": "koñ-ñeent",
  "files": "Fisye yi",
  "xIWC": "Xobu IWC (Excel)",
@@ -1019,8 +1015,8 @@ T.wo = {
     "Laal « Soppi » ngir tànn bërëbu tey. Ba noppi « Teg tomb ci nataal » ngir nataalu mbooloo mu nekk."
    ],
    [
-    "Amuma nataalu mbooloo mi",
-    "Jëfandikoo « Waññ ak loxo »: benn butoŋ +1 bu mag, ni waññukaay bu ñuy bësal."
+    "Je n'ai pas de photo du groupe",
+    "Le chiffre reste dans le carnet. Au retour, recopiez-le avec « Reporter le carnet » pour qu'il entre dans la fiche IWC."
    ],
    [
     "Amuma rezo",
@@ -1033,8 +1029,8 @@ T.wo = {
   ],
   "photo": [
    [
-    "Mbooloo mi dafa sore, picc yi dañuy mel ni ay tomb yu tuuti",
-    "Yaatal. Soo mënul ràññee picc yi, bul jéem: waññ ak loxo te bind ko."
+    "Le groupe est trop loin, les oiseaux sont des points minuscules",
+    "Zoomez. Si vous ne distinguez pas les oiseaux, n'essayez pas : gardez le chiffre du carnet et recopiez-le avec « Reporter le carnet »."
    ],
    [
     "Xawma ban xeet la",
@@ -1059,16 +1055,6 @@ T.wo = {
    [
     "Lu tax koñ-ñeent yu mboq?",
     "Ci mbooloo mu mag, teg tomb ci lépp dina yàgg lool. Danga teg tomb ci picc yi nekk ci koñ-ñeent yu tasaaroo ci mbooloo mi, te jumtukaay bi dina xayma, xeet ci kaw xeet. Ci sunuy jéem ci mbooloo yu dëggu: lu tollu ci 10 % lay wuute."
-   ]
-  ],
-  "tally": [
-   [
-    "Kañ laay waññ ak loxo?",
-    "Bu amul nataal bu baax: benn picc rekk, mbooloo muy naaw, nataal bu leerul."
-   ],
-   [
-    "Xayma walla waññ?",
-    "Ñaas « xayma » soo xaymaa (fukk-fukk, téeméer-téeméer) te waññuloo ko benn-benn. Xobu IWC bi dina ko bind ak koodu kalite -1."
    ]
   ],
   "send": [
@@ -2028,13 +2014,13 @@ function addRecord(code, count, quality, source, photoId, eye){
   RECORDS.push(r); if (!photoId) QUEUE.push("r:" + r.id);
   RECENT = [code, ...RECENT.filter(c => c !== code)].slice(0, 8); persist(); return r;
 }
+/* a flock written in the notebook with no usable photo: the number is typed from the notebook, never counted again here */
 let TALLY = 0, EST = false;
-function setTally(n){ TALLY = Math.max(0, n); $("#tallyN").textContent = fmt(TALLY); }
-$("#tapBtn").onclick = () => { setTally(TALLY + 1); if (navigator.vibrate) navigator.vibrate(8); };
-document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => setTally(TALLY + +b.dataset.add));
+function setTally(n){ TALLY = Math.max(0, n | 0); $("#tallyIn").value = TALLY ? String(TALLY) : ""; }
+$("#tallyIn").oninput = e => { const d = e.target.value.replace(/\D/g, "").slice(0, 7); e.target.value = d; TALLY = +d || 0; };
 $("#estChk").onclick = () => { EST = !EST; $("#estChk").classList.toggle("on", EST); };
 $("#tallySave").onclick = () => {
-  if (!TALLY) return; if (!VISIT.site){ toast(t("noSite")); openVisit(); return; }
+  if (!TALLY){ toast(t("tallyNone")); $("#tallyIn").focus(); return; } if (!VISIT.site){ toast(t("noSite")); openVisit(); return; }
   addRecord(ACTIVE, TALLY, EST ? -1 : 0, "tally"); toast(`${t("saved")} : ${fmt(TALLY)} ${spName(ACTIVE)}`); setTally(0); EST = false; $("#estChk").classList.remove("on"); sendQueue();
 };
 let EDIT = null;
@@ -2246,12 +2232,12 @@ const TEAM = (() => {
       tmTryOther:"Pour utiliser l'outil sur un autre site, ouvrez une demande sur la page GitHub du projet.",
       tmTile:"Équipe", tmTileD:"Suivi des agents, résultats, comptes", tmMine:"Mon travail", tmMineD:"Mes photos et comptages envoyés",
       tmTileOff:"Se connecter", tmTileOffD:"Mode essai : rien n'est envoyé",
-      tmAccount:"Compte", tmAs:"Connecté : {c}", tmSendNeed:"Se connecter pour envoyer", tmQueueKept:"En attente sur ce téléphone : {n}. Tout partira après la prochaine connexion.",tmSrcHand:"à la main", tmSrcPhoto:"photo", tmSrcBlock:"photo, carrés",
+      tmAccount:"Compte", tmAs:"Connecté : {c}", tmSendNeed:"Se connecter pour envoyer", tmQueueKept:"En attente sur ce téléphone : {n}. Tout partira après la prochaine connexion.",tmSrcHand:"carnet", tmSrcPhoto:"photo", tmSrcBlock:"photo, carrés",
       tmRole_admin:"Administrateur", tmRole_colonel:"Colonel", tmRole_captain:"Capitaine", tmRole_ranger:"Agent",
       tmSector:"Secteur", tmSectorD:"Le secteur où vous comptez aujourd'hui.", tmAllSectors:"Tous les secteurs", tmNoSector:"Aucun",
       tmFrom:"Du", tmTo:"au", tmAll:"Tout", tmToday:"Aujourd'hui", tmRefresh:"Actualiser",
       tabTeam:"Équipe", tabResults:"Résultats", tabPeople:"Personnes", tabSectors:"Secteurs", tabLog:"Journal",
-      tmPerson:"Personne", tmPhotos:"Photos", tmBirds:"Oiseaux", tmMinPhoto:"Min par photo", tmHand:"À la main", tmLast:"Dernier envoi", tmNothing:"Rien d'envoyé sur cette période.",
+      tmPerson:"Personne", tmPhotos:"Photos", tmBirds:"Oiseaux", tmMinPhoto:"Min par photo", tmHand:"Sans photo", tmLast:"Dernier envoi", tmNothing:"Rien d'envoyé sur cette période.",
       tmSessions:"Photos pointées", tmSee:"Voir", tmPhotoGone:"Photo retirée pour garder de la place ; ses points sont conservés.",
       tmSpecies:"Espèce", tmTotal:"Total parc", tmSheetSector:"Feuille IWC par secteur", tmSheetSectorD:"Une ligne par secteur et par espèce",
       tmSheetPark:"Feuille IWC du parc", tmSheetParkD:"Une ligne par espèce, tous secteurs ensemble", tmCheckCsv:"Liste à vérifier", tmCheckCsvD:"Doublons possibles et décisions",
@@ -2289,12 +2275,12 @@ const TEAM = (() => {
       tmTryOther:"To use the tool for another site, open a request on the project's GitHub page.",
       tmTile:"Team", tmTileD:"Rangers, results, accounts", tmMine:"My work", tmMineD:"My photos and counts sent",
       tmTileOff:"Sign in", tmTileOffD:"Try mode: nothing is sent",
-      tmAccount:"Account", tmAs:"Signed in: {c}", tmSendNeed:"Sign in to send", tmQueueKept:"Waiting on this phone: {n}. All of it goes after the next sign-in.",tmSrcHand:"by hand", tmSrcPhoto:"photo", tmSrcBlock:"photo, squares",
+      tmAccount:"Account", tmAs:"Signed in: {c}", tmSendNeed:"Sign in to send", tmQueueKept:"Waiting on this phone: {n}. All of it goes after the next sign-in.",tmSrcHand:"notebook", tmSrcPhoto:"photo", tmSrcBlock:"photo, squares",
       tmRole_admin:"Administrator", tmRole_colonel:"Colonel", tmRole_captain:"Captain", tmRole_ranger:"Ranger",
       tmSector:"Sector", tmSectorD:"The sector you count in today.", tmAllSectors:"All sectors", tmNoSector:"None",
       tmFrom:"From", tmTo:"to", tmAll:"All", tmToday:"Today", tmRefresh:"Refresh",
       tabTeam:"Team", tabResults:"Results", tabPeople:"People", tabSectors:"Sectors", tabLog:"Log",
-      tmPerson:"Person", tmPhotos:"Photos", tmBirds:"Birds", tmMinPhoto:"Min per photo", tmHand:"By hand", tmLast:"Last sent", tmNothing:"Nothing sent in this period.",
+      tmPerson:"Person", tmPhotos:"Photos", tmBirds:"Birds", tmMinPhoto:"Min per photo", tmHand:"No photo", tmLast:"Last sent", tmNothing:"Nothing sent in this period.",
       tmSessions:"Dotted photos", tmSee:"See", tmPhotoGone:"Photo removed to save space; its dots are kept.",
       tmSpecies:"Species", tmTotal:"Park total", tmSheetSector:"IWC sheet by sector", tmSheetSectorD:"One row per sector and species",
       tmSheetPark:"IWC sheet for the park", tmSheetParkD:"One row per species, all sectors together", tmCheckCsv:"Check list", tmCheckCsvD:"Possible double counts and decisions",

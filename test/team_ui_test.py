@@ -103,7 +103,7 @@ async def run():
         check(await pg.is_hidden('#vSectorF'), 'no sector choice before signing in')
         await pg.click('#visitSheet [data-close]'); await pg.wait_for_timeout(300)
         await pg.click('[data-go="tally"]'); await pg.wait_for_timeout(200)
-        await pg.click('[data-add="10"]'); await pg.click('#tallySave'); await pg.wait_for_timeout(800); await pg.go_back(); await pg.wait_for_timeout(200)
+        await pg.fill('#tallyIn', '10'); await pg.click('#tallySave'); await pg.wait_for_timeout(800); await pg.go_back(); await pg.wait_for_timeout(200)
         await pg.click('[data-go="send"]'); await pg.wait_for_timeout(500); await shot('02_send_try')
         st = await pg.text_content('#sendStatus')
         check('Mode essai' in st and 'En attente' in st, 'send screen explains try mode and that items wait')

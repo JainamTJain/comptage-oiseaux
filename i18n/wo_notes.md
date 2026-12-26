@@ -129,3 +129,7 @@ New or changed keys, not yet checked by a native speaker. French is the source. 
 ## Team version strings (December 2026)
 
 The new team strings in `src/team.js` (sign-in, passcodes, team views, double counts, sectors) have no Wolof drafts yet and fall back to French. They need a native speaker before Wolof is offered for the team screens.
+
+## To translate (Dec 2026)
+
+"Compter à la main" became "Reporter le carnet" (type a number from the field notebook for a flock with no usable photo). The Wolof keys tTally, tTallyD, srcTally, help.tally were removed (they fall back to French), and the two help answers that pointed at the old +1 counter are in French for now, until a native speaker writes them.

@@ -47,7 +47,7 @@
  "counting": "Comptage…",
  "stepOf": "Étape {a} sur {b}",
  "s1H": "Quelle espèce allez-vous pointer ?",
- "s1P": "Plusieurs espèces sur la photo ? Pointez-les l'une après l'autre : après l'enregistrement, vous choisirez la suivante.",
+ "s1P": "Plusieurs espèces sur la photo ? Choisissez la première. Pendant que vous pointez, ajoutez les autres avec « + espèce ».",
  "next": "Continuer",
  "s2H": "Encadrez un seul oiseau",
  "s2P": "Écartez deux doigts pour zoomer sur le groupe, puis faites glisser le doigt autour d'un oiseau bien visible. L'outil connaît ainsi la taille d'un oiseau.",
@@ -62,7 +62,7 @@
  "s4P": "Faites glisser le doigt autour de tout le groupe. Des carrés jaunes vont apparaître.",
  "s5H": "Touchez chaque oiseau",
  "s5Hsq": "Touchez chaque oiseau dans les carrés jaunes",
- "s5P": "Un point par oiseau, sur la tête. Doigt immobile : une loupe pour viser. Touchez un point pour l'effacer.",
+ "s5P": "Un point par oiseau, sur la tête. Doigt immobile : une loupe pour viser. Touchez une pastille pour changer d'espèce. Un toucher n'efface un point que s'il est de l'espèce en cours.",
  "s5Pa": "L'outil a placé des points. Touchez un oiseau oublié pour l'ajouter, un point faux pour l'effacer, puis ↻.",
  "finished": "J'ai fini",
  "recount": "↻ Recompter",
@@ -71,13 +71,13 @@
  "estL": "Total estimé",
  "eyeL": "Votre comptage au carnet (facultatif)",
  "eyeD": "Le nombre noté sur le terrain, avant de pointer. Il ne sert qu'à comparer.",
- "promise": "J'ai pointé chaque oiseau {where}",
+ "promise": "J'ai pointé chaque oiseau de chaque espèce {where}",
  "whereSq": "dans les carrés",
  "whereAll": "de la photo",
  "save": "Enregistrer",
  "back": "Retour",
  "s7H": "Enregistré",
- "s7P": "{n} {sp}. D'autres espèces sur cette photo ?",
+ "s7P": "{list}",
  "another": "Autre espèce sur cette photo",
  "newPhoto": "Nouvelle photo",
  "home": "Accueil",
@@ -183,7 +183,7 @@
  "delete": "Supprimer",
  "saved": "Enregistré",
  "noSite": "Choisissez d'abord le site",
- "nothing": "Aucun point pour cette espèce",
+ "nothing": "Aucun point sur cette photo",
  "needName": "Indiquez votre nom dans Réglages",
  "needPromise": "Cochez la case : chaque oiseau est-il pointé ?",
  "confirmNew": "Abandonner cette photo ? Les points non enregistrés seront perdus.",
@@ -242,11 +242,11 @@
    ],
    [
     "Deux espèces sont mélangées",
-    "Pointez la première espèce, enregistrez, puis choisissez « Autre espèce sur cette photo »."
+    "Touchez « + espèce » pour ajouter la suivante. Chaque espèce a sa couleur et son numéro. Touchez sa pastille avant de pointer. Un toucher n'efface un point que s'il est de l'espèce en cours."
    ],
    [
     "J'ai touché à côté",
-    "Touchez le point pour l'effacer, ou utilisez la flèche Annuler en haut à droite."
+    "Touchez le point pour l'effacer, ou utilisez la flèche Annuler en haut à droite. Annuler marche d'une espèce à l'autre."
    ],
    [
     "Le groupe dépasse la photo",
@@ -258,7 +258,7 @@
    ],
    [
     "Pourquoi des carrés jaunes ?",
-    "Pour un grand groupe, pointer tout prendrait trop longtemps. Vous pointez les oiseaux dans des carrés répartis sur le groupe, et l'outil multiplie. Nos essais sur de vrais groupes : environ 10 % d'écart."
+    "Pour un grand groupe, pointer tout prendrait trop longtemps. Vous pointez les oiseaux dans des carrés répartis sur le groupe, et l'outil multiplie, espèce par espèce. Nos essais sur de vrais groupes : environ 10 % d'écart."
    ]
   ],
   "tally": [
@@ -285,5 +285,9 @@
     "Touchez « Fiche IWC (Excel) » : le fichier peut être partagé par WhatsApp ou e-mail."
    ]
   ]
- }
+ },
+ "addSp": "+ espèce",
+ "spBar": "Espèces de cette photo",
+ "spMax": "Dix espèces au plus sur une photo.",
+ "tooMany": "Cette photo a plus de 50 000 points. Découpez-la en plusieurs photos."
 }

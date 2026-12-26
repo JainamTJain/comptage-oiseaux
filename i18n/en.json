@@ -47,7 +47,7 @@
  "counting": "Counting…",
  "stepOf": "Step {a} of {b}",
  "s1H": "Which species will you dot?",
- "s1P": "Several species in the photo? Dot them one after the other: after saving, you will pick the next.",
+ "s1P": "Several species in the photo? Choose the first one. While you dot, add the others with + species.",
  "next": "Continue",
  "s2H": "Box a single bird",
  "s2P": "Spread two fingers to zoom on the flock, then drag your finger around one clearly visible bird. The tool then knows the size of a bird.",
@@ -62,7 +62,7 @@
  "s4P": "Drag your finger around the whole flock. Yellow squares will appear.",
  "s5H": "Tap every bird",
  "s5Hsq": "Tap every bird inside the yellow squares",
- "s5P": "One dot per bird, on the head. Hold your finger still for a magnifier to aim. Tap a dot to remove it.",
+ "s5P": "One dot per bird, on the head. Hold your finger still for a magnifier to aim. Tap a chip to change species. A tap removes a dot only if it belongs to the species in use.",
  "s5Pa": "The tool placed dots. Tap a missed bird to add it, a wrong dot to remove it, then ↻.",
  "finished": "I'm done",
  "recount": "↻ Recount",
@@ -71,13 +71,13 @@
  "estL": "Estimated total",
  "eyeL": "Your field notebook count (optional)",
  "eyeD": "The number written in the field, before dotting. Only used for comparison.",
- "promise": "I dotted every bird {where}",
+ "promise": "I dotted every bird of every species {where}",
  "whereSq": "inside the squares",
  "whereAll": "in the photo",
  "save": "Save",
  "back": "Back",
  "s7H": "Saved",
- "s7P": "{n} {sp}. Other species in this photo?",
+ "s7P": "{list}",
  "another": "Another species in this photo",
  "newPhoto": "New photo",
  "home": "Home",
@@ -183,7 +183,7 @@
  "delete": "Delete",
  "saved": "Saved",
  "noSite": "Choose the site first",
- "nothing": "No dots for this species",
+ "nothing": "No dots on this photo",
  "needName": "Add your name in Settings",
  "needPromise": "Tick the box: is every bird dotted?",
  "confirmNew": "Leave this photo? Unsaved dots will be lost.",
@@ -242,11 +242,11 @@
    ],
    [
     "Two species are mixed",
-    "Dot the first species, save, then choose Another species in this photo."
+    "Tap + species to add the next one. Each species has its own colour and number. Tap its chip before you dot. A tap removes a dot only if it belongs to the species in use."
    ],
    [
     "I tapped next to the bird",
-    "Tap the dot to remove it, or use the Undo arrow at the top right."
+    "Tap the dot to remove it, or use the Undo arrow at the top right. Undo works across species."
    ],
    [
     "The flock goes beyond the photo",
@@ -258,7 +258,7 @@
    ],
    [
     "Why yellow squares?",
-    "For a big flock, dotting everything would take too long. You dot the birds inside squares spread over the flock, and the tool multiplies. In our tests on real flocks: about 10% off."
+    "For a big flock, dotting everything would take too long. You dot the birds inside squares spread over the flock, and the tool multiplies, species by species. In our tests on real flocks: about 10% off."
    ]
   ],
   "tally": [
@@ -285,5 +285,9 @@
     "Tap IWC sheet (Excel): the file can be shared by WhatsApp or email."
    ]
   ]
- }
+ },
+ "addSp": "+ species",
+ "spBar": "Species in this photo",
+ "spMax": "At most ten species on one photo.",
+ "tooMany": "This photo has more than 50,000 dots. Split it into several photos."
 }

@@ -109,7 +109,16 @@ kbd{font:500 13px/1 var(--mono);padding:2px 6px;border-radius:6px;border:1px sol
 .links .chev{width:18px;height:18px;stroke:var(--mute)}
 /* PHOTO */
 .work{flex:1;min-height:0;display:flex;flex-direction:column}
+.photoCol{flex:1;min-height:0;display:flex;flex-direction:column}
 .viewer{position:relative;flex:1;min-height:220px;margin:0 12px;border-radius:var(--r);overflow:hidden;background:#0b161c;touch-action:none}
+.spbar{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 0;align-items:stretch}
+.spbar[hidden]{display:none}
+.spchip{flex:none;min-height:48px;padding:6px 12px 6px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;text-align:left}
+.spchip.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px var(--brand)}
+.spchip .mk{width:28px;height:28px;border-radius:50%;font:500 15px/1 var(--mono);display:flex;align-items:center;justify-content:center;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(10,26,34,.25)}
+.spchip .nm{max-width:148px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spchip .n{font:600 18px/1 var(--display)}
+.spchip.add{border-style:dashed;color:var(--brand);padding:0 14px}
 .viewer canvas{position:absolute;inset:0;width:100%;height:100%}
 .count{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.96);border-radius:16px;padding:10px 16px 10px 14px;box-shadow:0 4px 16px rgba(0,0,0,.22);pointer-events:none;max-width:68%}
 .count b{display:block;font:600 40px/1 var(--display);letter-spacing:-.02em}
@@ -125,7 +134,7 @@ kbd{font:500 13px/1 var(--mono);padding:2px 6px;border-radius:6px;border:1px sol
 .empty-photo .kick{color:var(--brand)}
 .empty-photo h2{font:600 34px/1.05 var(--display);letter-spacing:-.02em}
 .empty-photo p{color:var(--mute);font-size:18px}
-.stepcard{flex:none;margin:12px 12px 0;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);max-height:52dvh;overflow:auto}
+.stepcard{flex:none;margin:8px 12px 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);max-height:58dvh;overflow:auto}
 .stepcard .k{color:var(--brand);margin-bottom:8px;display:flex;align-items:center;gap:10px}
 .stepcard .k .pips{display:flex;gap:4px;margin-left:auto}
 .stepcard .k .pips i{width:18px;height:4px;border-radius:2px;background:var(--line)}
@@ -147,7 +156,7 @@ kbd{font:500 13px/1 var(--mono);padding:2px 6px;border-radius:6px;border:1px sol
 .check i{width:28px;height:28px;border-radius:8px;border:2px solid var(--mute);flex:none;display:flex;align-items:center;justify-content:center;background:#fff}
 .check.on i{background:var(--brand);border-color:var(--brand)}
 .check.on i::after{content:"";width:12px;height:7px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
-.sumrow{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--soft);font-size:16px}
+.sumrow{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--soft);font-size:16px}
 .sumrow b{font:600 22px/1 var(--display)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:15px;color:var(--mute)}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
@@ -297,7 +306,9 @@ details.more[open] summary::after{content:"\2212"}
   .btn.line:hover{border-color:#b7c6cb}
   /* photo: big picture, steps in a side column */
   .work{flex-direction:row;gap:20px;padding-bottom:24px}
+  .photoCol{min-width:0}
   .viewer{margin:0;min-height:0}
+  .spbar{padding:8px 0 0}
   .stepcard{width:380px;margin:0;max-height:none;align-self:stretch;display:flex;flex-direction:column}
   .stepcard .acts,.stepcard .dotsbar{margin-top:auto;padding-top:20px}
   .stepcard h3{font-size:27px}

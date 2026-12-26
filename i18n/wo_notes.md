@@ -112,3 +112,16 @@ A quick way to check: read each screen aloud to a ranger who reads Wolof, and as
 ## Keys added after this draft (French shown until translated)
 
 `storeP` and `storePruned` (inbox storage on the Send screen) were added after the Wolof draft; the app falls back to French for them. `tipLang` and `lTut` changed wording in French and English after the draft; the Wolof values are still right in meaning.
+
+## Multi-species marking (December 2026, draft)
+
+New or changed keys, not yet checked by a native speaker. French is the source. `{list}` and `{where}` are kept. No middle dots.
+
+| Key | Wolof draft | Note |
+|---|---|---|
+| `addSp` | `+ xeet` | *xeet* = species |
+| `spBar` | `Xeet yi ci nataal bii` | |
+| `spMax` | `Fukki xeet rekk ci benn nataal.` | *fukk* = ten |
+| `tooMany` | `Nataal bii am na lu ëpp 50 000 tomb. Xàjjale ko ci ay nataal.` | *xàjjale* = split, unsourced |
+| `s1P`, `s5P`, `promise`, `s7P`, `nothing` | see wo.json | changed for several species on one photo |
+| help photo, mixed species and missed tap | see wo.json | the old "save, then another species" path is gone |

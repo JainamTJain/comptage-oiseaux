@@ -47,7 +47,7 @@
  "counting": "Mu ngi waññ…",
  "stepOf": "Jéego {a} ci {b}",
  "s1H": "Ban xeetu picc ngay teg tomb?",
- "s1P": "Ay xeet yu bari ci nataal bi? Def leen benn-benn: soo dencee, dinga tànn wi ci topp.",
+ "s1P": "Ay xeet yu bari ci nataal bi? Tànn wu njëkk wi. Bi ngay teg tomb, yokk yeneen yi ak « + xeet ».",
  "next": "Wéy",
  "s2H": "Wër benn picc rekk",
  "s2P": "Tàllal ñaari baaraam ngir yaatal mbooloo mi, te diri sa baaraam wër benn picc bu leer. Noonu jumtukaay bi dina xam dayob benn picc.",
@@ -62,7 +62,7 @@
  "s4P": "Diri sa baaraam wër mbooloo mi yépp. Ay koñ-ñeent yu mboq dinañu feeñ.",
  "s5H": "Laal picc bu nekk",
  "s5Hsq": "Laal picc bu nekk ci biir koñ-ñeent yu mboq yi",
- "s5P": "Benn tomb ci benn picc, ci bopp bi. Bul yengal sa baaraam: lup dina feeñ ngir jublu. Laal tomb ngir far ko.",
+ "s5P": "Benn tomb ci benn picc, ci bopp bi. Bul yengal sa baaraam: lup dina feeñ ngir jublu. Laal benn pastille ngir soppi xeet. Laal bi du far tomb lu dul xeet wi ngay topp.",
  "s5Pa": "Jumtukaay bi teg na ay tomb. Laal picc bu ñu fàtte ngir yokk ko, tomb bu baaxul ngir far ko, ba noppi ↻.",
  "finished": "Noppi naa",
  "recount": "↻ Waññaat",
@@ -71,13 +71,13 @@
  "estL": "Lim bi ñu xayma",
  "eyeL": "Sa waññ ci kaye bi (su la neexee)",
  "eyeD": "Lim bi nga bind ci àll bi, balaa ngay teg tomb. Ngir méngale rekk la.",
- "promise": "Teg naa tomb ci picc bu nekk {where}",
+ "promise": "Teg naa tomb ci picc bu nekk, ci xeet bu nekk, {where}",
  "whereSq": "ci biir koñ-ñeent yi",
  "whereAll": "ci nataal bi",
  "save": "Denc",
  "back": "Dellu",
  "s7H": "Dencu na",
- "s7P": "{n} {sp}. Am na yeneen xeet ci nataal bii?",
+ "s7P": "{list}",
  "another": "Beneen xeet ci nataal bii",
  "newPhoto": "Nataal bu bees",
  "home": "Kër",
@@ -183,7 +183,7 @@
  "delete": "Far",
  "saved": "Dencu na",
  "noSite": "Njëkkal tànn bërëb bi",
- "nothing": "Amul benn tomb ci xeet wii",
+ "nothing": "Amul benn tomb ci nataal bii",
  "needName": "Bind sa tur ci Jekkal yi",
  "needPromise": "Ñaas kaase bi: ndax picc bu nekk am na tomb?",
  "confirmNew": "Bàyyi nataal bii? Tomb yi dencuwul dinañu réer.",
@@ -242,11 +242,11 @@
    ],
    [
     "Ñaari xeet dañoo jaxasoo",
-    "Teg tomb ci xeet wu njëkk wi, denc, ba noppi tànn « Beneen xeet ci nataal bii »."
+    "Laal « + xeet » ngir yokk wi ci topp. Xeet bu nekk am na melo ak lim. Laal pastille bi balaa ngay teg tomb. Laal bi du far tomb lu dul xeet wi ngay topp."
    ],
    [
     "Laal naa ci wetam",
-    "Laal tomb bi ngir far ko, walla jëfandikoo butoŋu « Neenal » bi ci kaw, ci ndeyjoor."
+    "Laal tomb bi ngir far ko, walla jëfandikoo butoŋu « Neenal » bi ci kaw, ci ndeyjoor. Neenal bi dafay dox ci xeet yi yépp."
    ],
    [
     "Mbooloo mi ëpp na nataal bi",
@@ -258,7 +258,7 @@
    ],
    [
     "Lu tax koñ-ñeent yu mboq?",
-    "Ci mbooloo mu mag, teg tomb ci lépp dina yàgg lool. Danga teg tomb ci picc yi nekk ci koñ-ñeent yu tasaaroo ci mbooloo mi, te jumtukaay bi dina xayma lépp. Ci sunuy jéem ci mbooloo yu dëggu: lu tollu ci 10 % lay wuute."
+    "Ci mbooloo mu mag, teg tomb ci lépp dina yàgg lool. Danga teg tomb ci picc yi nekk ci koñ-ñeent yu tasaaroo ci mbooloo mi, te jumtukaay bi dina xayma, xeet ci kaw xeet. Ci sunuy jéem ci mbooloo yu dëggu: lu tollu ci 10 % lay wuute."
    ]
   ],
   "tally": [
@@ -285,5 +285,9 @@
     "Laal « Xobu IWC (Excel) »: man nga séddoo fisye bi ci WhatsApp walla imeel."
    ]
   ]
- }
+ },
+ "addSp": "+ xeet",
+ "spBar": "Xeet yi ci nataal bii",
+ "spMax": "Fukki xeet rekk ci benn nataal.",
+ "tooMany": "Nataal bii am na lu ëpp 50 000 tomb. Xàjjale ko ci ay nataal."
 }

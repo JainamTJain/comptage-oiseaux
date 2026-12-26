@@ -1,14 +1,15 @@
-"""fetch_inbox.py: collect every upload from the project's inbox (a free Cloudflare Worker + Workers KV) and turn
-it into one zip, in exactly the format the phone's "Photos and dots" export uses, so ramp.py merge reads it unchanged.
+"""fetch_inbox.py: collect every upload from the project's server (a free Cloudflare Worker: results in D1, photo
+bytes in Workers KV) and turn it into one zip, in exactly the format the phone's "Photos and dots" export uses, so
+ramp.py merge reads it unchanged. It uses the read key, which can only list, download, export, and delete photos.
 
-The inbox has 1 GB of free storage. When it passes PRUNE_AT, this script removes the oldest photos it has already
+Photo storage is 1 GB free. When it passes PRUNE_AT, this script removes the oldest photos it has already
 copied (into the cached incoming/ folder), until the inbox is back under PRUNE_TO. Dots, promises and counts are
 never removed. What was removed is listed in backend/state/pruned.json, and the app's Send screen shows how full
 the inbox is (backend/state/storage.json goes into status.json).
 
 In the weekly GitHub run:
     INBOX_URL      the inbox address (read from config.json's upload_url if not set)
-    INBOX_READ_KEY the read key shown once by <inbox>/setup (a GitHub secret)
+    INBOX_READ_KEY the read key shown once by <server>/setup (a GitHub secret)
     python backend/fetch_inbox.py incoming uploads.zip
 
 To test without the internet (a folder laid out like the inbox: one sub-folder per day, session_<id>.json + .jpg):
@@ -31,7 +32,8 @@ def post(url, body, raw=False):
         except Exception: return {"ok": False, "error": f"HTTP {e.code}"}
 
 def download_all(dest, url, key, state="backend/state"):
-    """Mirror the inbox into `dest`, skipping files already there (the pipeline caches this folder), then prune."""
+    """Mirror the server into `dest`, skipping photos already there (the pipeline caches this folder), then prune.
+    Layout written: <dest>/<day>/session_<id>.jpg and .json, <dest>/<day>/record_<id>.json (hand counts)."""
     lst = post(url, {"action": "list", "key": key})
     if not lst.get("ok"): sys.exit(f"inbox refused the list: {lst.get('error')}")
     new = 0
@@ -41,8 +43,32 @@ def download_all(dest, url, key, state="backend/state"):
         data = post(url, {"action": "get", "key": key, "id": f["id"]}, raw=True)
         if isinstance(data, dict): print("skip", f["name"], data.get("error")); continue
         os.makedirs(os.path.dirname(path), exist_ok=True); open(path, "wb").write(data); new += 1
+    # results: every session (with its dots) and every hand count, page by page in the order received
+    since, ns, nr = "", 0, 0
+    while True:
+        page = post(url, {"action": "export", "key": key, "since": since, "limit": 200})
+        if not page.get("ok"): sys.exit(f"inbox refused the export: {page.get('error')}")
+        for s in page["sessions"]:
+            if s.get("species") in (None, "[]") and not s.get("dots_n"): continue      # a photo whose dots have not arrived yet
+            m = json.loads(s.get("meta") or "{}"); m["pts"] = json.loads(s.get("dots") or "[]"); m["complete"] = json.loads(s.get("complete") or "null")
+            m.setdefault("labeller", s["code"]); m.setdefault("date", s["day"]); m["sector"] = s.get("sector", "")
+            t = m.pop("pt_t", None) or []
+            m["labels"] = [{"x": p[0], "y": p[1], "c": p[2], "pos": True, "t": t[i]} for i, p in enumerate(m["pts"]) if i < len(t) and t[i] is not None]
+            d = {"kind": "session", "id": s["id"], "meta": m, "phone": m.get("phone", ""), "code": s["code"]}
+            p = os.path.join(dest, s["day"], f"session_{s['id']}.json"); os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(p, "w")); ns += 1
+        for r in page["records"]:
+            if r.get("source") != "tally": continue                                    # photo records are rebuilt from the sessions
+            v = json.loads(r.get("visit") or "{}"); v.setdefault("date", r["day"])
+            d = {"kind": "record", "record": {"id": r["id"], "v": v, "sp": r["sp"], "count": r["count"], "quality": r["quality"], "source": r["source"], "by": r["code"]}, "code": r["code"]}
+            p = os.path.join(dest, r["day"], f"record_{r['id']}.json"); os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(p, "w")); nr += 1
+        rows = page["sessions"] + page["records"]
+        if not rows: break
+        last = max(x["received"] for x in rows)
+        if last <= since: break
+        since = last
+        if len(page["sessions"]) < 200 and len(page["records"]) < 800: break
     used = sum(int(f.get("size", 0)) for f in lst["files"])
-    print(f"inbox holds {len(lst['files'])} files ({used / 1e6:.0f} MB); downloaded {new} new")
+    print(f"server holds {len(lst['files'])} photos ({used / 1e6:.0f} MB); downloaded {new} new; {ns} sessions, {nr} hand counts")
     # prune: oldest photos first, and only photos this run holds a full copy of
     os.makedirs(state, exist_ok=True); pf = os.path.join(state, "pruned.json")
     pruned = json.load(open(pf)) if os.path.exists(pf) else []

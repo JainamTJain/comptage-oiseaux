@@ -154,6 +154,60 @@ function features(img, W, H, x, y, R){
   }
   return f;
 }
+/* species suggestion inside one photo: count first, name second.
+   The counter dots the birds, then names a few birds of each species; this proposes a species for every other dot.
+   It never adds, moves or removes a dot, so it cannot change the count. Rule (tested in test/species_suggest_test.py):
+   features of the bird itself (colour, brightness, shape inside one bird radius, and its contrast with the ring
+   around it), scaled across the photo; one robust centre per species (the median of its named dots); each dot goes to
+   the nearest centre if it is clearly nearer than to the next one (the margin). Two refinement rounds add the confident
+   answers to the centres. Dots named by a person always keep their species. */
+const SP_DIMS = (() => { const k = []; for (let i = 0; i < 52; i++) if (![3, 4, 5, 10].includes(i)) k.push(i); return k; })();
+function suggestSpecies(img, W, H, pts, o = {}){
+  const R = Math.max(2, Math.round(o.birdR || 6)), n = pts.length;
+  const out = { ready:false, sugg:[], need:{} };
+  if (n < 2) return out;
+  const taught = o.taught || pts.map(p => p[3] !== "s");           // p[3] === "s": species set by an accepted suggestion
+  const codes = [...new Set(pts.map(p => p[2]))];
+  const minT = o.minTaught ?? 3;
+  for (const c of codes){ const k = pts.filter((p, i) => taught[i] && p[2] === c).length; if (k < minT) out.need[c] = minT - k; }
+  if (codes.length < 2 || Object.keys(out.need).length) return out;
+  const dims = o.dims || SP_DIMS;
+  // side views from a boat: birds shrink with distance, so the radius may follow the dot's height in the photo
+  const F = pts.map(p => { const r = o.radiusAt ? Math.max(2, Math.round(o.radiusAt(p[0], p[1]))) : R; const f = features(img, W, H, p[0], p[1], r); return dims.map(k => f[k]); });
+  const d = dims.length, mu = new Array(d).fill(0), sd = new Array(d).fill(0);
+  for (const x of F) for (let k = 0; k < d; k++) mu[k] += x[k] / n;
+  for (const x of F) for (let k = 0; k < d; k++) sd[k] += (x[k] - mu[k]) ** 2 / n;
+  for (let k = 0; k < d; k++) sd[k] = Math.sqrt(sd[k]) || 1;
+  const Z = F.map(x => x.map((v, k) => (v - mu[k]) / sd[k]));
+  const med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const centres = members => { const C = {}; for (const c of codes){ const rows = members.filter(m => m.c === c).map(m => Z[m.i]); C[c] = rows.length ? Array.from({ length:d }, (_, k) => med(rows.map(r => r[k]))) : null; } return C; };
+  // per-dimension weight: how well the dimension separates the species' named dots (between-centre spread / within spread)
+  const weights = (C, members) => { const w = new Array(d).fill(1);
+    for (let k = 0; k < d; k++){ const cs = codes.map(c => C[c] && C[c][k]).filter(v => v != null); const mc = cs.reduce((a, v) => a + v, 0) / cs.length;
+      const between = cs.reduce((a, v) => a + (v - mc) ** 2, 0) / cs.length;
+      const within = med(members.map(m => Math.abs(Z[m.i][k] - C[m.c][k]))) ** 2 + 0.05;
+      w[k] = Math.min(4, Math.sqrt(between / within)); }
+    return w; };
+  const dist = (x, c, w) => { let s = 0; for (let k = 0; k < d; k++) s += w[k] * Math.abs(x[k] - c[k]); return s; };
+  let members = pts.map((p, i) => ({ i, c:p[2] })).filter(m => taught[m.i]);
+  let C = centres(members), w = weights(C, members), res = [];
+  const marginMin = o.margin ?? 0.12;
+  for (let round = 0; round < 3; round++){
+    res = Z.map((x, i) => { const ds = codes.map(c => ({ c, v:dist(x, C[c], w) })).sort((a, b) => a.v - b.v);
+      return { i, c:ds[0].c, margin:ds.length > 1 ? (ds[1].v - ds[0].v) / (ds[1].v || 1) : 1 }; });
+    if (round === 2) break;
+    // refine: a named dot whose own species centre is far nearer to another species is not trusted for the centre
+    const keep = members.filter(m => { const r = res[m.i]; return r.c === m.c || r.margin < 0.35; });
+    const add = res.filter(r => !taught[r.i] && r.margin >= 0.35).map(r => ({ i:r.i, c:r.c }));
+    members = keep.concat(add); C = centres(members.length ? members : pts.map((p, i) => ({ i, c:p[2] })).filter(m => taught[m.i]));
+    if (codes.some(c => !C[c])) C = centres(pts.map((p, i) => ({ i, c:p[2] })).filter(m => taught[m.i]));
+    w = weights(C, members);
+  }
+  out.ready = true;
+  out.all = res;
+  out.sugg = res.filter(r => r.c !== pts[r.i][2] && r.margin >= marginMin && !(o.locked && o.locked[r.i]));
+  return out;
+}
 /* extra trees (random forest with random splits): learns non-linear rules from few taps */
 function trainForest(X, y, w, nTrees){
   const d = X[0].length, trees = []; let seed = 12345; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

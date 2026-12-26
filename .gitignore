@@ -20,3 +20,4 @@ node_modules/
 test/ui_team/
 test/ui_en/
 test/ui_team_en/
+test/species_bench/out/

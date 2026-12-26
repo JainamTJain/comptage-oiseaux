@@ -88,7 +88,7 @@ def to_zip(src, out):
     """Every session_*.json (+ its .jpg) becomes one row of photos.csv, its dots in points.csv, its fully dotted
     rectangles in regions_complete.csv. Hand counts (record_*.json) go to records.csv for the census sheet."""
     P = ["image,site,date,labeller,mode,complete,src_sha256,eye_count,dots,seconds,width,height,orig_width,orig_height,bird_px,phone"]
-    D = ["image,x,y,species_code,species_name,labeller,mode,t_ms"]; R = ["image,x,y,w,h"]
+    D = ["image,x,y,species_code,species_name,labeller,mode,t_ms,species_from"]; R = ["image,x,y,w,h"]
     REC = ["record_id,site,date,species,count,quality,source,by,phone"]
     z = zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED); n = 0
     for root, _, files in os.walk(src):
@@ -108,8 +108,10 @@ def to_zip(src, out):
                                         (m.get("complete") or {}).get("type", ""), m.get("srcHash") or "", "" if m.get("eye") is None else m["eye"],
                                         len(m.get("pts", [])), m.get("secs", ""), m["w"], m["h"], m.get("origW") or m["w"], m.get("origH") or m["h"], bird, d.get("phone", "")])))
             times = {(round(l["x"], 1), round(l["y"], 1)): l.get("t", "") for l in m.get("labels", []) if l.get("pos")}
-            for x, y, c in m.get("pts", []):
-                D.append(f'{name},{x},{y},{c},,{q(m.get("labeller"))},{m.get("mode", "assist")},{times.get((round(x, 1), round(y, 1)), "")}')
+            frm = m.get("sp_from") or []      # who named each dot's species: h = a person, s = an accepted suggestion
+            for k, pt in enumerate(m.get("pts", [])):
+                x, y, c = pt[:3]
+                D.append(f'{name},{x},{y},{c},,{q(m.get("labeller"))},{m.get("mode", "assist")},{times.get((round(x, 1), round(y, 1)), "")},{frm[k] if k < len(frm) else "h"}')
             for r in (m.get("complete") or {}).get("rects", []):
                 R.append(name + "," + ",".join(str(round(v, 1)) for v in [r["x"], r["y"], r["w"], r["h"]]))
     for f, rows in (("photos.csv", P), ("points.csv", D), ("regions_complete.csv", R), ("records.csv", REC)): z.writestr(f, "\n".join(rows))

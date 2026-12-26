@@ -133,3 +133,7 @@ The new team strings in `src/team.js` (sign-in, passcodes, team views, double co
 ## To translate (Dec 2026)
 
 "Compter à la main" became "Reporter le carnet" (type a number from the field notebook for a flock with no usable photo). The Wolof keys tTally, tTallyD, srcTally, help.tally were removed (they fall back to French), and the two help answers that pointed at the old +1 counter are in French for now, until a native speaker writes them.
+
+## To translate (species suggestions, Dec 2026)
+
+New keys fall back to French until a native speaker writes them: s2FarH, s2FarP, s2FarBtn, s2FarDraw, s2FarDone, spSort, spNeed, spNone, spSugH, spSugP, spAccept, spHide, spDone, spOne. The Wolof s5P still describes the old tap rule (a tap on another species' dot now renames it); it needs updating too.

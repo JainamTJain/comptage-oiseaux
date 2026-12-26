@@ -242,6 +242,16 @@ async function upload(me, d, env) {
             Number.isFinite(r.eye) ? r.eye : null, JSON.stringify(r.v || visit));
   };
   try {
+    if (d.kind === "delete") {
+      // the author deleted an entry on the phone after it was sent: it leaves every sheet but stays in the log
+      if (!ID_RE.test(String(d.id || ""))) return fail("bad id");
+      const r = await env.DB.prepare("SELECT code FROM records WHERE id = ?").bind(String(d.id)).first();
+      if (!r) return out({ ok: true, gone: true });
+      if (r.code !== me.code) return fail("id taken", 409);
+      await env.DB.prepare("UPDATE records SET excluded = 1, excluded_by = ? WHERE id = ?").bind(me.code, String(d.id)).run();
+      await log(env, me.code, "delete", String(d.id));
+      return out({ ok: true });
+    }
     if (d.kind === "record") stmts.push(recStmt(d.record));
     else if (d.kind === "session") {
       const m = d.meta || {};

@@ -1933,7 +1933,14 @@ function renderList(){
 }
 $("#listBody").onclick = e => { const b = e.target.closest("[data-id]"); if (!b) return; const r = RECORDS.find(x => x.id === b.dataset.id); EDIT = { ...r }; paintSpBtn("#spEdit", r.sp); $("#eCount").value = r.count; fillSelect("#eQuality", QUAL(), String(r.quality)); openSheet("#editSheet"); };
 $("#eSave").onclick = () => { const r = RECORDS.find(x => x.id === EDIT.id); r.sp = EDIT.sp; r.count = Math.max(0, parseInt($("#eCount").value, 10) || 0); r.quality = +$("#eQuality").value; r.edited = new Date().toISOString(); const qid = r.photoId || "r:" + r.id; if (!QUEUE.includes(qid)) QUEUE.push(qid); persist(); renderList(); closeSheets(); };
-$("#eDelete").onclick = () => { RECORDS = RECORDS.filter(x => x.id !== EDIT.id); persist(); renderList(); closeSheets(); };
+$("#eDelete").onclick = () => {
+  const id = EDIT.id, r = RECORDS.find(x => x.id === id), waiting = QUEUE.includes("r:" + id) || (r && r.photoId && QUEUE.includes(r.photoId));
+  RECORDS = RECORDS.filter(x => x.id !== id);
+  QUEUE = QUEUE.filter(x => x !== "r:" + id);
+  // already on the server: tell it, so the entry leaves the team totals and sheets too
+  if (!waiting && PREFS.upload) QUEUE.push("x:" + id);
+  persist(); renderList(); closeSheets(); sendQueue();
+};
 
 /* ---------- today's visit ---------- */
 const CODES = {
@@ -1977,6 +1984,7 @@ $("#gpsBtn").onclick = () => {
    ========================================================= */
 let SENDING = false, SEND_ERR = false;
 async function sessionPayload(id){
+  if (id.startsWith("x:")) return { kind:"delete", id:id.slice(2) };
   if (id.startsWith("r:")){ const r = RECORDS.find(x => x.id === id.slice(2)); return r ? { kind:"record", record:r } : null; }
   const recs = RECORDS.filter(r => r.photoId === id), p = await DB.get(id);
   if (!p && !recs.length) return null;          // photo and counts both deleted on this phone: nothing left to send

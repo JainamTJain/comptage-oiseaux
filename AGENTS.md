@@ -51,7 +51,8 @@ Each step was driven by a test result, not by taste. Keep this history in mind b
 | 11 | Touching birds (a dot landed between two pelicans) | The finger hides the bird; the remove area (one bird radius) reached the neighbour; no rule for where to dot | Press-and-hold magnifier; remove only within half a bird (never more than one); **one dot per bird, on the head**. Heads at risk fell from 6 of 31 to 2 of 31; 9 of 9 taps landed at auto zoom |
 | 12 | Self-running back end | The requirement: nothing on a personal computer | Phone send queue, then a Google Apps Script inbox and Drive, then a weekly GitHub Actions run, then `status.json` shown in the app |
 | 13 | Owner's review of the inbox | A Drive script runs under one person's Google account and can read that whole Drive; handing over means handing over an account | **Cloudflare Worker + Workers KV** on a project account: free with hard limits, no card, members can be invited. Photos sent as raw bytes (the free plan allows 10 ms of CPU per request, too little to decode base64), dots as JSON. Above 750 MB the learning run prunes the oldest photos it holds a copy of; dots are never pruned. Tested with the real Worker under `wrangler dev` |
-| 14 | Owner's design review | Default-looking type and colours, icon-only tools, a phone column stretched on laptops, a drawn example flock | New design system (Fraunces, Atkinson Hyperlegible Next, JetBrains Mono; lagoon ink, coral, sun), labelled photo tools with tooltips, a two-pane layout from 900 px with keyboard shortcuts, a real pelican photo with 36 hand-placed positions as the guided example, missed birds ringed at the end, and Wolof as a third language |
+| 14 | Owner's design review (first) | Default-looking type and colours, icon-only tools, a phone column stretched on laptops, a drawn example flock | New design system (Fraunces, Atkinson Hyperlegible Next, JetBrains Mono; lagoon ink, coral, sun), labelled photo tools with tooltips, a two-pane layout from 900 px with keyboard shortcuts, a real pelican photo with 36 hand-placed positions as the guided example, missed birds ringed at the end, and Wolof as a third language |
+| 15 | Owner's design review (second): "looks default" | Serif headlines, monospace capitals and identical shadowed cards read as a template; on a phone the banner photo pushed the work below the fold | Design system v3: Atkinson + condensed Archivo, silt and lagoon palette, grouped rows, masthead instead of a banner on phones, underline tabs, ruled tables |
 
 ## 4b. The team version (December 2026)
 
@@ -173,14 +174,18 @@ Every visible string lives in `T.fr` and `T.en` (in `app.html`) and `T.wo` (from
 
 ### Design rules (keep them)
 
-- Outdoor phones: body text 17 px and nothing under 15 px; grey text `#55615b` on `#f5f3ec`, about 6:1 contrast.
-- Primary buttons 56 px tall, secondary 48 px. **One primary action per screen.**
-- Colours: one action colour (`--brand #0b3c5d`, lagoon ink), one dot colour (`--dot #ff4b2b`), one sample colour (`--sun #f5b400`, the squares only), warnings `--warn #a33a12`. Nothing else competes.
-- Spacing in steps of 4 (8, 12, 16, 24, 32). Type: Fraunces 600 for headlines and counts, Atkinson Hyperlegible Next 400/700 for all reading text, JetBrains Mono 500 for labels and codes; all bundled, no network.
+Design system v3 (26 December 2026), "an instrument, not an app". The full rationale sits at the top of `src/style.css`.
+
+- **Type.** Atkinson Hyperlegible Next 400/700 for every word that is read: drawn for legibility, its figures and letters are hard to confuse, so codes like DJ-07 need no monospace. Archivo (variable, condensed to about 72 to 80% width, bold) for screen titles and counts only. Both bundled through `build.py` (`{{AH400}}`, `{{AH700}}`, `{{ARC}}`). Sentence case everywhere: no tracked capitals, no monospace labels.
+- **Colour.** Silt paper `--bg #eef2ee`, reed-black ink `--ink #142620`, grey text `--mute #4b5c56` (about 7:1). One action colour, lagoon teal `--brand #0e5160`. Flamingo `--flam #d93a72` only for what needs attention (site missing, items waiting, double counts). Dots keep the tested species palette; `--sun` is only the sample squares and try mode.
+- **Shape.** Controls 10 px radius, panels 16 px, sheets 22 px. A group of choices is one panel split by hairlines (`.rows`), not a pile of cards. Shadows only on what floats (sheets, photo tools, toasts).
+- **Size.** Body 17 px and nothing read under 15 px; primary buttons 56 px tall, secondary 48 px. **One primary action per screen.** Spacing in steps of 4.
+- **Home.** Phones: a compact masthead (flock mark, name, one line of purpose), today's site, one big band for "Pointer une photo", then the other actions as rows. Laptops: the pelican photo as the left pane.
+- **Tables** (team screens): sentence-case headers, a 2 px ink rule under the header, hairlines between rows, figures in tabular numbers. Tabs are underlined words, like a ledger.
 - Every icon button has words or a tooltip: set `data-tip-t="<key>"` (both languages); `applyLang` fills `data-tip` and `aria-label`. Photo tools show their name on the button.
 - Two layouts: one column on phones; from 900 px the home, photo and first-run screens become two panes and sheets become dialogs. Laptop extras: zoom buttons and keys Z, F, +, −, space-drag, Escape.
 - Pop-ups (toasts) sit below the top bar and never cover buttons.
-- No middle dots (·) as separators anywhere.
+- No middle dots (·) as separators anywhere. Avoid plurals built as "{n} lignes"; write "Lignes : {n}".
 - Every new screen gets a back arrow, a help entry, and an empty state that says what to do next.
 
 ## 8. Data formats (do not break these)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#edf1f2">
+<meta name="theme-color" content="#eef2ee">
 <title>Comptage oiseaux d'eau</title>
 <link rel="manifest" href="manifest.json">
 <style>
@@ -21,16 +21,18 @@
         <button class="pill" id="langBtn" data-tip-t="tipLang">EN</button>
         <button class="ib tip-l" data-help="home" data-tip-t="tipHelp" aria-label="aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></button>
       </div>
-      <div class="words"><span class="kick" data-t="heroKick"></span><h1 data-t="appName"></h1><p class="hello" id="hello"></p></div>
+      <div class="words"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><g class="ink" fill="#142620"><circle cx="9" cy="27" r="3.2"/><circle cx="17" cy="19" r="3.6"/><circle cx="18" cy="31" r="3"/><circle cx="27" cy="25" r="3.8"/><circle cx="34" cy="16" r="3"/><circle cx="37" cy="30" r="3.4"/><circle cx="27" cy="37" r="2.6"/></g><circle cx="26" cy="12" r="4.2" fill="#d93a72"/></svg><h1 data-t="appName"></h1><span class="kick" data-t="heroKick"></span><p class="hello" id="hello"></p></div>
       <span class="credit" data-t="photoCredit"></span>
     </div>
     <div class="scroll">
       <button class="today" id="todayBtn"><span class="t"><small id="todayDate"></small><b id="todaySite"></b><small id="todayWho"></small></span><span class="pill" data-t="change"></span></button>
       <div class="tiles">
         <button class="tile main" data-go="photo"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="3"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6.5 10 4.5h4l1.5 2"/></svg></span><span class="t"><b data-t="tPhoto"></b><span data-t="tPhotoD"></span></span><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <div class="rows">
         <button class="tile" data-go="tally"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg></span><span class="t"><b data-t="tTally"></b><span data-t="tTallyD"></span></span></button>
         <button class="tile" data-go="list"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17.5" r="1"/></svg></span><span class="t"><b data-t="tList"></b><span id="tListD"></span></span><span class="badge" id="listBadge">0</span></button>
         <button class="tile wide" data-go="send"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12.5 20 5l-5.5 15-3-6.5z"/><path d="m11.5 13.5 3-3"/></svg></span><span class="t"><b data-t="tSend"></b><span id="tSendD"></span></span><span class="badge" id="sendBadge" style="display:none"></span></button>
+        </div>
       </div>
       <div class="links">
         <button id="tutBtn"><svg viewBox="0 0 24 24"><path d="M6 4.5v15l12-7.5z"/></svg><span data-t="lTut"></span></button>
@@ -226,6 +228,8 @@
   <div class="sh"><h3 data-t="toolsH"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="sb">
     <div class="list" style="margin-bottom:16px">
+      <button class="dl" id="tMask"><span class="t"><b data-t="tMask"></b><span data-t="tMaskD"></span></span></button>
+      <button class="dl" id="tMaskClear"><span class="t"><b data-t="tMaskClear"></b><span data-t="tMaskClearD"></span></span></button>
       <button class="dl" id="tClearDots"><span class="t"><b data-t="tClearDots"></b><span data-t="tClearDotsD"></span></span></button>
       <button class="dl" id="tRestart"><span class="t"><b data-t="tRestart"></b><span data-t="tRestartD"></span></span></button>
       <button class="dl" id="tNewPhoto"><span class="t"><b data-t="tNewPhoto"></b><span data-t="tNewPhotoD"></span></span></button>
@@ -271,7 +275,7 @@ s7H:"Enregistré", s7P:"{list}", another:"Autre espèce sur cette photo", newPho
 addSp:"+ espèce", spBar:"Espèces de cette photo", spMax:"Dix espèces au plus sur une photo.", tooMany:"Cette photo a plus de 50 000 points. Découpez-la en plusieurs photos.",
 tutTap:"Touchez 5 oiseaux", tutTapP:"Touchez la tête de chaque oiseau. Un point orange apparaît. ({n} sur 5)", tutDel:"Effacez un point", tutDelP:"Touchez un des points orange : il disparaît. C'est ainsi qu'on corrige une erreur.", tutZoom:"Les oiseaux collés : la loupe", tutZoomP:"Là où les oiseaux se touchent, maintenez le doigt immobile : une loupe apparaît, visez la tête avec la croix, levez le doigt. Pointez tous les oiseaux, puis touchez J'ai fini.",
 tutEnd:"Bravo, vous savez pointer", tutEndP:"Cette vraie photo compte {n} pélicans. Vous en avez trouvé {f}, oublié {miss}, et mis {x} point(s) en trop. Rien n'est enregistré dans l'exemple ; en vrai, chaque relevé part dans la fiche officielle.", tutBadge:"Exemple", tutSite:"Exemple (non enregistré)",
-toolsH:"Outils", tClearDots:"Effacer mes points", tClearDotsD:"Pour l'espèce en cours, sur cette photo", tRestart:"Recommencer les étapes", tRestartD:"Taille, contour et carrés", tNewPhoto:"Changer de photo", tNewPhotoD:"Abandonner cette photo",
+toolsH:"Outils", tMask:"Partie déjà comptée", tMaskD:"Griser la partie qui chevauche une photo déjà pointée : pas de point possible, elle ne compte pas", tMaskClear:"Retirer les parties grisées", tMaskClearD:"Pour pointer de nouveau toute la photo", maskHow:"Faites glisser le doigt sur la partie déjà comptée.", maskTap:"Partie déjà comptée : pas de point ici.", maskLabel:"Déjà comptée", maskNote:"Partie grisée : déjà comptée sur une autre photo, elle n'entre pas dans le total.", maskSq:"Avec les carrés, tracez le contour seulement autour de la partie pas encore comptée.", tClearDots:"Effacer mes points", tClearDotsD:"Pour l'espèce en cours, sur cette photo", tRestart:"Recommencer les étapes", tRestartD:"Taille, contour et carrés", tNewPhoto:"Changer de photo", tNewPhotoD:"Abandonner cette photo",
 detSettings:"Réglages de détection", sens:"Sensibilité", birdsAre:"Les oiseaux sont", pAuto:"Auto", pLight:"Clairs", pDark:"Sombres",
 isEstimate:"C'est une estimation, pas un comptage exact", species:"Espèce", countL:"Nombre", qualityL:"Qualité",
 emptyList:"Aucun relevé pour l'instant.", emptyListP:"Les relevés apparaissent ici dès que vous enregistrez une photo ou un comptage.", birds:"oiseaux", speciesN:"espèces", records:"relevés", srcPhoto:"photo", srcTally:"à la main", srcBlock:"carrés",
@@ -291,7 +295,7 @@ i3H:"Pourquoi pointer chaque oiseau ?", i3P:"Vos points apprennent à l'outil à
 whyOk:"Pointé : l'outil apprend « oiseau »",whyMiss:"Oublié : l'outil apprend « pas un oiseau »",i4H:"Comment vous appelez-vous ?", i4P:"Votre nom accompagne vos points. Vous pourrez le changer dans Réglages.", iNext:"Suivant", iStart:"Essayer l'exemple guidé", iSkip:"Passer", iLater:"Plus tard",
 help:{
 home:[["Par où commencer ?","Touchez « Modifier » pour choisir le site du jour. Puis « Pointer une photo » pour chaque groupe photographié."],["Je n'ai pas de photo du groupe","Utilisez « Compter à la main » : un grand bouton +1, comme un compteur mécanique."],["Je n'ai pas de réseau","Aucun problème : tout fonctionne sans réseau. L'envoi partira tout seul plus tard."],["J'ai fait une erreur dans un relevé","Ouvrez « Mes relevés » et touchez la ligne pour la corriger ou la supprimer."]],
-photo:[["Le groupe est trop loin, les oiseaux sont des points minuscules","Zoomez. Si vous ne distinguez pas les oiseaux, n'essayez pas : comptez à la main et notez-le."],["Je ne sais pas quelle espèce","Choisissez un groupe dans « Espèce incertaine » (par exemple Canards non identifiés). C'est mieux qu'un mauvais nom."],["Deux espèces sont mélangées","Touchez « + espèce » pour ajouter la suivante. Chaque espèce a sa couleur et son numéro. Touchez sa pastille avant de pointer. Un toucher n'efface un point que s'il est de l'espèce en cours."],["J'ai touché à côté","Touchez le point pour l'effacer, ou utilisez la flèche Annuler en haut à droite. Annuler marche d'une espèce à l'autre."],["Le groupe dépasse la photo","Pointez ce qui est sur la photo, et dites-le dans le carnet. N'ajoutez pas d'oiseaux au hasard."],["Des oiseaux se touchent ou se chevauchent","Un point par oiseau, sur la tête : dans un groupe serré, les têtes et les becs se distinguent mieux que les corps. Maintenez le doigt immobile : une loupe apparaît, visez avec la croix, levez le doigt pour poser le point. Tête cachée (canard qui dort) : au centre du corps. Si vous ne pouvez pas séparer deux oiseaux, mettez deux points sur la masse, un par tête visible."],["Pourquoi des carrés jaunes ?","Pour un grand groupe, pointer tout prendrait trop longtemps. Vous pointez les oiseaux dans des carrés répartis sur le groupe, et l'outil multiplie, espèce par espèce. Nos essais sur de vrais groupes : environ 10 % d'écart."]],
+photo:[["Le groupe est trop loin, les oiseaux sont des points minuscules","Zoomez. Si vous ne distinguez pas les oiseaux, n'essayez pas : comptez à la main et notez-le."],["Je ne sais pas quelle espèce","Choisissez un groupe dans « Espèce incertaine » (par exemple Canards non identifiés). C'est mieux qu'un mauvais nom."],["Deux espèces sont mélangées","Touchez « + espèce » pour ajouter la suivante. Chaque espèce a sa couleur et son numéro. Touchez sa pastille avant de pointer. Un toucher n'efface un point que s'il est de l'espèce en cours."],["J'ai touché à côté","Touchez le point pour l'effacer, ou utilisez la flèche Annuler en haut à droite. Annuler marche d'une espèce à l'autre."],["Le groupe dépasse la photo","Pointez ce qui est sur la photo, et dites-le dans le carnet. N'ajoutez pas d'oiseaux au hasard."],["Deux photos du même groupe se chevauchent","Sur la deuxième photo, ouvrez Outils puis Partie déjà comptée, et faites glisser le doigt sur la partie déjà pointée sur la première photo. Elle devient grise : pas de point possible, elle n'entre pas dans le total. Au terrain, gardez un repère fixe (arbre, poteau) au bord de chaque photo pour savoir où couper."],["Des oiseaux se touchent ou se chevauchent","Un point par oiseau, sur la tête : dans un groupe serré, les têtes et les becs se distinguent mieux que les corps. Maintenez le doigt immobile : une loupe apparaît, visez avec la croix, levez le doigt pour poser le point. Tête cachée (canard qui dort) : au centre du corps. Si vous ne pouvez pas séparer deux oiseaux, mettez deux points sur la masse, un par tête visible."],["Pourquoi des carrés jaunes ?","Pour un grand groupe, pointer tout prendrait trop longtemps. Vous pointez les oiseaux dans des carrés répartis sur le groupe, et l'outil multiplie, espèce par espèce. Nos essais sur de vrais groupes : environ 10 % d'écart."]],
 tally:[["Quand compter à la main ?","Quand il n'y a pas de photo utilisable : un oiseau isolé, un groupe en vol, une photo floue."],["Estimation ou comptage ?","Cochez « estimation » si vous avez estimé (par dizaines, par centaines) plutôt que compté un par un. La fiche IWC le note avec le code qualité -1."]],
 send:[["Où partent les données ?","Au projet de suivi (Wetlands International et la DPN). Les photos servent seulement à entraîner et vérifier l'outil."],["Rien ne part","Vérifiez le réseau. Les données restent sur le téléphone jusqu'à ce que l'envoi réussisse."],["Je dois rendre la fiche aujourd'hui","Touchez « Fiche IWC (Excel) » : le fichier peut être partagé par WhatsApp ou e-mail."]]
 }},
@@ -311,7 +315,7 @@ s7H:"Saved", s7P:"{list}", another:"Another species in this photo", newPhoto:"Ne
 addSp:"+ species", spBar:"Species in this photo", spMax:"At most ten species on one photo.", tooMany:"This photo has more than 50,000 dots. Split it into several photos.",
 tutTap:"Tap 5 birds", tutTapP:"Tap the head of each bird. An orange dot appears. ({n} of 5)", tutDel:"Remove a dot", tutDelP:"Tap one of the orange dots: it disappears. That is how you fix a mistake.", tutZoom:"Touching birds: the magnifier", tutZoomP:"Where birds touch, hold your finger still: a magnifier appears, aim at the head with the cross, lift your finger. Dot every bird, then tap I'm done.",
 tutEnd:"Well done, you can dot", tutEndP:"This real photo holds {n} pelicans. You found {f}, missed {miss}, and placed {x} extra dot(s). Nothing is saved in the example; for real, each record goes into the official sheet.", tutBadge:"Example", tutSite:"Example (not saved)",
-toolsH:"Tools", tClearDots:"Clear my dots", tClearDotsD:"For the current species, on this photo", tRestart:"Restart the steps", tRestartD:"Size, outline and squares", tNewPhoto:"Change photo", tNewPhotoD:"Leave this photo",
+toolsH:"Tools", tMask:"Part already counted", tMaskD:"Grey out the part that overlaps a photo already dotted: no dots there, it does not count", tMaskClear:"Remove the grey parts", tMaskClearD:"To dot the whole photo again", maskHow:"Drag your finger over the part already counted.", maskTap:"Part already counted: no dot here.", maskLabel:"Already counted", maskNote:"Grey part: already counted on another photo, it is not in the total.", maskSq:"With squares, draw the outline only around the part not yet counted.", tClearDots:"Clear my dots", tClearDotsD:"For the current species, on this photo", tRestart:"Restart the steps", tRestartD:"Size, outline and squares", tNewPhoto:"Change photo", tNewPhotoD:"Leave this photo",
 detSettings:"Detection settings", sens:"Sensitivity", birdsAre:"Birds are", pAuto:"Auto", pLight:"Light", pDark:"Dark",
 isEstimate:"This is an estimate, not an exact count", species:"Species", countL:"Number", qualityL:"Quality",
 emptyList:"No records yet.", emptyListP:"Records appear here as soon as you save a photo or a count.", birds:"birds", speciesN:"species", records:"records", srcPhoto:"photo", srcTally:"by hand", srcBlock:"squares",
@@ -331,7 +335,7 @@ i3H:"Why dot every bird?", i3P:"Your dots teach the tool to recognise the birds 
 whyOk:"Dotted: the tool learns \u201cbird\u201d",whyMiss:"Missed: the tool learns \u201cnot a bird\u201d",i4H:"What is your name?", i4P:"Your name goes with your dots. You can change it in Settings.", iNext:"Next", iStart:"Try the guided example", iSkip:"Skip", iLater:"Later",
 help:{
 home:[["Where do I start?","Tap Change to choose today's site. Then Dot a photo for each flock you photographed."],["I have no photo of the flock","Use Count by hand: a big +1 button, like a clicker."],["I have no signal","No problem: everything works offline. Sending will go by itself later."],["I made a mistake in a record","Open My records and tap the line to fix or delete it."]],
-photo:[["The flock is too far, birds are tiny specks","Zoom in. If you cannot tell the birds apart, do not try: count by hand and note it."],["I don't know which species","Pick a group under Species unsure (for example Unidentified ducks). Better than a wrong name."],["Two species are mixed","Tap + species to add the next one. Each species has its own colour and number. Tap its chip before you dot. A tap removes a dot only if it belongs to the species in use."],["I tapped next to the bird","Tap the dot to remove it, or use the Undo arrow at the top right. Undo works across species."],["The flock goes beyond the photo","Dot what is in the photo, and say so in the notebook. Do not add birds by guessing."],["Birds touch or overlap","One dot per bird, on the head: in a tight group, heads and bills are easier to tell apart than bodies. Hold your finger still: a magnifier appears, aim with the cross, lift to place the dot. Head hidden (a sleeping duck): the middle of the body. If you cannot separate two birds, put two dots on the mass, one per visible head."],["Why yellow squares?","For a big flock, dotting everything would take too long. You dot the birds inside squares spread over the flock, and the tool multiplies, species by species. In our tests on real flocks: about 10% off."]],
+photo:[["The flock is too far, birds are tiny specks","Zoom in. If you cannot tell the birds apart, do not try: count by hand and note it."],["I don't know which species","Pick a group under Species unsure (for example Unidentified ducks). Better than a wrong name."],["Two species are mixed","Tap + species to add the next one. Each species has its own colour and number. Tap its chip before you dot. A tap removes a dot only if it belongs to the species in use."],["I tapped next to the bird","Tap the dot to remove it, or use the Undo arrow at the top right. Undo works across species."],["The flock goes beyond the photo","Dot what is in the photo, and say so in the notebook. Do not add birds by guessing."],["Two photos of the same flock overlap","On the second photo, open Tools then Part already counted, and drag your finger over the part already dotted on the first photo. It turns grey: no dots there, and it is not in the total. In the field, keep a fixed landmark (a tree, a post) at the edge of each photo so you know where to cut."],["Birds touch or overlap","One dot per bird, on the head: in a tight group, heads and bills are easier to tell apart than bodies. Hold your finger still: a magnifier appears, aim with the cross, lift to place the dot. Head hidden (a sleeping duck): the middle of the body. If you cannot separate two birds, put two dots on the mass, one per visible head."],["Why yellow squares?","For a big flock, dotting everything would take too long. You dot the birds inside squares spread over the flock, and the tool multiplies, species by species. In our tests on real flocks: about 10% off."]],
 tally:[["When to count by hand?","When there is no usable photo: a lone bird, a flock in flight, a blurred photo."],["Estimate or count?","Tick estimate if you estimated (by tens, by hundreds) rather than counted one by one. The IWC sheet records it with quality code -1."]],
 send:[["Where does the data go?","To the monitoring project (Wetlands International and the DPN). Photos are only used to train and check the tool."],["Nothing is sending","Check the signal. The data stays on the phone until sending succeeds."],["I must hand in the sheet today","Tap IWC sheet (Excel): the file can be shared by WhatsApp or email."]]
 }}
@@ -498,8 +502,23 @@ function paint(){
   const rect = (r, col, dash) => { if (!r) return; ctx.save(); ctx.lineWidth = 2.5 * px; ctx.strokeStyle = col; ctx.setLineDash(dash ? [7 * px, 5 * px] : []); ctx.strokeRect(r.x, r.y, r.w, r.h); ctx.restore(); };
   if (V.zone){ ctx.save(); ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.beginPath(); ctx.rect(0, 0, V.W, V.H); const z = V.zone; ctx.rect(z.x + z.w, z.y, -z.w, z.h); ctx.fill("evenodd"); ctx.restore(); rect(V.zone, "#fff", true); }
   if (V.sample){ ctx.save(); ctx.lineWidth = 2 * px; ctx.strokeStyle = "#f2b705"; ctx.fillStyle = "rgba(242,183,5,.18)"; for (const r of gridSquares(V.sample)){ ctx.fillRect(r.x, r.y, r.w, r.h); ctx.strokeRect(r.x, r.y, r.w, r.h); } ctx.restore(); }
+  if (V.masks && V.masks.length){      // parts already counted on another photo: greyed and hatched
+    ctx.save();
+    for (const m of V.masks){
+      ctx.fillStyle = "rgba(20,30,36,.62)"; ctx.fillRect(m.x, m.y, m.w, m.h);
+      ctx.beginPath(); ctx.rect(m.x, m.y, m.w, m.h); ctx.clip();
+      ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 2 * px; const st = 18 * px;
+      for (let d = -m.h; d < m.w; d += st){ ctx.beginPath(); ctx.moveTo(m.x + d, m.y + m.h); ctx.lineTo(m.x + d + m.h, m.y); ctx.stroke(); }
+      ctx.restore(); ctx.save();
+      rect(m, "#fff", true);
+      let fs = Math.min(26 * px, m.h / 4); ctx.font = `700 ${fs}px sans-serif`;
+      const tw = ctx.measureText(t("maskLabel")).width; if (tw > m.w * 0.86) fs *= m.w * 0.86 / tw;      // shrink to fit a narrow part
+      if (fs > 7 * px){ ctx.fillStyle = "#fff"; ctx.font = `700 ${fs}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t("maskLabel"), m.x + m.w / 2, m.y + m.h / 2); }
+    }
+    ctx.restore();
+  }
   if (V.sizeBox) rect(V.sizeBox, "#f2b705", false);
-  if (V.drag && V.drag.rect) rect(V.drag.rect, V.mode === "size" ? "#f2b705" : "#fff", true);
+  if (V.drag && V.drag.rect){ if (V.mode === "mask"){ ctx.save(); ctx.fillStyle = "rgba(20,30,36,.45)"; const r = V.drag.rect; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.restore(); } rect(V.drag.rect, V.mode === "size" ? "#f2b705" : "#fff", true); }
   const rad = dotRadius();
   if (V.tutRings && F.tut){ ctx.save(); ctx.lineWidth = 3 * px; ctx.strokeStyle = "#f5b400"; for (const [x, y] of V.tutRings.miss){ ctx.beginPath(); ctx.arc(x, y, V.tutRings.r, 0, 6.2832); ctx.stroke(); }
     ctx.strokeStyle = "#fff"; ctx.setLineDash([5 * px, 4 * px]); for (const [x, y] of V.tutRings.extra){ ctx.beginPath(); ctx.arc(x, y, rad * 2.2, 0, 6.2832); ctx.stroke(); } ctx.restore(); }
@@ -520,7 +539,7 @@ function drawDot(c, x, y, rad, code, px){
     c.fillText(spMark(code), x, y + 0.4 * (px || 1));
   }
 }
-function pushUndo(){ V.undo.push({ pts:V.pts.map(p => p.slice()), labels:V.labels.map(l => ({ ...l })), zone:V.zone && { ...V.zone }, sample:V.sample && { ...V.sample }, birdArea:V.birdArea, sizeBox:V.sizeBox && { ...V.sizeBox }, species:photoSpecies().slice(), active:ACTIVE }); if (V.undo.length > 60) V.undo.shift(); }
+function pushUndo(){ V.undo.push({ pts:V.pts.map(p => p.slice()), labels:V.labels.map(l => ({ ...l })), zone:V.zone && { ...V.zone }, sample:V.sample && { ...V.sample }, birdArea:V.birdArea, sizeBox:V.sizeBox && { ...V.sizeBox }, masks:(V.masks || []).map(m => ({ ...m })), species:photoSpecies().slice(), active:ACTIVE }); if (V.undo.length > 60) V.undo.shift(); }
 function undo(){ const u = V.undo.pop(); if (!u) return; const sp = u.species, act = u.active; delete u.species; delete u.active; Object.assign(V, u); if (sp) V.species = sp; if (act){ ACTIVE = act; persist(); } refreshCount(); draw(); if (F.step === "dot" || F.step === "check") renderStep(); }
 /* touch: one finger taps or drags, two fingers zoom */
 const pointers = new Map(); let gesture = null;
@@ -528,7 +547,7 @@ cv.addEventListener("pointerdown", e => {
   cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x:e.offsetX, y:e.offsetY, x0:e.offsetX, y0:e.offsetY });
   if (pointers.size === 2){ const [a, b] = [...pointers.values()]; gesture = { type:"pinch", d:Math.hypot(a.x - b.x, a.y - b.y) || 1, mx:(a.x + b.x) / 2, my:(a.y + b.y) / 2, s:V.s, tx:V.tx, ty:V.ty }; V.drag = null; }
   else if (pointers.size === 1){
-    gesture = { type:"tap", moved:false }; if (V.mode === "zone" || V.mode === "size"){ const [ix, iy] = toImg(e.offsetX, e.offsetY); V.drag = { ix, iy, rect:null }; }
+    gesture = { type:"tap", moved:false }; if (V.mode === "zone" || V.mode === "size" || V.mode === "mask"){ const [ix, iy] = toImg(e.offsetX, e.offsetY); V.drag = { ix, iy, rect:null }; }
     // in a clump the finger hides the bird: holding still for a quarter second opens a magnifier with a crosshair
     if (SPACE){ gesture.moved = true; V.drag = null; return; }
     if (V.mode === "edit"){ const g = gesture; g.hold = setTimeout(() => { if (gesture === g && !g.moved){ g.loupe = true; showLoupe(e.offsetX, e.offsetY); if (navigator.vibrate) navigator.vibrate(10); } }, 250); }
@@ -558,6 +577,11 @@ function endPointer(e){
     const r = clampRect(V.drag.rect, V.W, V.H); pushUndo();
     if (V.mode === "zone"){ V.zone = r; makeGrid(); V.drag = null; setStep("dot"); }
     else if (V.mode === "size"){ V.birdArea = Math.max(4, r.w * r.h * 0.62); V.sizeBox = r; V.drag = null; toast(t("s2Done")); setStep("extent"); }
+    else if (V.mode === "mask"){
+      V.masks = V.masks || []; V.masks.push(r);
+      V.pts = V.pts.filter(p => !inRect(p, r)); V.labels = V.labels.filter(l => !inRect([l.x, l.y], r));   // dots already counted elsewhere go
+      V.mode = "edit"; V.drag = null; refreshCount(); if (F.step === "dot") renderStep();
+    }
   } else if (g.type === "tap" && !g.moved) tapAt(e.offsetX, e.offsetY);
   V.drag = null; draw();
 }
@@ -566,6 +590,7 @@ cv.addEventListener("wheel", e => { e.preventDefault(); const f = Math.exp(-e.de
 function tapAt(sx, sy){
   if (V.mode !== "edit") return;
   const [ix, iy] = toImg(sx, sy); if (ix < 0 || iy < 0 || ix > V.W || iy > V.H) return;
+  if ((V.masks || []).some(m => inRect([ix, iy], m))){ toast(t("maskTap")); return; }
   // a tap removes a dot only if it lands on the dot itself: half a bird's radius, at least 6 screen px so it can be hit,
   // but never wider than one bird or 14 screen px, so in a clump a tap on the next bird adds a dot instead of erasing it
   const birdR = V.birdArea ? Math.sqrt(V.birdArea / Math.PI) : 6;
@@ -615,7 +640,26 @@ function countOf(code){ return V.pts.reduce((n, p) => n + (p[2] === code), 0); }
 function speciesCount(code){ const e = estimateOf(code); return e ? e.est : countOf(code); }
 function activeCount(){ return countOf(ACTIVE); }
 function anyDots(){ return V.pts.length > 0; }
-function completeRegion(){ if (V.sample) return { type:"grid", rects:gridSquares(V.sample) }; if (V.zone) return { type:"zone", rects:[V.zone] }; return { type:"image", rects:[{ x:0, y:0, w:V.W, h:V.H }] }; }
+/* a rectangle minus other rectangles, as disjoint rectangles (vertical slabs): what was really dotted, without the greyed parts */
+function subtractRects(base, holes){
+  const hs = holes.map(h => ({ x0:Math.max(base.x, h.x), x1:Math.min(base.x + base.w, h.x + h.w), y0:Math.max(base.y, h.y), y1:Math.min(base.y + base.h, h.y + h.h) })).filter(h => h.x1 > h.x0 && h.y1 > h.y0);
+  if (!hs.length) return [base];
+  const xs = [...new Set([base.x, base.x + base.w, ...hs.flatMap(h => [h.x0, h.x1])])].sort((a, b) => a - b), out = [];
+  for (let i = 0; i < xs.length - 1; i++){
+    const xa = xs[i], xb = xs[i + 1]; if (xb - xa < 1) continue;
+    const cut = hs.filter(h => h.x0 <= xa && h.x1 >= xb).map(h => [h.y0, h.y1]).sort((a, b) => a[0] - b[0]);
+    let y = base.y;
+    for (const [y0, y1] of cut){ if (y0 > y) out.push({ x:xa, y, w:xb - xa, h:y0 - y }); y = Math.max(y, y1); }
+    if (base.y + base.h > y) out.push({ x:xa, y, w:xb - xa, h:base.y + base.h - y });
+  }
+  return out.filter(r => r.w >= 1 && r.h >= 1);
+}
+function completeRegion(){
+  const m = V.masks || [], minus = rs => m.length ? rs.flatMap(r => subtractRects(r, m)) : rs;
+  if (V.sample) return { type:"grid", rects:minus(gridSquares(V.sample)) };
+  if (V.zone) return { type:"zone", rects:minus([V.zone]) };
+  return { type:"image", rects:minus([{ x:0, y:0, w:V.W, h:V.H }]) };
+}
 function refreshCount(){
   const n = activeCount(), est = sampleEstimate();
   $("#hudN").textContent = fmt(est ? est.est : n); $("#hudSp").textContent = spName(ACTIVE);
@@ -652,7 +696,7 @@ async function loadImage(src, truth, srcHash){
   const sc = Math.min(1, (PREFS.lab ? 4096 : 1600) / Math.max(img.naturalWidth, img.naturalHeight));
   const W = Math.round(img.naturalWidth * sc), H = Math.round(img.naturalHeight * sc);
   const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently:true }); x.drawImage(img, 0, 0, W, H);
-  Object.assign(V, { img:c, W, H, data:x.getImageData(0, 0, W, H).data, pts:[], labels:[], cache:null, zone:null, sample:null, birdArea:0, sizeBox:null, undo:[], truth:truth || 0, photoId:uid(), t0:Date.now(), userZoom:false, srcHash:srcHash || null, origW:img.naturalWidth, origH:img.naturalHeight, tutRings:null, species:[ACTIVE] });
+  Object.assign(V, { img:c, W, H, data:x.getImageData(0, 0, W, H).data, pts:[], labels:[], cache:null, zone:null, sample:null, birdArea:0, sizeBox:null, undo:[], truth:truth || 0, photoId:uid(), t0:Date.now(), userZoom:false, srcHash:srcHash || null, origW:img.naturalWidth, origH:img.naturalHeight, tutRings:null, species:[ACTIVE], masks:[] });
   $("#photoEmpty").style.display = "none"; $("#photoWork").style.display = "flex";
   Object.assign(F, { many:false, promise:false, savedN:0, eyes:{} });
   requestAnimationFrame(() => { sizeCanvas(); fit(); });
@@ -730,7 +774,7 @@ function renderStep(){
     card.innerHTML = `${k}<h3>${t("s6H")}</h3>
       <div class="ckhead"><span></span><span>${t("ckTotal")}</span><span>${t("ckEye")}</span></div>
       <div class="cklist">${rows}</div>
-      <p class="ckhelp">${t("eyeD")}</p>
+      <p class="ckhelp">${t("eyeD")}</p>${V.masks && V.masks.length ? `<p class="ckhelp ckmask">${t("maskNote")}</p>` : ""}
       ${PREFS.lab ? `<button class="check ${F.promise ? "on" : ""}" id="stPromise"><i></i><span>${t("promise", { where })}</span></button>` : ""}
       <div class="two" style="margin-top:12px"><button class="btn line" id="stBack">${t("back")}</button><button class="btn primary" id="stSave">${t("save")}</button></div>`;
     if ($("#stPromise")) $("#stPromise").onclick = () => { F.promise = !F.promise; $("#stPromise").classList.toggle("on", F.promise); };
@@ -757,7 +801,7 @@ async function savePhoto(){
   const colors = {}; codes.forEach(c => { colors[c] = spColor(c); });
   await DB.put(sid, { blob:jpg, w:V.W, h:V.H, species:codes.slice(), colors, counts,
     pts:V.pts.filter(p => codes.includes(p[2])).map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, p[2]]), labels:V.labels,
-    eye:eye >= 0 ? eye : null, eyes, zone:V.zone, sample:V.sample, at:new Date().toISOString(), site:VISIT.site, date:VISIT.date, mode:PREFS.lab ? "label" : "assist", labeller:PREFS.name,
+    eye:eye >= 0 ? eye : null, eyes, masks:(V.masks || []).slice(), zone:V.zone, sample:V.sample, at:new Date().toISOString(), site:VISIT.site, date:VISIT.date, mode:PREFS.lab ? "label" : "assist", labeller:PREFS.name,
     complete:PREFS.lab ? completeRegion() : null, srcHash:V.srcHash, origW:V.origW, origH:V.origH, secs:Math.round((Date.now() - V.t0) / 1000), birdArea:V.birdArea || 0 });
   QUEUE.push(sid); persist();
   F.savedN = codes.reduce((a, c) => a + counts[c], 0);
@@ -773,7 +817,15 @@ $("#fileIn").onchange = async e => {
   const u = URL.createObjectURL(f); go("photo"); loadImage(u, 0, h).finally(() => URL.revokeObjectURL(u));
 };
 $("#undoBtn").onclick = undo; $("#fitBtn").onclick = () => { V.userZoom = false; fit(); };
-$("#moreBtn").onclick = () => { $("#assistTools").style.display = PREFS.lab ? "none" : ""; openSheet("#toolsSheet"); };
+$("#moreBtn").onclick = () => {
+  $("#assistTools").style.display = PREFS.lab ? "none" : "";
+  const dotting = F.step === "dot" && !F.tut;
+  $("#tMask").style.display = dotting ? "" : "none";
+  $("#tMaskClear").style.display = dotting && V.masks && V.masks.length ? "" : "none";
+  openSheet("#toolsSheet");
+};
+$("#tMask").onclick = () => { closeSheets(); if (V.sample){ toast(t("maskSq")); return; } V.mode = "mask"; toast(t("maskHow")); };
+$("#tMaskClear").onclick = () => { pushUndo(); V.masks = []; closeSheets(); draw(); if (F.step === "dot") renderStep(); };
 /* laptops: zoom buttons and keyboard shortcuts (Z undo, F fit, + and - zoom, space + drag pans, Escape closes a panel) */
 function zoomBy(f){ if (!V.img) return; const r = $("#viewer").getBoundingClientRect(), cx = r.width / 2, cy = r.height / 2, ns = Math.max(0.05, Math.min(40, V.s * f)); V.tx = cx - (cx - V.tx) * ns / V.s; V.ty = cy - (cy - V.ty) * ns / V.s; V.s = ns; V.userZoom = true; tutEvent("zoom"); draw(); }
 $("#zoomIn").onclick = () => zoomBy(1.5); $("#zoomOut").onclick = () => zoomBy(1 / 1.5);

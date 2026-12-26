@@ -11,17 +11,23 @@ APP_URL = (_pl.Path(__file__).resolve().parent.parent / 'dist' / 'index.html').a
 import shutil, subprocess, sys, time, urllib.request
 WR = os.environ.get('WRANGLER', 'npx wrangler'); INBOX = 'http://127.0.0.1:8787'
 shutil.rmtree('wr-state', ignore_errors=True)
+subprocess.run(f'{WR} d1 execute comptage-db --local --persist-to {os.path.abspath("wr-state")} --file=schema.sql'.split(), cwd='../backend/cloudflare', check=True, capture_output=True)
 wr = subprocess.Popen(f'{WR} dev --local --port 8787 --ip 127.0.0.1 --persist-to {os.path.abspath("wr-state")}'.split(), cwd='../backend/cloudflare', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 for _ in range(60):
     try: urllib.request.urlopen(INBOX, timeout=1); break
     except Exception: time.sleep(0.5)
 KEY = json.loads(urllib.request.urlopen(INBOX + '/setup').read())['read_key']
-print('second /setup must refuse:', json.loads(urllib.request.urlopen(INBOX + '/setup').read())['ok'] is False)
-def inbox(body):
-    req = urllib.request.Request(INBOX, data=json.dumps(body).encode(), headers={'Content-Type': 'text/plain'})
+def inbox(body, path='', token=None):
+    req = urllib.request.Request(INBOX + path, data=json.dumps(body).encode(), headers=dict({'Content-Type': 'text/plain'}, **({'X-Token': token} if token else {})))
     try: return json.loads(urllib.request.urlopen(req).read())
     except urllib.error.HTTPError as e: return json.loads(e.read())
-print('a stranger\'s upload is refused:', inbox({'app': 'other', 'kind': 'record'}))
+try: urllib.request.urlopen(INBOX + '/setup'); print('second /setup must refuse: False')
+except urllib.error.HTTPError as e: print('second /setup must refuse:', json.loads(e.read())['ok'] is False)
+# accounts: the first administrator, then a ranger with a temporary passcode (as a captain would hand it over)
+ADM_TMP = json.loads(urllib.request.urlopen(INBOX + '/setup-admin').read())['temporary_passcode']
+ADM = inbox({'code': 'ADM-01', 'passcode': ADM_TMP}, '/auth/login')['token']; inbox({'old': ADM_TMP, 'new': '482915'}, '/auth/change', ADM)
+RANGER_TMP = inbox({'code': 'DJ-07', 'name': 'Mamadou Sow', 'role': 'ranger', 'sector': 'S1'}, '/people/create', ADM)['temporary_passcode']
+print('a stranger\'s upload is refused:', inbox({'app': 'flock-count', 'kind': 'record', 'record': {'id': 'abcdef', 'count': 1, 'sp': 'PELON', 'v': {}}}, '/upload'))
 
 os.makedirs('ui', exist_ok=True)
 async def main():
@@ -64,6 +70,11 @@ async def main():
         await pg.click('#s-settings details.more summary'); await pg.fill('#setUpload', INBOX); await pg.dispatch_event('#setUpload', 'change')
         await shot('09_settings')
         await pg.go_back(); await pg.wait_for_timeout(200)
+        # sign in with the temporary passcode, then choose one's own (until then nothing can be sent)
+        await pg.click('#teamTile'); await pg.wait_for_timeout(300)
+        await pg.fill('#aCode', 'dj-07'); await pg.fill('#aPass', RANGER_TMP); await pg.click('#aGo'); await pg.wait_for_timeout(700)
+        await pg.fill('#aNew', '913572'); await pg.fill('#aNew2', '913572'); await shot('09b_first_passcode'); await pg.click('#aGo'); await pg.wait_for_timeout(900)
+        print('signed in as (want DJ-07):', await pg.evaluate("JSON.parse(localStorage.getItem('flock.auth')).user.code"), '| labeller now the code:', await pg.evaluate('__app.PREFS.name'))
         # today's site
         await pg.click('#todayBtn'); await pg.wait_for_timeout(300); await pg.fill('#vSite', 'Djoudj Grand Lac'); await shot('10_today')
         await pg.click('#visitSheet [data-close]'); await pg.wait_for_timeout(300); await shot('11_home')
@@ -92,7 +103,7 @@ async def main():
         await pg.click('[data-go="list"]'); await pg.wait_for_timeout(200); await shot('18_list'); await pg.go_back()
         await pg.click('[data-go="send"]'); await pg.wait_for_timeout(600); await shot('19_send')
         files = inbox({'action': 'list', 'key': KEY})['files']
-        print('queue after sending (want 0):', await pg.evaluate("__app.QUEUE().length"), ' inbox holds', [(f['name'].split('_')[0], f['name'][-4:], f['size']) for f in files])
+        print('queue after sending (want 0):', await pg.evaluate("__app.QUEUE().length"), ' server holds photos', [(f['id'].split('/')[2:4], f['size']) for f in files])
         await pg.click('#s-send details.more summary'); await pg.wait_for_timeout(200); await shot('20_send_more')
         await pg.go_back(); await pg.click('[data-help="home"]'); await pg.wait_for_timeout(300); await pg.click('#helpBody details'); await shot('21_help')
         # English
@@ -109,5 +120,5 @@ env['INBOX_READ_KEY'] = 'wrong'
 print('with a wrong key:', subprocess.run([sys.executable, '../backend/fetch_inbox.py', 'fetched2', 'f2.zip'], env=env, capture_output=True, text=True).stderr.strip()[-60:])
 
 m = json.load(open([os.path.join(r, f) for r, _, fs in os.walk('fetched') for f in fs if f.startswith('session_') and f.endswith('.json')][0]))
-print('first session: dots', len(m['meta']['pts']), '| promise', (m['meta'].get('complete') or {}).get('type'), '| labeller', m['meta'].get('labeller'))
+print('first session: dots', len(m['meta']['pts']), '| promise', (m['meta'].get('complete') or {}).get('type'), '| labeller', m['meta'].get('labeller'), '| sector', m['meta'].get('sector'), '| tap times kept', sum(1 for l in m['meta']['labels'] if l.get('t') is not None))
 wr.terminate()

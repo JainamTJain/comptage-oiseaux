@@ -1,113 +1,419 @@
 /**
- * Comptage Djoudj inbox: a Cloudflare Worker with one Workers KV namespace bound as INBOX.
- * Free plan only: no card on the account, so nothing can ever be billed. Past a free limit, Cloudflare
- * refuses the request, the phone keeps the item in its queue and sends it again later.
+ * Comptage Djoudj server, team version (v2). One Cloudflare Worker on the free plan (no card, so nothing can be
+ * billed; past a free limit Cloudflare refuses and phones keep the item queued).
  *
- * Jobs:
- *   1. Phones POST each photo session here in two parts: the JPEG as raw bytes to /photo, then its dots as JSON
- *      (a hand count is JSON only). Raw bytes keep the Worker inside the free plan's 10 ms of CPU per request:
- *      nothing is decoded, the photo streams straight into storage. Each part is checked for shape and size:
- *        <day>/session_<id>.json   dots, labels, promise, counts (small, kept for good)
- *        <day>/session_<id>.jpg    the photo (large; may be pruned once fetched, see 3)
- *        <day>/record_<id>.json    a hand count
- *   2. The weekly GitHub run POSTs {action:"list"} and {action:"get"} with the read key, to download everything.
- *   3. When the inbox nears its 1 GB free storage, the weekly run POSTs {action:"delete"} for the oldest photos it
- *      already holds. Their dots and counts stay here. The app's Send screen says how full the inbox is.
+ * Bindings:
+ *   DB     Cloudflare D1 (comptage-db): accounts, sectors, results, audit. Schema in schema.sql.
+ *   INBOX  Workers KV (comptage-inbox): photo bytes only, plus _cfg/readkey for the learning run.
  *
- * Phones carry no key (the app is public, so a key inside it would be public too). Reads and deletes need
- * the read key, which the inbox creates itself: open <address>/setup once; it shows the key one time only.
+ * Who may do what is set out in docs/team-version-spec.md (roles: admin, colonel, captain, ranger).
+ * The public app can be tried by anyone, but only a signed-in account can save: every write needs a token.
+ *
+ * CPU: the free plan allows about 10 ms of CPU per request. Photos stream into KV undecoded; passcodes use
+ * PBKDF2 with a modest iteration count, and five wrong passcodes lock a code for 15 minutes.
  */
-const MAX_PHOTO_BYTES = 12 * 1024 * 1024;              // a 4,096 px JPEG is about 2 to 4 MB
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
+const VERSION = 2;
+const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
+const MAX_DOTS = 50000;                    // keeps a session row under D1's 2 MB row limit
+const TOKEN_DAYS = 30;
+const LOCK_AFTER = 5, LOCK_MS = 15 * 60 * 1000;
+const PBKDF2_ITER = 10000;
+const ROLES = ["ranger", "captain", "colonel", "admin"];          // low to high
+const RANK = Object.fromEntries(ROLES.map((r, i) => [r, i]));
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+               "Access-Control-Allow-Headers": "Content-Type, X-Token", "Access-Control-Max-Age": "86400" };
 const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", ...CORS } });
+const fail = (error, status = 400) => out({ ok: false, error }, status);
+const now = () => Date.now();
+const iso = () => new Date().toISOString();
+const dayOf = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) ? String(s) : iso().slice(0, 10);
+const CODE_RE = /^[A-Z0-9][A-Z0-9-]{2,11}$/;
+const PASS_RE = /^\d{6,12}$/;
+const ID_RE = /^[a-z0-9]{6,24}$/;
+const SP_RE = /^[A-Za-z0-9_.-]{1,16}$/;
 
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
-    if (req.method === "GET" && url.pathname === "/setup") return setup(env);
-    if (req.method === "GET") return out({ ok: true, service: "flock-inbox" });
-    if (req.method === "POST" && url.pathname === "/photo") return photo(req, url, env);   // open the address in a browser to check it is live
-    if (req.method !== "POST") return out({ ok: false, error: "method" }, 405);
-    let d;
-    try { d = JSON.parse(await req.text()); } catch (e) { return out({ ok: false, error: "not json" }, 400); }
-    try { return d.action ? await read(d, env) : await save(d, env); }
-    catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 500); }
+    const url = new URL(req.url), p = url.pathname.replace(/\/+$/, "") || "/";
+    try {
+      if (req.method === "GET" && p === "/") return out({ ok: true, service: "comptage-server", version: VERSION });
+      if (req.method === "GET" && p === "/setup-admin") return setupAdmin(env);
+      if (req.method === "GET" && p === "/setup") return setupReadKey(env);
+      if (req.method === "POST" && p === "/auth/login") return login(await body(req), env);
+      if (req.method === "POST" && p === "/") {              // machine access (read key) for the learning run
+        const d = await body(req);
+        if (d && d.action) return machine(d, env);
+        return fail("sign in to save", 401);                 // version 3 uploads without an account
+      }
+      const me = await who(req, env);
+      if (!me) return fail("not signed in", 401);
+      if (req.method === "POST" && p === "/auth/change") return changePass(me, await body(req), env);
+      if (req.method === "POST" && p === "/auth/logout") return logout(req, env);
+      if (req.method === "GET" && p === "/me") return out({ ok: true, user: pub(me) });
+      if (me.must_change) return fail("choose your passcode first", 403);
+      switch (`${req.method} ${p}`) {
+        case "POST /photo": return photo(me, req, url, env);
+        case "POST /upload": return upload(me, await body(req), env);
+        case "GET /sectors": return sectorsList(env);
+        case "POST /sectors": return sectorsSave(me, await body(req), env);
+        case "GET /people": return people(me, env);
+        case "POST /people/create": return peopleCreate(me, await body(req), env);
+        case "POST /people/reset": return peopleReset(me, await body(req), env);
+        case "POST /people/active": return peopleActive(me, await body(req), env);
+        case "GET /team": return team(me, url, env);
+        case "GET /data": return data(me, url, env);
+        case "GET /dots": return dots(me, url, env);
+        case "GET /img": return img(me, url, env);
+        case "GET /storage": return storage(me, env);
+        case "GET /audit": return audit(me, env);
+      }
+      return fail("not found", 404);
+    } catch (e) {
+      return fail(String(e && e.message || e), 500);
+    }
   }
 };
 
-/* the read key: made once, shown once */
-async function setup(env) {
-  if (await env.INBOX.get("_cfg/readkey")) return out({ ok: false, error: "already set up: the read key was shown once and is not shown again" });
-  const key = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+/* ---------- helpers ---------- */
+async function body(req) { try { return JSON.parse(await req.text()); } catch (e) { return null; } }
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+const randHex = n => hex(crypto.getRandomValues(new Uint8Array(n)));
+const sha256 = async s => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+function tempPass() { const a = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000; return String(a).padStart(6, "0"); }
+async function hashPass(pass, saltHex) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
+  const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
+  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: PBKDF2_ITER }, key, 256));
+}
+function same(a, b) { if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; }
+const pub = u => ({ code: u.code, name: u.name, role: u.role, sector: u.sector, must_change: !!u.must_change, active: !!u.active });
+async function log(env, actor, action, target = "", detail = "") {
+  await env.DB.prepare("INSERT INTO audit (at, actor, action, target, detail) VALUES (?,?,?,?,?)").bind(iso(), actor, action, target, detail).run();
+}
+async function user(env, code) { return env.DB.prepare("SELECT * FROM users WHERE code = ?").bind(code).first(); }
+async function sectorExists(env, id) { return !!(await env.DB.prepare("SELECT id FROM sectors WHERE id = ? AND active = 1").bind(id).first()); }
+
+async function who(req, env) {
+  const tok = req.headers.get("X-Token") || "";
+  if (!/^[a-f0-9]{64}$/.test(tok)) return null;
+  const row = await env.DB.prepare("SELECT u.* FROM tokens t JOIN users u ON u.code = t.code WHERE t.token_hash = ? AND t.expires_at > ? AND u.active = 1")
+    .bind(await sha256(tok), now()).first();
+  return row || null;
+}
+/* the rows a person may see: own (ranger), own sector (captain), everything (colonel, admin) */
+function scope(me, alias = "") {
+  const a = alias ? alias + "." : "";
+  if (me.role === "ranger") return { sql: `${a}code = ?`, args: [me.code] };
+  if (me.role === "captain") return { sql: `${a}sector = ?`, args: [me.sector] };
+  return { sql: "1 = 1", args: [] };
+}
+/* may `me` manage `target` (an existing user row, or a new {role, sector})? action: create | reset | active */
+function canManage(me, target, action) {
+  if (!target || !RANK.hasOwnProperty(target.role)) return false;
+  if (me.role === "admin") return true;
+  if (me.role === "colonel") return RANK[target.role] < RANK.colonel;
+  if (me.role === "captain") return action === "reset" && target.role === "ranger" && target.sector === me.sector;
+  return false;
+}
+
+/* ---------- one-time setup ---------- */
+async function setupAdmin(env) {
+  const any = await env.DB.prepare("SELECT code FROM users WHERE role = 'admin' LIMIT 1").first();
+  if (any) return fail("already set up: the first administrator exists. Ask an administrator to create or reset accounts.");
+  const pass = tempPass(), salt = randHex(16), t = iso();
+  await env.DB.prepare("INSERT INTO users (code, name, role, sector, pass_hash, salt, must_change, active, created_by, created_at, updated_at) VALUES ('ADM-01','Administrateur','admin','',?,?,1,1,'setup',?,?)")
+    .bind(await hashPass(pass, salt), salt, t, t).run();
+  await log(env, "setup", "create", "ADM-01", "first administrator");
+  return out({ ok: true, code: "ADM-01", temporary_passcode: pass,
+    next: "Sign in to the app with this code and passcode, then choose your own passcode. This page will not show it again." });
+}
+async function setupReadKey(env) {
+  if (await env.INBOX.get("_cfg/readkey")) return fail("already set up: the read key was shown once and is not shown again");
+  const key = randHex(20);
   await env.INBOX.put("_cfg/readkey", key);
   return out({ ok: true, read_key: key, next: "Copy this into GitHub > Settings > Secrets and variables > Actions > New secret, name INBOX_READ_KEY. It will not be shown again." });
 }
 
-/* an upload must look like the app's own: anything else is refused */
-function check(d) {
-  if (d.app !== "flock-count") return "unknown app";
-  const id = d.kind === "session" ? d.id : d.record && d.record.id;
-  if (!/^[a-z0-9]{6,24}$/.test(String(id || ""))) return "bad id";
-  if (d.kind === "session") {
-    if (!d.meta || !Array.isArray(d.meta.pts)) return "bad session";
-    if (d.meta.pts.length > 100000) return "too many dots";
-  } else if (d.kind === "record") {
-    if (!d.record.v || typeof d.record.count !== "number") return "bad record";
-  } else return "unknown kind";
-  return "";
+/* ---------- sign in ---------- */
+async function login(d, env) {
+  const code = String(d && d.code || "").trim().toUpperCase(), pass = String(d && d.passcode || "");
+  if (!CODE_RE.test(code) || !PASS_RE.test(pass)) return fail("wrong code or passcode", 401);
+  const u = await user(env, code);
+  if (!u || !u.active) return fail("wrong code or passcode", 401);
+  if (u.locked_until > now()) return out({ ok: false, error: "locked", minutes: Math.ceil((u.locked_until - now()) / 60000) }, 429);
+  if (!same(await hashPass(pass, u.salt), u.pass_hash)) {
+    const n = u.fail_count + 1, lock = n >= LOCK_AFTER ? now() + LOCK_MS : 0;
+    await env.DB.prepare("UPDATE users SET fail_count = ?, locked_until = ? WHERE code = ?").bind(lock ? 0 : n, lock, code).run();
+    if (lock) { await log(env, code, "locked", code, `${LOCK_AFTER} wrong passcodes`); return out({ ok: false, error: "locked", minutes: LOCK_MS / 60000 }, 429); }
+    return out({ ok: false, error: "wrong code or passcode", left: LOCK_AFTER - n }, 401);
+  }
+  const tok = randHex(32);
+  await env.DB.batch([
+    env.DB.prepare("UPDATE users SET fail_count = 0, locked_until = 0 WHERE code = ?").bind(code),
+    env.DB.prepare("INSERT INTO tokens (token_hash, code, created_at, expires_at) VALUES (?,?,?,?)").bind(await sha256(tok), code, now(), now() + TOKEN_DAYS * 864e5),
+    env.DB.prepare("DELETE FROM tokens WHERE expires_at < ?").bind(now())
+  ]);
+  return out({ ok: true, token: tok, user: pub(u) });
+}
+async function changePass(me, d, env) {
+  const old = String(d && d.old || ""), nw = String(d && d.new || "");
+  if (!PASS_RE.test(nw)) return fail("passcode: 6 to 12 digits");
+  if (/^(\d)\1+$/.test(nw) || "0123456789012".includes(nw) || "9876543210987".includes(nw)) return fail("passcode too easy");
+  if (!same(await hashPass(old, me.salt), me.pass_hash)) return fail("old passcode wrong", 401);
+  if (old === nw) return fail("choose a new passcode");
+  const salt = randHex(16);
+  await env.DB.prepare("UPDATE users SET pass_hash = ?, salt = ?, must_change = 0, updated_at = ? WHERE code = ?").bind(await hashPass(nw, salt), salt, iso(), me.code).run();
+  await log(env, me.code, "change_passcode", me.code);
+  return out({ ok: true, user: pub({ ...me, must_change: 0 }) });
+}
+async function logout(req, env) {
+  await env.DB.prepare("DELETE FROM tokens WHERE token_hash = ?").bind(await sha256(req.headers.get("X-Token") || "")).run();
+  return out({ ok: true });
 }
 
-const dayOf = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) ? String(s) : new Date().toISOString().slice(0, 10);
-
-/* part 1 of a photo session: the JPEG itself, as raw bytes */
-async function photo(req, url, env) {
+/* ---------- saving: photo bytes, then the session or record ---------- */
+async function photo(me, req, url, env) {
   const name = url.searchParams.get("name") || "", day = dayOf(url.searchParams.get("day"));
-  if (url.searchParams.get("app") !== "flock-count") return out({ ok: false, error: "unknown app" }, 400);
-  if (!/^session_[a-z0-9]{6,24}$/.test(name)) return out({ ok: false, error: "bad id" }, 400);
+  const sector = url.searchParams.get("sector") || me.sector || "";
+  if (!/^session_[a-z0-9]{6,24}$/.test(name)) return fail("bad id");
+  if (sector && !(await sectorExists(env, sector))) return fail("unknown sector");
   const size = Number(req.headers.get("content-length") || 0);
-  if (!size || size > MAX_PHOTO_BYTES) return out({ ok: false, error: "photo size" }, 400);
+  if (!size || size > MAX_PHOTO_BYTES) return fail("photo size");
   const buf = await req.arrayBuffer(), head = new Uint8Array(buf, 0, 3);
-  if (head[0] !== 0xff || head[1] !== 0xd8 || head[2] !== 0xff) return out({ ok: false, error: "not a jpeg" }, 400);
-  await env.INBOX.put(`${day}/${name}.jpg`, buf, { metadata: { size: buf.byteLength, at: Date.now() } });
+  if (head[0] !== 0xff || head[1] !== 0xd8 || head[2] !== 0xff) return fail("not a jpeg");
+  const key = `photos/${day}/${sector || "none"}/${me.code}/${name}.jpg`;
+  await env.INBOX.put(key, buf, { metadata: { size: buf.byteLength, at: now(), code: me.code } });
+  const id = name.slice(8);
+  // the session row may not exist yet (photo is sent first): keep the key so the upload can attach it
+  await env.DB.prepare(`INSERT INTO sessions (id, code, sector, day, received, photo_key, photo_bytes) VALUES (?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET photo_key = excluded.photo_key, photo_bytes = excluded.photo_bytes, photo_pruned = 0 WHERE sessions.code = excluded.code`)
+    .bind(id, me.code, sector, day, iso(), key, buf.byteLength).run();
   return out({ ok: true });
 }
 
-/* part 2 (or a hand count): the dots, promise and counts, as JSON */
-async function save(d, env) {
-  const bad = check(d); if (bad) return out({ ok: false, error: bad }, 400);
-  const day = dayOf((d.visit && d.visit.date) || (d.record && d.record.v && d.record.v.date));
-  const name = d.kind === "session" ? "session_" + d.id : "record_" + d.record.id;
-  delete d.jpg; delete d.token; d.received = new Date().toISOString();
-  const text = JSON.stringify(d);
-  await env.INBOX.put(`${day}/${name}.json`, text, { metadata: { size: text.length, at: Date.now() } });   // the same upload twice replaces the first
+function cleanSpecies(s) { return (Array.isArray(s) ? s : [s]).map(String).filter(x => SP_RE.test(x)).slice(0, 40); }
+async function upload(me, d, env) {
+  if (!d || d.app !== "flock-count") return fail("unknown app");
+  const visit = d.visit || (d.record && d.record.v) || {};
+  const sector = String(d.sector || (d.meta && d.meta.sector) || visit.sector || me.sector || "");
+  if (sector && !(await sectorExists(env, sector))) return fail("unknown sector");
+  const day = dayOf(visit.date || (d.meta && d.meta.date));
+  const stmts = [];
+  const recStmt = r => {
+    if (!r || !ID_RE.test(String(r.id || "")) || typeof r.count !== "number" || !SP_RE.test(String(r.sp || ""))) throw new Error("bad record");
+    return env.DB.prepare(`INSERT INTO records (id, code, sector, day, at, received, sp, count, quality, source, photo_id, eye, visit) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+        ON CONFLICT(id) DO UPDATE SET sp = excluded.sp, count = excluded.count, quality = excluded.quality, eye = excluded.eye, at = excluded.at, sector = excluded.sector, day = excluded.day, received = excluded.received
+        WHERE records.code = excluded.code`)
+      .bind(r.id, me.code, sector, dayOf((r.v && r.v.date) || day), String(r.at || ""), iso(), r.sp, Math.max(0, Math.round(r.count)),
+            [0, -1, -2, -3].includes(r.quality) ? r.quality : 0, String(r.source || ""), r.photoId || null,
+            Number.isFinite(r.eye) ? r.eye : null, JSON.stringify(r.v || visit));
+  };
+  try {
+    if (d.kind === "record") stmts.push(recStmt(d.record));
+    else if (d.kind === "session") {
+      const m = d.meta || {};
+      if (!ID_RE.test(String(d.id || "")) || !Array.isArray(m.pts)) return fail("bad session");
+      if (m.pts.length > MAX_DOTS) return fail("too many dots: split the photo");
+      const species = cleanSpecies(m.species && m.species.length ? m.species : [...new Set(m.pts.map(p => p[2]))]);
+      const counts = {};
+      if (m.counts && typeof m.counts === "object") for (const k of species) counts[k] = Math.max(0, Math.round(+m.counts[k] || 0));
+      else for (const k of species) counts[k] = m.pts.filter(p => p[2] === k).length;
+      for (const r of d.records || []) if (r.photoId === d.id && counts[r.sp] == null) counts[r.sp] = r.count;
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      const { pts, labels, complete, ...rest } = m;
+      // keep each dot's tap time (the optimiser models dotting time); the raw tap list itself is not stored
+      const key = (x, y) => Math.round(x * 10) / 10 + "," + Math.round(y * 10) / 10, tmap = new Map();
+      for (const l of labels || []) if (l && l.pos && Number.isFinite(l.x)) tmap.set(key(l.x, l.y), Number.isFinite(l.t) ? l.t : null);
+      rest.pt_t = pts.map(p => tmap.has(key(p[0], p[1])) ? tmap.get(key(p[0], p[1])) : null);
+      stmts.push(env.DB.prepare(`INSERT INTO sessions (id, code, sector, day, at, received, species, counts, total, dots_n, secs, mode, eye, complete, dots, meta)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+          ON CONFLICT(id) DO UPDATE SET sector = excluded.sector, day = excluded.day, at = excluded.at, received = excluded.received, species = excluded.species,
+            counts = excluded.counts, total = excluded.total, dots_n = excluded.dots_n, secs = excluded.secs, mode = excluded.mode, eye = excluded.eye,
+            complete = excluded.complete, dots = excluded.dots, meta = excluded.meta
+          WHERE sessions.code = excluded.code`)
+        .bind(d.id, me.code, sector, day, String(m.at || ""), iso(), JSON.stringify(species), JSON.stringify(counts), total, pts.length,
+              Math.max(0, Math.round(+m.secs || 0)), String(m.mode || ""), Number.isFinite(m.eye) ? m.eye : null,
+              JSON.stringify(complete || null), JSON.stringify(pts), JSON.stringify({ ...rest, labels_n: (labels || []).length, version: d.version || 3, phone: d.phone || "" })));
+      for (const r of d.records || []) stmts.push(recStmt(r));
+    } else return fail("unknown kind");
+  } catch (e) { return fail(String(e.message || e)); }
+  await env.DB.batch(stmts);
   return out({ ok: true });
 }
 
-async function read(d, env) {
+/* ---------- sectors ---------- */
+async function sectorsList(env) {
+  const r = await env.DB.prepare("SELECT id, name, site_code, notes, active FROM sectors ORDER BY sort, id").all();
+  return out({ ok: true, sectors: r.results });
+}
+async function sectorsSave(me, d, env) {
+  if (me.role !== "admin") return fail("administrators only", 403);
+  const list = (d && d.sectors) || [];
+  if (!Array.isArray(list) || !list.length || list.length > 30) return fail("bad list");
+  const stmts = [env.DB.prepare("UPDATE sectors SET active = 0")];
+  list.forEach((s, i) => {
+    const id = String(s.id || "").trim().toUpperCase();
+    if (!/^[A-Z0-9-]{1,10}$/.test(id) || !String(s.name || "").trim()) throw new Error("bad sector");
+    stmts.push(env.DB.prepare(`INSERT INTO sectors (id, name, site_code, notes, active, sort) VALUES (?,?,?,?,1,?)
+        ON CONFLICT(id) DO UPDATE SET name = excluded.name, site_code = excluded.site_code, notes = excluded.notes, active = 1, sort = excluded.sort`)
+      .bind(id, String(s.name).trim().slice(0, 60), String(s.site_code || "").trim().slice(0, 20), String(s.notes || "").slice(0, 200), i + 1));
+  });
+  await env.DB.batch(stmts);
+  await log(env, me.code, "sectors", "", list.map(s => s.id).join(","));
+  return sectorsList(env);
+}
+
+/* ---------- people ---------- */
+async function people(me, env) {
+  if (RANK[me.role] < RANK.captain) return fail("not allowed", 403);
+  let q = "SELECT code, name, role, sector, must_change, active, locked_until, created_at FROM users";
+  const args = [];
+  if (me.role === "captain") { q += " WHERE sector = ? AND role = 'ranger'"; args.push(me.sector); }
+  else if (me.role === "colonel") q += " WHERE role IN ('captain','ranger') OR code = ?", args.push(me.code);
+  q += " ORDER BY role DESC, sector, code";
+  const r = await env.DB.prepare(q).bind(...args).all();
+  return out({ ok: true, people: r.results.map(u => ({ ...u, must_change: !!u.must_change, active: !!u.active, locked: u.locked_until > now() })) });
+}
+async function peopleCreate(me, d, env) {
+  const code = String(d && d.code || "").trim().toUpperCase(), role = String(d && d.role || ""), sector = String(d && d.sector || "").trim().toUpperCase();
+  const name = String(d && d.name || "").trim().slice(0, 60);
+  if (!CODE_RE.test(code)) return fail("code: 3 to 12 letters, digits or dashes");
+  if (!RANK.hasOwnProperty(role)) return fail("bad role");
+  if (!canManage(me, { role, sector }, "create")) return fail("not allowed", 403);
+  if ((role === "captain" || role === "ranger") && !(await sectorExists(env, sector))) return fail("choose a sector");
+  if (await user(env, code)) return fail("this code already exists");
+  const pass = tempPass(), salt = randHex(16), t = iso();
+  await env.DB.prepare("INSERT INTO users (code, name, role, sector, pass_hash, salt, must_change, active, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,1,1,?,?,?)")
+    .bind(code, name, role, role === "captain" || role === "ranger" ? sector : "", await hashPass(pass, salt), salt, me.code, t, t).run();
+  await log(env, me.code, "create", code, `${role} ${sector}`.trim());
+  return out({ ok: true, code, temporary_passcode: pass });
+}
+async function peopleReset(me, d, env) {
+  const code = String(d && d.code || "").trim().toUpperCase(), u = await user(env, code);
+  if (!u) return fail("unknown code", 404);
+  if (u.code === me.code) return fail("use Change my passcode");
+  if (!canManage(me, u, "reset")) return fail("not allowed", 403);
+  const pass = tempPass(), salt = randHex(16);
+  await env.DB.batch([
+    env.DB.prepare("UPDATE users SET pass_hash = ?, salt = ?, must_change = 1, fail_count = 0, locked_until = 0, updated_at = ? WHERE code = ?").bind(await hashPass(pass, salt), salt, iso(), code),
+    env.DB.prepare("DELETE FROM tokens WHERE code = ?").bind(code)
+  ]);
+  await log(env, me.code, "reset", code);
+  return out({ ok: true, code, temporary_passcode: pass });
+}
+async function peopleActive(me, d, env) {
+  const code = String(d && d.code || "").trim().toUpperCase(), u = await user(env, code), on = !!(d && d.active);
+  if (!u) return fail("unknown code", 404);
+  if (u.code === me.code) return fail("you cannot disable yourself");
+  if (!canManage(me, u, "active") || RANK[me.role] < RANK.colonel) return fail("not allowed", 403);
+  const stmts = [env.DB.prepare("UPDATE users SET active = ?, updated_at = ? WHERE code = ?").bind(on ? 1 : 0, iso(), code)];
+  if (!on) stmts.push(env.DB.prepare("DELETE FROM tokens WHERE code = ?").bind(code));
+  await env.DB.batch(stmts);
+  await log(env, me.code, on ? "enable" : "disable", code);
+  return out({ ok: true });
+}
+
+/* ---------- reading results ---------- */
+function range(url) {
+  const from = dayOf(url.searchParams.get("from") || "2000-01-01"), to = dayOf(url.searchParams.get("to") || "2999-12-31");
+  const sector = url.searchParams.get("sector") || "";
+  return { from, to, sector };
+}
+async function team(me, url, env) {
+  if (RANK[me.role] < RANK.captain) return fail("not allowed", 403);
+  const { from, to, sector } = range(url), s = scope(me);
+  const sec = sector ? " AND sector = ?" : "", sa = sector ? [sector] : [];
+  const ses = await env.DB.prepare(`SELECT code, sector, COUNT(*) AS photos, SUM(dots_n) AS dots, SUM(total) AS birds, SUM(secs) AS secs, MAX(received) AS last
+      FROM sessions WHERE day BETWEEN ? AND ? AND ${s.sql}${sec} AND species <> '[]' GROUP BY code, sector`).bind(from, to, ...s.args, ...sa).all();
+  const rec = await env.DB.prepare(`SELECT code, sector, COUNT(*) AS hand, MAX(received) AS last
+      FROM records WHERE day BETWEEN ? AND ? AND ${s.sql}${sec} AND source = 'tally' GROUP BY code, sector`).bind(from, to, ...s.args, ...sa).all();
+  const ppl = await env.DB.prepare(`SELECT code, name, role, sector, active FROM users WHERE ${me.role === "captain" ? "sector = ?" : "1 = 1"}`).bind(...(me.role === "captain" ? [me.sector] : [])).all();
+  const rows = {};
+  for (const u of ppl.results) if (u.role === "ranger" || u.role === "captain") rows[u.code] = { code: u.code, name: u.name, role: u.role, sector: u.sector, active: !!u.active, photos: 0, dots: 0, birds: 0, minutes_per_photo: null, hand: 0, last: "" };
+  for (const r of ses.results) { const o = rows[r.code] || (rows[r.code] = { code: r.code, name: "", sector: r.sector, photos: 0, dots: 0, birds: 0, hand: 0, last: "" });
+    o.photos += r.photos; o.dots += r.dots || 0; o.birds += r.birds || 0; o.minutes_per_photo = r.photos ? Math.round(10 * (r.secs || 0) / 60 / r.photos) / 10 : null; if (r.last > o.last) o.last = r.last; }
+  for (const r of rec.results) { const o = rows[r.code] || (rows[r.code] = { code: r.code, name: "", sector: r.sector, photos: 0, dots: 0, birds: 0, hand: 0, last: "" });
+    o.hand += r.hand; if (r.last > o.last) o.last = r.last; }
+  let list = Object.values(rows);
+  if (sector) list = list.filter(r => r.sector === sector);
+  return out({ ok: true, from, to, people: list.sort((a, b) => (a.sector || "").localeCompare(b.sector || "") || a.code.localeCompare(b.code)) });
+}
+async function data(me, url, env) {
+  const { from, to, sector } = range(url), s = scope(me);
+  const sec = sector ? " AND sector = ?" : "", sa = sector ? [sector] : [];
+  const ses = await env.DB.prepare(`SELECT id, code, sector, day, at, received, species, counts, total, dots_n, secs, mode, eye, photo_key <> '' AS has_photo, photo_pruned
+      FROM sessions WHERE day BETWEEN ? AND ? AND ${s.sql}${sec} ORDER BY day, sector, code LIMIT 5000`).bind(from, to, ...s.args, ...sa).all();
+  const rec = await env.DB.prepare(`SELECT id, code, sector, day, at, received, sp, count, quality, source, photo_id, eye, visit
+      FROM records WHERE day BETWEEN ? AND ? AND ${s.sql}${sec} ORDER BY day, sector, sp LIMIT 20000`).bind(from, to, ...s.args, ...sa).all();
+  return out({ ok: true, from, to,
+    sessions: ses.results.map(r => ({ ...r, species: JSON.parse(r.species), counts: JSON.parse(r.counts), has_photo: !!r.has_photo, photo_pruned: !!r.photo_pruned })),
+    records: rec.results.map(r => ({ ...r, visit: JSON.parse(r.visit || "{}") })) });
+}
+async function sessionInScope(me, id, env) {
+  if (!ID_RE.test(String(id || ""))) return null;
+  const s = scope(me);
+  return env.DB.prepare(`SELECT * FROM sessions WHERE id = ? AND ${s.sql}`).bind(id, ...s.args).first();
+}
+async function dots(me, url, env) {
+  const r = await sessionInScope(me, url.searchParams.get("id"), env);
+  if (!r) return fail("not found", 404);
+  const m = JSON.parse(r.meta || "{}");
+  return out({ ok: true, id: r.id, code: r.code, sector: r.sector, day: r.day, species: JSON.parse(r.species), counts: JSON.parse(r.counts),
+    dots: JSON.parse(r.dots), complete: JSON.parse(r.complete || "null"), w: m.w, h: m.h, colors: m.colors || null });
+}
+async function img(me, url, env) {
+  const r = await sessionInScope(me, url.searchParams.get("id"), env);
+  if (!r || !r.photo_key) return fail("not found", 404);
+  const v = await env.INBOX.get(r.photo_key, { type: "stream" });
+  if (!v) return fail("photo removed to save space; its dots are kept", 410);
+  return new Response(v, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=3600", ...CORS } });
+}
+async function storage(me, env) {
+  if (me.role !== "admin") return fail("administrators only", 403);
+  const r = await env.DB.prepare("SELECT COALESCE(SUM(CASE WHEN photo_pruned = 0 THEN photo_bytes END), 0) AS used, SUM(photo_pruned) AS pruned, COUNT(*) AS sessions FROM sessions").first();
+  return out({ ok: true, used_bytes: r.used, limit_bytes: 1e9, prune_at_bytes: 750e6, pruned_photos: r.pruned || 0, sessions: r.sessions });
+}
+async function audit(me, env) {
+  if (me.role !== "admin") return fail("administrators only", 403);
+  const r = await env.DB.prepare("SELECT at, actor, action, target, detail FROM audit ORDER BY id DESC LIMIT 500").all();
+  return out({ ok: true, audit: r.results });
+}
+
+/* ---------- machine access for the learning run (read key) ---------- */
+async function machine(d, env) {
   const key = await env.INBOX.get("_cfg/readkey");
-  if (!key || d.key !== key) return out({ ok: false, error: "bad read key" }, 403);
-  if (d.action === "list") {   // every file, with its size, oldest day first
+  if (!key || !same(String(d.key || ""), key)) return fail("bad read key", 403);
+  if (d.action === "list") {          // every photo file in KV, with its size, oldest first
     const files = []; let cursor;
     do {
       const r = await env.INBOX.list({ cursor, limit: 1000 });
       for (const k of r.keys) if (!k.name.startsWith("_cfg/")) {
-        const i = k.name.indexOf("/");
-        files.push({ day: k.name.slice(0, i), name: k.name.slice(i + 1), id: k.name, size: (k.metadata && k.metadata.size) || 0 });
+        const parts = k.name.split("/");
+        files.push({ day: parts[0] === "photos" ? parts[1] : parts[0], name: parts[parts.length - 1], id: k.name, size: (k.metadata && k.metadata.size) || 0 });
       }
       cursor = r.list_complete ? null : r.cursor;
     } while (cursor);
     return out({ ok: true, files, limit_bytes: 1e9 });
   }
-  if (d.action === "get") {   // the raw file, streamed (no decoding, so no CPU spent)
+  if (d.action === "get") {
     const v = await env.INBOX.get(String(d.id), { type: "stream" });
-    if (!v) return out({ ok: false, error: "not found" }, 404);
+    if (!v) return fail("not found", 404);
     return new Response(v, { headers: { "Content-Type": "application/octet-stream", ...CORS } });
   }
-  if (d.action === "delete") {   // only photos: dots and counts are never deleted here
+  if (d.action === "delete") {        // photos only; their dots and counts stay in D1
     const ids = (d.ids || []).filter(x => typeof x === "string" && x.endsWith(".jpg")).slice(0, 500);
-    for (const x of ids) await env.INBOX.delete(x);
+    for (const x of ids) {
+      await env.INBOX.delete(x);
+      await env.DB.prepare("UPDATE sessions SET photo_pruned = 1 WHERE photo_key = ?").bind(x).run();
+    }
     return out({ ok: true, deleted: ids.length });
   }
-  return out({ ok: false, error: "unknown action" }, 400);
+  if (d.action === "export") {        // sessions with dots, and records, received after `since`, in pages
+    const since = String(d.since || ""), limit = Math.min(500, Math.max(1, +d.limit || 200));
+    const ses = await env.DB.prepare("SELECT * FROM sessions WHERE received > ? ORDER BY received LIMIT ?").bind(since, limit).all();
+    const rec = await env.DB.prepare("SELECT * FROM records WHERE received > ? ORDER BY received LIMIT ?").bind(since, limit * 4).all();
+    return out({ ok: true, sessions: ses.results, records: rec.results });
+  }
+  return fail("unknown action");
 }

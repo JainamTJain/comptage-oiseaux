@@ -174,6 +174,7 @@ async def run():
         # DJ-02's 300 pelicans sit 20 minutes after both of DJ-01's pelican entries (hand count and photo): two pairs
         check(await pc.locator('.tm-dbl').count() == 1 and await pc.locator('.tm-dbl [data-keep]').count() == 3, 'overlapping entries grouped: one group of 3 (DJ-01 hand + photo, DJ-02)')
         check(await pc.locator('.tm-cmpsum').count() == 1 and 'Concordant' in (await pc.text_content('#tmBody')) or '\u00c0 examiner' in (await pc.text_content('#tmBody')), 'results show the notebook and tool comparison')
+        await pc.locator('.tm-cmp').screenshot(path='ui_team/12b_captain_compare.png')
         pcsv, _ = await download(pc, '#xCmp')
         cmp_txt = open(pcsv, encoding='utf-8-sig').read()
         check('PELON' in cmp_txt and ',450,' in cmp_txt, 'comparison CSV carries the notebook count 450')

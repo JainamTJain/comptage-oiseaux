@@ -54,6 +54,7 @@ Each step was driven by a test result, not by taste. Keep this history in mind b
 | 14 | Owner's design review (first) | Default-looking type and colours, icon-only tools, a phone column stretched on laptops, a drawn example flock | New design system (Fraunces, Atkinson Hyperlegible Next, JetBrains Mono; lagoon ink, coral, sun), labelled photo tools with tooltips, a two-pane layout from 900 px with keyboard shortcuts, a real pelican photo with 36 hand-placed positions as the guided example, missed birds ringed at the end, and Wolof as a third language |
 | 15 | Owner's design review (second): "looks default" | Serif headlines, monospace capitals and identical shadowed cards read as a template; on a phone the banner photo pushed the work below the fold | Design system v3: Atkinson + condensed Archivo, silt and lagoon palette, grouped rows, masthead instead of a banner on phones, underline tabs, ruled tables |
 | 16 | Owner's review: "Count by hand is done in a notebook" | A +1 clicker duplicated the notebook and invited double counts (notebook and app) | The clicker became "Reporter le carnet": type the notebook number of a flock with no usable photo |
+| 17 | Owner's ask: suggest species automatically; photos at Djoudj are side views from boats, not aerial | On mixed photos of real birds (test/species_bench), a per-photo species rule left 5% of suggestions wrong from above but 36% on side views with one bird size; sizing birds by their height (a near and a far size box) brought it to 11%, and to 1.8% above a 0.3 confidence margin | `suggestSpecies` in engine.js; a far size box; a tap on another species' dot renames it; "Trier les espèces" with sure (solid ring, one tap) and to-check (dashed) suggestions; `species_from` provenance; a cloud species model with its own gate (`backend/train_species.py`) |
 
 ## 4b. The team version (December 2026)
 
@@ -164,6 +165,8 @@ Send screen shows progress <---------------- status.json on GitHub Pages <-- gat
 
 ### Other screens
 
+- **Species sorting (count first, name second):** dot every bird, name a few of each species (a tap on a dot of another species renames it to the chosen species; it never adds a second dot), then "Trier les espèces". `suggestSpecies` (engine.js) proposes a species for each dot from the bird's own colour, brightness and shape, one robust centre per species, a confidence margin and two refinement rounds. It needs 3 named birds per species. Margin 0.3 or more = "sûre" (solid ring, accepted in one tap); 0.12 to 0.3 = "à vérifier" (dashed ring). It only renames dots a person placed, so it is allowed in the learning period. Accepted dots carry `p[3] = "s"` and the session saves `sp_from`, so suggestions never train the models.
+- **Side views:** after the size box, the size step offers a second box on a far bird (`V.sizeBox2`); `birdRAt(x, y)` then interpolates the bird radius by height, used for taps and species features. The guided example (top-down photo) skips this question.
 - **Tally ("Reporter le carnet"):** the eye count lives in the field notebook, so the app never counts by hand. This screen only types in the notebook number of a flock with no usable photo (lone bird, in flight, too far, blurred), so it reaches the IWC sheet; an "estimate" tick gives QUALITY −1. A photographed flock's notebook number goes in the Carnet column of the check step, never here. Source stays `tally`; screens label it "carnet" / "Sans photo".
 - **Records:** grouped by site and day; a tap edits species, count or quality.
 - **Send:** status (not set up, waiting, sending, all sent), a learning-progress card from `status.json`, the IWC sheet, and "other formats" (CSV, photos and dots zip, JSON backup, import).
@@ -210,13 +213,13 @@ Design system v3 (26 December 2026), "an instrument, not an app". The full ratio
 `{id, at, sp, count, quality, source: photo|block|tally, photoId, eye, by, v: {site, code, date, parent, region, isNew, lat, lon, method, countType, coverage, water, ice, tidal, weather, disturbed, part}}`
 
 **Photo session** (IndexedDB database `flock`, store `photos`, key = session id; one session = one photo, one or more species):
-`{blob (JPEG), w, h, species: [code, ...], colors: {code: "#rrggbb"}, counts: {code: n}, pts: [[x, y, code]], labels, eye, zone, sample, at, site, date, mode: label|assist, labeller, complete: {type: grid|zone|image, rects}, srcHash (SHA-256 of the original file), origW, origH, secs, birdArea}`. Coordinates are in working pixels; multiply by `origW / w` for original pixels (`ramp.py` does this). One record is saved per species, all with the same `photoId`.
+`{blob (JPEG), w, h, species: [code, ...], sp_from: [h|s, ...] or null (who named each dot's species: a person, or an accepted suggestion), sizeBox2 (far size box, side views), colors: {code: "#rrggbb"}, counts: {code: n}, pts: [[x, y, code]], labels, eye, zone, sample, at, site, date, mode: label|assist, labeller, complete: {type: grid|zone|image, rects}, srcHash (SHA-256 of the original file), origW, origH, secs, birdArea}`. Coordinates are in working pixels; multiply by `origW / w` for original pixels (`ramp.py` does this). One record is saved per species, all with the same `photoId`.
 
 **Upload** (version 4, team server; every request carries `X-Token`): for a session, first `POST <server>/photo?name=session_<id>&day=<YYYY-MM-DD>&sector=<id>` with the JPEG as an untyped blob (stored in KV at `photos/<day>/<sector>/<code>/session_<id>.jpg`), then `POST <server>/upload` with `Content-Type: text/plain` and `{kind: "session", id, meta, records, visit, sector, app: "flock-count", version: 4, phone, sent}`; a hand count is only the second request with `{kind: "record", record, ...}`; a deletion is `{kind: "delete", id}`. Sessions and records go to D1 (`sessions`, `records`); each dot's tap time is kept as `meta.pt_t`. Each must answer `{"ok": true}`, or the item stays in the queue (401 signs the phone out and keeps the queue; 409 keeps the item and moves on). Version 3 payloads are still accepted. The learning run reads with the read key: `{action: list|get|delete|export, key}` on `POST /`.
 
 **Export zip and inbox conversion (`fetch_inbox.py`):**
 - `photos.csv`: image, site, date, labeller, mode, complete, src_sha256, eye_count, dots, seconds, width, height, orig_width, orig_height, bird_px (plus phone)
-- `points.csv`: image, x, y, species_code, species_name, labeller, mode, t_ms
+- `points.csv`: image, x, y, species_code, species_name, labeller, mode, t_ms, species_from (h or s)
 - `regions_complete.csv`: image, x, y, w, h
 - `records.csv`, from the inbox only: hand counts
 
@@ -239,6 +242,7 @@ SITECODE\*\*, SITENAME\*\*, DAY\*, MONTH\*, YEAR\*, SPECIESCODE\*\*, SPECIESNAME
 - `gate` checks the data gate, the stop rule, and, with `--report`, the model gate. `--github-output` writes `data_ready`, `model_ready` and `stop`.
 - `status` writes `status.json` (with inbox storage from `backend/state/storage.json`).
 - `optimize` (`backend/optimize.py`, see `docs/optimization.md`): `grid` fits the grid estimate's error against share and flock size on fully dotted photos and solves the share-versus-time allocation; `review` picks next week's double-dotted photos with an integer programme under a minutes budget (the list names labellers, so it is a workflow artifact, never a commit); `cutoff` tunes the detector's score cut-off on validation only, per density band only when it wins on held-out site-days. `all` runs the first two and writes `dist/plan.json`.
+- `train_species.py` trains a linear species model on the phone's own features (computed by `species_features.js`, which runs engine.js under node) from dots a person named only (`species_from = h`). It scores on the frozen test site-days and picks, on validation, the confidence giving at least 95% precision per species. A species is ready only with 200 named training dots from 5 photos and 95% precision on 50 test dots. Writes `dist/species_model.json` (a few kilobytes) and `backend/state/species_report.json`. Putting it on the phones stays a human decision; the app does not load it yet.
 - `learn.yml` (Mondays and Thursdays 03:17 UTC; twice a week keeps the `incoming/` cache in use, since GitHub drops caches unused for 7 days):
   1. restore `incoming/`, fetch through the inbox (secret `INBOX_READ_KEY`; the address comes from `config.json`) and prune old photos if the inbox is nearly full. With no inbox or key yet, it fetches nothing and still writes a "collecting" status;
   2. merge, agree, split (persist `splits.json`);
@@ -269,11 +273,14 @@ python3 test/team_test.py     # team server under wrangler dev: roles, passcodes
 python3 test/team_ui_test.py  # ranger phone, captain and admin laptop: sign-in, team views, double counts, absolute sheet totals
 python3 test/multispecies_test.py # several species on one photo, IWC rows per species
 python3 test/mask_test.py     # overlap tool: greyed part refuses dots and leaves the total
+python3 test/species_suggest_test.py # side view, three species: far size box, tap renames, sure suggestions right, provenance saved
+python3 backend/test_species.py # species model on made-up photos: named dots only, frozen test, rare species never ready
+# test/species_bench/ measures suggestSpecies on real birds of four studies (needs weecology/BirdDetector figures; see its README)
 # SHOT_LANG=en before ui_walk, team_ui_test, multispecies_test or mask_test writes English screenshots to ui_en/ and ui_team_en/
 # (used for the English copy of the field guide; team_ui_test then reports its French-wording checks as failures, which is expected)
 ```
 
-**Before any pull request:** rebuild, then run `team_test.py`, `team_ui_test.py`, `multispecies_test.py`, `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `backend/test_ramp.py` and `backend/test_optimize.py`. All must pass with no page errors.
+**Before any pull request:** rebuild, then run `team_test.py`, `team_ui_test.py`, `multispecies_test.py`, `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `species_suggest_test.py`, `backend/test_ramp.py`, `backend/test_optimize.py` and `backend/test_species.py`. All must pass with no page errors.
 
 ## 11. Rules that must not be broken
 
@@ -301,6 +308,8 @@ python3 test/mask_test.py     # overlap tool: greyed part refuses dots and leave
   3. Report two-person disagreement by flock density, since clumps are where it concentrates.
   4. Done (team version): combined IWC sheets by sector or for the park, from the server.
   5. Add a species-mix field per flock (the ranger's field estimate), so a photo total can be split by species.
+  6. Species suggestions on real Djoudj side views: measure on photos dotted by two people before trusting the 0.3 margin; then, once `species_model.json` has ready species and a human agrees, use it to pre-sort photos where fewer than 3 birds per species are named.
+  7. A stronger cloud species model for side views: BioCLIP embeddings of bird crops (runs on CPU in the workflow), kept server-side as a second opinion in review until it beats the linear model on the frozen test.
 
 ## 13. Glossary
 

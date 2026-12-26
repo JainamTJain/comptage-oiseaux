@@ -47,12 +47,14 @@ You need a free GitHub account and a free Cloudflare account. No credit card any
 3. *Actions > publish-app > Run workflow*. Your app is now at `https://<your-name>.github.io/comptage-oiseaux/`.
 4. Optional: edit `species.json` or the frequent-species list (`DJOUDJ` in `src/app.html`) for your region; the build runs by itself on every change.
 
-**Step 2. Your inbox (Cloudflare, 10 minutes, all in the dashboard)**
-1. *Storage & databases > Workers KV > Create*: name it `comptage-inbox`.
-2. *Workers & Pages > Create > Start with Hello World*: name it `comptage-inbox`, *Deploy*.
-3. *Settings > Bindings > Add binding > KV namespace*: variable name `INBOX`, namespace `comptage-inbox`.
-4. *Edit code*: replace everything with [`backend/cloudflare/worker.js`](backend/cloudflare/worker.js), *Deploy*.
-5. Open `https://comptage-inbox.<your-subdomain>.workers.dev/setup` once. It shows a **read key**, one time only.
+**Step 2. Your server (Cloudflare, 15 minutes, all in the dashboard)**
+1. *Storage & databases > Workers KV > Create*: name it `comptage-inbox` (photos).
+2. *Storage & databases > D1 > Create*: name it `comptage-db` (accounts and results). In its *Console*, run [`backend/cloudflare/schema.sql`](backend/cloudflare/schema.sql) (paste it as one line).
+3. *Workers & Pages > Create > Start with Hello World*: name it `comptage-inbox`, *Deploy*.
+4. *Settings > Bindings*: add a KV namespace binding `INBOX` to `comptage-inbox`, and a D1 database binding `DB` to `comptage-db`.
+5. *Edit code*: replace everything with [`backend/cloudflare/worker.js`](backend/cloudflare/worker.js), *Deploy*.
+6. Right away, open `https://comptage-inbox.<your-subdomain>.workers.dev/setup-admin` once. It creates the first administrator, `ADM-01`, and shows its temporary passcode, one time only. Sign in with it in the app and choose your own passcode. Then create the other accounts from the app (*Équipe > Personnes*).
+7. Open `…/setup` once. It shows a **read key** for the learning run, one time only.
 
 **Step 3. Connect them (5 minutes)**
 1. In your fork: *Settings > Secrets and variables > Actions > New secret*, name `INBOX_READ_KEY`, paste the key.
@@ -60,7 +62,7 @@ You need a free GitHub account and a free Cloudflare account. No credit card any
 3. *Actions > weekly-learning > Run workflow* once. It should end green.
 
 **Step 4. Phones**
-Open your app link on each phone, add it to the home screen, do the guided example, and check one save in airplane mode: the *Envoyer* screen shows it waiting, then sent when signal returns.
+Open your app link on each phone, add it to the home screen, do the guided example, sign in with the code and temporary passcode you created, and check one save in airplane mode: the *Envoyer* screen shows it waiting, then sent when signal returns. Without an account the app runs in try mode: everything works on the phone and nothing is sent. The field manual for Djoudj (French) walks through every step.
 
 What it costs and where the limits are:
 

@@ -125,3 +125,7 @@ New or changed keys, not yet checked by a native speaker. French is the source. 
 | `tooMany` | `Nataal bii am na lu ëpp 50 000 tomb. Xàjjale ko ci ay nataal.` | *xàjjale* = split, unsourced |
 | `s1P`, `s5P`, `promise`, `s7P`, `nothing` | see wo.json | changed for several species on one photo |
 | help photo, mixed species and missed tap | see wo.json | the old "save, then another species" path is gone |
+
+## Team version strings (December 2026)
+
+The new team strings in `src/team.js` (sign-in, passcodes, team views, double counts, sectors) have no Wolof drafts yet and fall back to French. They need a native speaker before Wolof is offered for the team screens.

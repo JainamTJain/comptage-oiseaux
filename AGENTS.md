@@ -53,6 +53,21 @@ Each step was driven by a test result, not by taste. Keep this history in mind b
 | 13 | Owner's review of the inbox | A Drive script runs under one person's Google account and can read that whole Drive; handing over means handing over an account | **Cloudflare Worker + Workers KV** on a project account: free with hard limits, no card, members can be invited. Photos sent as raw bytes (the free plan allows 10 ms of CPU per request, too little to decode base64), dots as JSON. Above 750 MB the learning run prunes the oldest photos it holds a copy of; dots are never pruned. Tested with the real Worker under `wrangler dev` |
 | 14 | Owner's design review | Default-looking type and colours, icon-only tools, a phone column stretched on laptops, a drawn example flock | New design system (Fraunces, Atkinson Hyperlegible Next, JetBrains Mono; lagoon ink, coral, sun), labelled photo tools with tooltips, a two-pane layout from 900 px with keyboard shortcuts, a real pelican photo with 36 hand-placed positions as the guided example, missed birds ringed at the end, and Wolof as a third language |
 
+## 4b. The team version (December 2026)
+
+Gabin's meeting on 26 December 2026 asked for: more confidence in results, several species per photo (2 to 5 typical, more than 60 species in the park), seven sectors with teams per sector, a different view for the colonel, captains and Wetlands, passcodes managed by the hierarchy, and a gradual move from hand counts. The full spec is [`docs/team-version-spec.md`](docs/team-version-spec.md). What was built:
+
+- **Accounts in Cloudflare D1** (`comptage-db`, binding `DB`; schema `backend/cloudflare/schema.sql`). Four roles: `admin` (Gabin, Jainam), `colonel` (whole park), `captain` (one sector), `ranger` (own work). Codes are managed down the chain: admin creates anyone; colonel creates, resets, disables and moves captains and rangers; captain only resets rangers of his sector.
+- **Passcodes:** PBKDF2-SHA256, 10,000 iterations, 16-byte salt; a temporary 6-digit passcode (no modulo bias) with `must_change`; 5 wrong tries lock the code for 15 minutes; 30-day tokens stored as SHA-256 and sent as `X-Token`. A passcode change or reset ends the person's other sessions. `GET /setup-admin` creates `ADM-01` once.
+- **Try mode:** without a token nothing is accepted; the public app works fully on the phone and sends nothing.
+- **Writes stay in the writer's sector:** rangers and captains always write into their own sector whatever the phone sends (`writeSector`); colonels and admins may name any active sector. An id already owned by another code returns 409; the phone keeps that item and moves on.
+- **Several species per photo** (Cursor, PR #4): species bar, Okabe-Ito colours plus a number mark, erase only the active species, one record per species with the same `photoId`, `DOT_MAX` 50,000, at most 10 species.
+- **Team views** (`src/team.js`): ranger *Mon travail*; captain and colonel *Équipe*, *Résultats*, *Personnes*; admin adds *Secteurs* and *Journal*. Possible double counts (same sector, species, day, different people, within 60 minutes of the group's first entry) are reviewed once and stored in D1 (`records.excluded`), so every manager sees the same sheets. IWC sheets by sector (site = park site + sector name, code = sector site code, new site when it has none) or for the park.
+- **Deleting on the phone** after sending sends `{kind: "delete", id}`; the server excludes the record (author only, logged).
+- **A resend without dots** (photo unreadable on the phone) never erases dots already stored; the phone keeps the item and retries the photo up to 10 times.
+- **Cross-check:** Cursor reviewed the server and UI twice (5 must-fix, then 1 more); all fixed with tests.
+- **Field manual (French):** "Comptage Djoudj : guide de terrain et d'intégration", kept by the project leads, covering installation, accounts, each role's view, a census day minute by minute, error checks, cross-checking against hand counts, and the four-phase adoption plan with gates.
+
 ## 5. Decisions that are settled (change only with new evidence)
 
 1. **Learning period on by default.** No tool dots shown; the ranger dots every bird. Reason: anchoring, plus complete labels (iteration 6 and 7).
@@ -191,7 +206,7 @@ Every visible string lives in `T.fr` and `T.en` (in `app.html`) and `T.wo` (from
 **Photo session** (IndexedDB database `flock`, store `photos`, key = session id; one session = one photo, one or more species):
 `{blob (JPEG), w, h, species: [code, ...], colors: {code: "#rrggbb"}, counts: {code: n}, pts: [[x, y, code]], labels, eye, zone, sample, at, site, date, mode: label|assist, labeller, complete: {type: grid|zone|image, rects}, srcHash (SHA-256 of the original file), origW, origH, secs, birdArea}`. Coordinates are in working pixels; multiply by `origW / w` for original pixels (`ramp.py` does this). One record is saved per species, all with the same `photoId`.
 
-**Upload** (version 4; the inbox still stores the JSON as sent): for a session, first `POST <inbox>/photo?app=flock-count&name=session_<id>&day=<YYYY-MM-DD>` with the JPEG as an untyped blob, then `POST <inbox>` with `Content-Type: text/plain` and `{kind: "session", id, meta, records, visit, app: "flock-count", version: 4, phone, sent}`; a hand count is only the second request with `{kind: "record", record, ...}`. Both are CORS-simple (no pre-check). Each must answer `{"ok": true}`, or the item stays in the queue. KV keys: `<day>/session_<id>.jpg`, `<day>/session_<id>.json`, `<day>/record_<id>.json`, plus `_cfg/readkey`.
+**Upload** (version 4, team server; every request carries `X-Token`): for a session, first `POST <server>/photo?name=session_<id>&day=<YYYY-MM-DD>&sector=<id>` with the JPEG as an untyped blob (stored in KV at `photos/<day>/<sector>/<code>/session_<id>.jpg`), then `POST <server>/upload` with `Content-Type: text/plain` and `{kind: "session", id, meta, records, visit, sector, app: "flock-count", version: 4, phone, sent}`; a hand count is only the second request with `{kind: "record", record, ...}`; a deletion is `{kind: "delete", id}`. Sessions and records go to D1 (`sessions`, `records`); each dot's tap time is kept as `meta.pt_t`. Each must answer `{"ok": true}`, or the item stays in the queue (401 signs the phone out and keeps the queue; 409 keeps the item and moves on). Version 3 payloads are still accepted. The learning run reads with the read key: `{action: list|get|delete|export, key}` on `POST /`.
 
 **Export zip and inbox conversion (`fetch_inbox.py`):**
 - `photos.csv`: image, site, date, labeller, mode, complete, src_sha256, eye_count, dots, seconds, width, height, orig_width, orig_height, bird_px (plus phone)
@@ -244,11 +259,12 @@ python3 test/clump_test.py   # touching birds: every head tapped at auto zoom mu
 python3 test/loupe_test.py   # press-and-hold magnifier places a dot and does not pan
 (cd backend && python3 test_ramp.py)  # back office on planted errors; must recover the miss rates (run from backend/)
 python3 backend/test_optimize.py # optimisation layer: 29 checks on planted answers, about 5 s
+python3 test/team_test.py     # team server under wrangler dev: roles, passcodes, lockout, sectors, 409s, exclusions, deletions (all must pass)
+python3 test/team_ui_test.py  # ranger phone, captain and admin laptop: sign-in, team views, double counts, absolute sheet totals
+python3 test/multispecies_test.py # several species on one photo, IWC rows per species
 ```
 
-`test/sim_real.py`, `test/runner.py`, `test/transfer_test.py` and `test/sampling_mc.py` need the BirdDetector and MDBA labelled data, which is not in the repository. Run them from a folder that holds `gt.json`, `clean/` and `real/`.
-
-**Before any pull request:** rebuild, then run `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `backend/test_ramp.py` and `backend/test_optimize.py`. All must pass with no page errors.
+**Before any pull request:** rebuild, then run `team_test.py`, `team_ui_test.py`, `multispecies_test.py`, `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `backend/test_ramp.py` and `backend/test_optimize.py`. All must pass with no page errors.
 
 ## 11. Rules that must not be broken
 
@@ -274,7 +290,7 @@ python3 backend/test_optimize.py # optimisation layer: 29 checks on planted answ
   1. Add ONNX Runtime Web to the app (bundled, offline) to run the champion model when the learning period is switched off. Show its dots only on half of new photos (the other half stays dotted from scratch for honest scoring), and record the model version on every record.
   2. Add a "whole flock in photo" tick, so the eye-to-dots conversion uses only photos that cover the whole flock (it currently uses `complete == image` as a stand-in).
   3. Report two-person disagreement by flock density, since clumps are where it concentrates.
-  4. Build a combined IWC sheet across phones from the inbox data (today a sector lead imports JSON backups).
+  4. Done (team version): combined IWC sheets by sector or for the park, from the server.
   5. Add a species-mix field per flock (the ranger's field estimate), so a photo total can be split by species.
 
 ## 13. Glossary

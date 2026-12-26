@@ -399,6 +399,47 @@ details.more[open] summary::after{content:"\2212"}
 
 .tm-move{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;max-width:130px}
 
+/* team version, second pass */
+.tm-filter label{min-width:0}
+.tm-filter input,.tm-filter select{width:100%;min-width:0}
+.tm-trybar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff8e1;border:1px solid #f0d58a;border-radius:var(--r);padding:12px 14px;margin:0 0 10px}
+.tm-trybar .tm-tryd{width:10px;height:10px;border-radius:50%;background:var(--sun);flex:none}
+.tm-trybar .t{flex:1;min-width:0}
+.tm-trybar .t b{display:block;font-size:16px}
+.tm-trybar .t span{display:block;font-size:15px;color:var(--mute)}
+.tm-trybar .tm-trygo{flex:none;font:600 15px/1 var(--body,inherit);color:var(--brand);border:1.5px solid var(--brand);border-radius:20px;padding:10px 14px}
+.tm-others{margin-top:8px;color:var(--warn)}
+.eyes{margin-top:10px;display:grid;gap:8px}
+.eyes .eyesH{font-weight:700;font-size:15px}
+.eyes small{color:var(--mute);font-size:15px}
+.eyeRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.eyeRow>span{display:flex;align-items:center;gap:8px;min-width:0}
+.eyeRow .mk{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font:500 14px/1 var(--mono);flex:none}
+.eyeRow input{width:110px;flex:none;height:44px;font-size:17px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}
+.tm-cmpsum{display:grid;gap:6px;margin-bottom:10px}
+.tm-cmpsum span{color:var(--mute);font-size:15px}
+.tm-cmpbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.tm-cmpbar i{display:block;height:100%;background:#18a37a}
+.tm-tag{display:inline-block;font:500 13px/1 var(--mono);padding:6px 8px;border-radius:6px;white-space:nowrap}
+.tm-tag.ok{background:#dff3ea;color:#0e6b4f}
+.tm-tag.look{background:#fdecd8;color:#8a4a0b}
+.tm-ready{margin:0 0 10px}
+/* check step: species, total, notebook count on one row */
+.ckhead,.ckrow{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;gap:10px;align-items:center}
+.ckhead{margin-top:10px;font:500 13px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.ckhead span:nth-child(2){text-align:right}
+.cklist{display:grid}
+.ckrow{padding:8px 0;border-bottom:1px solid var(--line)}
+.ckrow:last-child{border-bottom:0}
+.ckname{display:flex;align-items:center;gap:8px;min-width:0}
+.ckname>span:last-child{min-width:0}
+.ckname small{display:block;color:var(--mute);font-size:14px}
+.ckrow .mk{display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;font:500 15px/1 var(--mono);flex:none}
+.ckrow b{text-align:right;font:600 20px/1 var(--display)}
+.ckrow input{width:96px;height:44px;font-size:17px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}
+.ckhelp{margin:8px 0 0;font-size:15px;color:var(--mute);line-height:1.4}
+.tm-trybar .tm-tryd{align-self:flex-start;margin-top:7px}
+
 </style>
 </head>
 <body>
@@ -669,7 +710,7 @@ s2H:"Encadrez un seul oiseau", s2P:"Écartez deux doigts pour zoomer sur le grou
 s3H:"Combien d'oiseaux à peu près ?", few:"Moins de 300", fewD:"Je pointe chaque oiseau", many:"Plus de 300", manyD:"Je pointe dans des carrés, l'outil calcule le total",
 s4H:"Tracez le contour du groupe", s4P:"Faites glisser le doigt autour de tout le groupe. Des carrés jaunes vont apparaître.",
 s5H:"Touchez chaque oiseau", s5Hsq:"Touchez chaque oiseau dans les carrés jaunes", s5P:"Un point par oiseau, sur la tête. Doigt immobile : une loupe pour viser. Touchez une pastille pour changer d'espèce. Un toucher n'efface un point que s'il est de l'espèce en cours.", s5Pa:"L'outil a placé des points. Touchez un oiseau oublié pour l'ajouter, un point faux pour l'effacer, puis ↻.", finished:"J'ai fini", recount:"↻ Recompter",
-s6H:"Vérifiez et enregistrez", dotsL:"Points posés", estL:"Total estimé", eyeL:"Votre comptage au carnet (facultatif)", eyeD:"Le nombre noté sur le terrain, avant de pointer. Il ne sert qu'à comparer.", promise:"J'ai pointé chaque oiseau de chaque espèce {where}", whereSq:"dans les carrés", whereAll:"de la photo", save:"Enregistrer", back:"Retour",
+s6H:"Vérifiez et enregistrez", dotsL:"Points posés", estL:"Total estimé", eyeL:"Votre comptage au carnet (facultatif)", ckTotal:"Total", ckEye:"Carnet", listD1:"1 relevé aujourd'hui", eyeD:"Carnet : le nombre noté sur le terrain, avant de pointer, si vous l'avez. Il ne s'ajoute pas au total : il sert seulement à comparer.", promise:"J'ai pointé chaque oiseau de chaque espèce {where}", whereSq:"dans les carrés", whereAll:"de la photo", save:"Enregistrer", back:"Retour",
 s7H:"Enregistré", s7P:"{list}", another:"Autre espèce sur cette photo", newPhoto:"Nouvelle photo", home:"Accueil",
 addSp:"+ espèce", spBar:"Espèces de cette photo", spMax:"Dix espèces au plus sur une photo.", tooMany:"Cette photo a plus de 50 000 points. Découpez-la en plusieurs photos.",
 tutTap:"Touchez 5 oiseaux", tutTapP:"Touchez la tête de chaque oiseau. Un point orange apparaît. ({n} sur 5)", tutDel:"Effacez un point", tutDelP:"Touchez un des points orange : il disparaît. C'est ainsi qu'on corrige une erreur.", tutZoom:"Les oiseaux collés : la loupe", tutZoomP:"Là où les oiseaux se touchent, maintenez le doigt immobile : une loupe apparaît, visez la tête avec la croix, levez le doigt. Pointez tous les oiseaux, puis touchez J'ai fini.",
@@ -709,7 +750,7 @@ s2H:"Box a single bird", s2P:"Spread two fingers to zoom on the flock, then drag
 s3H:"About how many birds?", few:"Fewer than 300", fewD:"I dot every bird", many:"More than 300", manyD:"I dot inside squares, the tool works out the total",
 s4H:"Draw around the flock", s4P:"Drag your finger around the whole flock. Yellow squares will appear.",
 s5H:"Tap every bird", s5Hsq:"Tap every bird inside the yellow squares", s5P:"One dot per bird, on the head. Hold your finger still for a magnifier to aim. Tap a chip to change species. A tap removes a dot only if it belongs to the species in use.", s5Pa:"The tool placed dots. Tap a missed bird to add it, a wrong dot to remove it, then ↻.", finished:"I'm done", recount:"↻ Recount",
-s6H:"Check and save", dotsL:"Dots placed", estL:"Estimated total", eyeL:"Your field notebook count (optional)", eyeD:"The number written in the field, before dotting. Only used for comparison.", promise:"I dotted every bird of every species {where}", whereSq:"inside the squares", whereAll:"in the photo", save:"Save", back:"Back",
+s6H:"Check and save", dotsL:"Dots placed", estL:"Estimated total", eyeL:"Your field notebook count (optional)", ckTotal:"Total", ckEye:"Notebook", listD1:"1 record today", eyeD:"Notebook: the number written in the field, before dotting, if you have it. It is not added to the total: it is only used to compare.", promise:"I dotted every bird of every species {where}", whereSq:"inside the squares", whereAll:"in the photo", save:"Save", back:"Back",
 s7H:"Saved", s7P:"{list}", another:"Another species in this photo", newPhoto:"New photo", home:"Home",
 addSp:"+ species", spBar:"Species in this photo", spMax:"At most ten species on one photo.", tooMany:"This photo has more than 50,000 dots. Split it into several photos.",
 tutTap:"Tap 5 birds", tutTapP:"Tap the head of each bird. An orange dot appears. ({n} of 5)", tutDel:"Remove a dot", tutDelP:"Tap one of the orange dots: it disappears. That is how you fix a mistake.", tutZoom:"Touching birds: the magnifier", tutZoomP:"Where birds touch, hold your finger still: a magnifier appears, aim at the head with the cross, lift your finger. Dot every bird, then tap I'm done.",
@@ -1074,8 +1115,18 @@ let AUTH = JSON.parse(ls("flock.auth") || "null");      // {token, user:{code,na
 const PREFS = Object.assign({ name:"", lab:true, onboarded:false, upload:"", uploadSet:false, gridF:0.15, lastSent:null }, JSON.parse(ls("flock.prefs") || "{}"));
 if (!PREFS.uploadSet) PREFS.upload = CONFIG.upload_url || "";     // follow config.json (and its updates) unless someone typed an address in Settings
 let QUEUE = JSON.parse(ls("flock.queue") || "[]");       // photo sessions and records not yet sent
-let MISS = JSON.parse(ls("flock.miss") || "{}");   // queued photos whose storage could not be read, and how often
-const persist = () => { ls("flock.visit", JSON.stringify(VISIT)); ls("flock.records", JSON.stringify(RECORDS)); ls("flock.recent", JSON.stringify(RECENT)); ls("flock.active", ACTIVE); ls("flock.prefs", JSON.stringify(PREFS)); ls("flock.queue", JSON.stringify(QUEUE)); };
+let MISS = JSON.parse(ls("flock.miss") || "{}");
+let QOWN = JSON.parse(ls("flock.qown") || "{}");   // queued item -> code of the account that made it (one phone, several agents)   // queued photos whose storage could not be read, and how often
+const persist = () => { ls("flock.visit", JSON.stringify(VISIT)); ls("flock.records", JSON.stringify(RECORDS)); ls("flock.recent", JSON.stringify(RECENT)); ls("flock.active", ACTIVE); ls("flock.prefs", JSON.stringify(PREFS)); ls("flock.queue", JSON.stringify(QUEUE)); tagQueue(); };
+function tagQueue(){
+  const me = typeof AUTH !== "undefined" && AUTH && AUTH.user && AUTH.user.code;
+  let changed = false;
+  for (const id of QUEUE) if (!QOWN[id] && me){ QOWN[id] = me; changed = true; }
+  for (const id in QOWN) if (!QUEUE.includes(id)){ delete QOWN[id]; changed = true; }
+  if (changed) ls("flock.qown", JSON.stringify(QOWN));
+}
+/* items this account may send now; the rest wait for their author to sign in on this phone */
+const mineQueue = () => { const me = AUTH && AUTH.user && AUTH.user.code; return QUEUE.filter(id => !QOWN[id] || QOWN[id] === me); };
 /* photos live in IndexedDB (too big for localStorage) */
 const DB = (() => {
   let dbp = null; const mem = new Map();
@@ -1477,8 +1528,8 @@ function renderHome(){
   $("#todaySite").textContent = VISIT.site || t("chooseSite");
   $("#todayWho").textContent = PREFS.name ? t("dotsBy", { n:PREFS.name }) : "";
   const n = RECORDS.filter(r => r.v.date === VISIT.date).length;
-  $("#tListD").textContent = n ? t("listD", { n }) : t("listD0"); $("#listBadge").textContent = RECORDS.length; $("#listBadge").style.display = RECORDS.length ? "" : "none";
-  const q = QUEUE.length; const sb = $("#sendBadge");
+  $("#tListD").textContent = n ? (n === 1 ? t("listD1") : t("listD", { n })) : t("listD0"); $("#listBadge").textContent = RECORDS.length; $("#listBadge").style.display = RECORDS.length ? "" : "none";
+  const q = AUTH && !AUTH.user.must_change ? mineQueue().length : QUEUE.length; const sb = $("#sendBadge");
   $("#tSendD").textContent = !PREFS.upload ? t("sendDoff") : q ? t("sendDwait", { n:q }) : t("sendDok");
   sb.style.display = q ? "" : "none"; sb.textContent = q; sb.className = "badge alert";
 }
@@ -1683,7 +1734,7 @@ async function loadImage(src, truth, srcHash){
   const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently:true }); x.drawImage(img, 0, 0, W, H);
   Object.assign(V, { img:c, W, H, data:x.getImageData(0, 0, W, H).data, pts:[], labels:[], cache:null, zone:null, sample:null, birdArea:0, sizeBox:null, undo:[], truth:truth || 0, photoId:uid(), t0:Date.now(), userZoom:false, srcHash:srcHash || null, origW:img.naturalWidth, origH:img.naturalHeight, tutRings:null, species:[ACTIVE] });
   $("#photoEmpty").style.display = "none"; $("#photoWork").style.display = "flex";
-  Object.assign(F, { many:false, promise:false, savedN:0 });
+  Object.assign(F, { many:false, promise:false, savedN:0, eyes:{} });
   requestAnimationFrame(() => { sizeCanvas(); fit(); });
   setStep("species");
 }
@@ -1751,17 +1802,19 @@ function renderStep(){
     $("#stDone").onclick = () => F.tut ? tutFinish() : setStep("check");
   } else if (F.step === "check"){
     const where = t(V.sample ? "whereSq" : "whereAll");
+    // one row per species: its total from the dots, and beside it the notebook count written in the field (optional)
     const rows = photoSpecies().map(code => {
-      const e = estimateOf(code), dots = countOf(code), col = spColor(code);
-      const extra = e ? `<div class="sumrow"><span class="mute">${t("estOf", { n:e.n, p:e.pct })}</span><span></span></div>` : "";
-      return `<div class="sumrow"><span><span class="mk" style="display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;background:${col};color:${inkOn(col)};font:500 15px/1 var(--mono);margin-right:8px">${spMark(code)}</span>${esc(spName(code))}</span><b class="num">${fmt(e ? e.est : dots)}</b></div>${extra}`;
+      const e = estimateOf(code), dots = countOf(code), col = spColor(code), v = F.eyes && F.eyes[code] != null ? F.eyes[code] : "";
+      return `<div class="ckrow"><span class="ckname"><span class="mk" style="background:${col};color:${inkOn(col)}">${spMark(code)}</span><span>${esc(spName(code))}${e ? `<small>${t("estOf", { n:e.n, p:e.pct })}</small>` : ""}</span></span><b class="num">${fmt(e ? e.est : dots)}</b><input type="number" inputmode="numeric" min="0" class="eyeIn" data-sp="${esc(code)}" value="${v}" aria-label="${esc(t("eyeL"))} ${esc(spName(code))}"></div>`;
     }).join("");
     card.innerHTML = `${k}<h3>${t("s6H")}</h3>
-      <div style="margin-top:8px">${rows}</div>
-      <label class="field" style="margin:8px 0 0"><span>${t("eyeL")}</span><input type="number" inputmode="numeric" id="eyeIn"><small>${t("eyeD")}</small></label>
+      <div class="ckhead"><span></span><span>${t("ckTotal")}</span><span>${t("ckEye")}</span></div>
+      <div class="cklist">${rows}</div>
+      <p class="ckhelp">${t("eyeD")}</p>
       ${PREFS.lab ? `<button class="check ${F.promise ? "on" : ""}" id="stPromise"><i></i><span>${t("promise", { where })}</span></button>` : ""}
       <div class="two" style="margin-top:12px"><button class="btn line" id="stBack">${t("back")}</button><button class="btn primary" id="stSave">${t("save")}</button></div>`;
     if ($("#stPromise")) $("#stPromise").onclick = () => { F.promise = !F.promise; $("#stPromise").classList.toggle("on", F.promise); };
+    card.querySelectorAll(".eyeIn").forEach(i => i.oninput = () => { F.eyes = F.eyes || {}; const n = parseInt(i.value, 10); F.eyes[i.dataset.sp] = n >= 0 ? n : null; });
     $("#stBack").onclick = () => setStep("dot"); $("#stSave").onclick = savePhoto;
   } else if (F.step === "saved"){
     card.innerHTML = `<h3>${t("s7H")}</h3><p>${t("s7P", { list:esc(F.savedList || "") })}</p><div class="acts"><label class="btn primary" for="fileIn">${t("newPhoto")}</label><button class="btn line" id="stHome">${t("home")}</button></div>`;
@@ -1775,20 +1828,21 @@ async function savePhoto(){
   if (V.pts.length > DOT_MAX){ toast(t("tooMany")); return; }
   const codes = photoSpecies().filter(c => speciesCount(c) > 0);
   if (!codes.length){ toast(t("nothing")); return; }
-  const eye = parseInt($("#eyeIn").value, 10);
+  const eyes = {}; document.querySelectorAll(".eyeIn").forEach(i => { const n = parseInt(i.value, 10); if (n >= 0) eyes[i.dataset.sp] = n; });
+  const eye = codes.length && eyes[codes[0]] != null ? eyes[codes[0]] : NaN;     // first species, kept for older readers
   const sid = uid();     // one dotting session = one photo, one or more species
   const counts = {};
-  codes.forEach((code, i) => { const count = speciesCount(code); counts[code] = count; addRecord(code, count, V.sample ? -2 : 0, V.sample ? "block" : "photo", sid, i === 0 ? eye : null); });
+  codes.forEach((code, i) => { const count = speciesCount(code); counts[code] = count; addRecord(code, count, V.sample ? -2 : 0, V.sample ? "block" : "photo", sid, eyes[code] != null ? eyes[code] : null); });
   const jpg = await new Promise(r => V.img.toBlob(r, "image/jpeg", 0.88));
   const colors = {}; codes.forEach(c => { colors[c] = spColor(c); });
   await DB.put(sid, { blob:jpg, w:V.W, h:V.H, species:codes.slice(), colors, counts,
     pts:V.pts.filter(p => codes.includes(p[2])).map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, p[2]]), labels:V.labels,
-    eye:eye >= 0 ? eye : null, zone:V.zone, sample:V.sample, at:new Date().toISOString(), site:VISIT.site, date:VISIT.date, mode:PREFS.lab ? "label" : "assist", labeller:PREFS.name,
+    eye:eye >= 0 ? eye : null, eyes, zone:V.zone, sample:V.sample, at:new Date().toISOString(), site:VISIT.site, date:VISIT.date, mode:PREFS.lab ? "label" : "assist", labeller:PREFS.name,
     complete:PREFS.lab ? completeRegion() : null, srcHash:V.srcHash, origW:V.origW, origH:V.origH, secs:Math.round((Date.now() - V.t0) / 1000), birdArea:V.birdArea || 0 });
   QUEUE.push(sid); persist();
   F.savedN = codes.reduce((a, c) => a + counts[c], 0);
   F.savedList = codes.map(c => `${fmt(counts[c])} ${spName(c)}`).join(", ");
-  setStep("saved"); toast(t("saved"));
+  F.eyes = {}; setStep("saved"); toast(t("saved"));
   sendQueue();
 }
 $("#fileIn").onchange = async e => {
@@ -1994,10 +2048,11 @@ async function sessionPayload(id){
 }
 async function sendQueue(){
   // try mode (no account) or passcode not yet chosen: nothing leaves the phone, the queue waits
-  if (SENDING || !PREFS.upload || !QUEUE.length || !navigator.onLine || !AUTH || AUTH.user.must_change) { if (SCREEN === "send") renderSend(); return; }
+  if (SENDING || !PREFS.upload || !QUEUE.length || (AUTH && !mineQueue().length) || !navigator.onLine || !AUTH || AUTH.user.must_change) { if (SCREEN === "send") renderSend(); return; }
   SENDING = true; SEND_ERR = false; if (SCREEN === "send") renderSend();
   const base = PREFS.upload.replace(/\/+$/, ""), hdr = { "X-Token":AUTH.token };
-  for (const id of QUEUE.slice()){
+  tagQueue();      // items made in try mode now belong to whoever signs in first
+  for (const id of mineQueue()){
     try {
       const body = await sessionPayload(id);
       if (body){
@@ -2030,7 +2085,7 @@ addEventListener("online", sendQueue); setInterval(sendQueue, 5 * 60 * 1000);
 let STATUS = null;    // written every week by the cloud pipeline: how far the learning has got
 async function fetchStatus(){ try { const r = await fetch("status.json", { cache:"no-store" }); if (r.ok){ STATUS = await r.json(); ls("flock.status", JSON.stringify(STATUS)); } } catch(e){ STATUS = JSON.parse(ls("flock.status") || "null"); } }
 function renderSend(){
-  const q = QUEUE.length, el = $("#sendStatus");
+  const q = AUTH && !AUTH.user.must_change ? mineQueue().length : QUEUE.length, el = $("#sendStatus");
   const last = PREFS.lastSent ? new Date(PREFS.lastSent).toLocaleString(FRISH() ? "fr-FR" : "en-GB", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) : "";
   if (!PREFS.upload){ el.className = "status"; el.innerHTML = `<i class="dotc"></i><span><b>${t("stOff")}</b><span>${t("stOffD")}</span></span>`; }
   else if (SENDING){ el.className = "status"; el.innerHTML = `<i class="dotc"></i><span><b>${t("stSending")}</b><span>${t("stWait", { n:q })}</span></span>`; }
@@ -2042,7 +2097,7 @@ function renderSend(){
   $("#learnCard").innerHTML = s && s.dots != null ? `<div class="card" style="margin-top:12px"><b>${t("learnH")}</b><div class="meter"><i style="width:${Math.min(100, Math.round(100 * s.dots / 1000))}%"></i></div><p class="note">${t("learnP", { d:fmt(s.dots), g:esc((s.next && (s.next[LANG] || s.next.fr)) || t("learnG")) })}</p>${s.storage ? `<p class="note" style="margin-top:8px">${t("storeP", { u:fmt(s.storage.used_mb), l:fmt(s.storage.limit_mb) })}${s.storage.pruned_photos ? " " + t("storePruned", { p:fmt(s.storage.pruned_photos) }) : ""}</p>` : ""}</div>` : "";
   renderPreview();
 }
-$("#sendNow").onclick = async () => { if (!PREFS.upload || !QUEUE.length){ if (needRecords()) deliver(await buildXlsx(), fileStem() + ".xlsx"); return; } sendQueue(); };
+$("#sendNow").onclick = async () => { if (!PREFS.upload || !(AUTH ? mineQueue() : QUEUE).length){ if (needRecords()) deliver(await buildXlsx(), fileStem() + ".xlsx"); return; } sendQueue(); };
 
 /* ---------- files ---------- */
 function renderPreview(){ const rows = countRows(); $("#preview").innerHTML = `<table><tr>${HEAD.map(h => `<th>${h}</th>`).join("")}</tr>${rows.slice(0, 50).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`; }
@@ -2105,6 +2160,11 @@ $("#langList").onclick = e => { const b = e.target.closest("[data-lang]"); if (!
 const TEAM = (() => {
   const L = {
     fr: {
+      tmTryShort:"Rien n'est envoyé sans compte.", tmOthersShort:"{n} en attente pour un autre compte", tmOthers:"{n} en attente pour {c} : ce compte doit se connecter sur ce téléphone pour les envoyer.",
+      tmCmpH:"Carnet et outil", tmCmpD:"Pour chaque espèce et chaque secteur, le chiffre du carnet comparé aux points, sur les photos où le chiffre du carnet a été saisi. Concordant : écart de 5 oiseaux au plus sous 50 oiseaux, 10 % au plus au-delà, 15 % pour les carrés.",
+      tmCmpNone:"Aucune photo de cette période n'a de chiffre du carnet. Saisissez-le à l'étape Vérifiez et enregistrez.", tmCmpSum:"{a} lignes concordantes sur {b}", tmCmpBig:"Lignes de 50 oiseaux ou plus : {a} sur {b} concordantes ({p} %). La porte C demande 80 % sur trois comptages de suite.",
+      tmCmpCarnet:"Carnet", tmCmpPhoto1:"1 photo", tmCmpPhotos:"{n} photos", tmCmpTool:"Outil", tmCmpGap:"Écart", tmCmpOk:"Concordant", tmCmpLook:"À examiner", tmCmpCsv:"Carnet et outil", tmCmpCsvD:"Le tableau de comparaison, prêt à transmettre",
+      tmReady:"{n} comptes : {a} prêts, {b} doivent encore choisir leur code, {c} bloqués, {d} désactivés.",
       tmSignIn:"Se connecter", tmSignOut:"Se déconnecter", tmCode:"Votre code", tmCodeD:"Donné par votre capitaine ou le colonel, par exemple DJ-07.",
       tmPass:"Code secret", tmPassD:"6 à 12 chiffres.", tmNewPass:"Choisissez votre code secret", tmNewPassD:"6 à 12 chiffres, que vous seul connaissez. Évitez 123456 ou votre date de naissance.",
       tmNewPass2:"Retapez-le", tmOldPass:"Code secret actuel", tmChange:"Changer mon code secret", tmSave:"Enregistrer",
@@ -2114,12 +2174,12 @@ const TEAM = (() => {
       tmTryOther:"Pour utiliser l'outil sur un autre site, ouvrez une demande sur la page GitHub du projet.",
       tmTile:"Équipe", tmTileD:"Suivi des agents, résultats, comptes", tmMine:"Mon travail", tmMineD:"Mes photos et comptages envoyés",
       tmTileOff:"Se connecter", tmTileOffD:"Mode essai : rien n'est envoyé",
-      tmAccount:"Compte", tmAs:"Connecté : {c}", tmSendNeed:"Se connecter pour envoyer", tmQueueKept:"En attente sur ce téléphone : {n}. Tout partira après la prochaine connexion.",tmSrcHand:"au carnet", tmSrcPhoto:"photo", tmSrcBlock:"photo, carrés",
+      tmAccount:"Compte", tmAs:"Connecté : {c}", tmSendNeed:"Se connecter pour envoyer", tmQueueKept:"En attente sur ce téléphone : {n}. Tout partira après la prochaine connexion.",tmSrcHand:"à la main", tmSrcPhoto:"photo", tmSrcBlock:"photo, carrés",
       tmRole_admin:"Administrateur", tmRole_colonel:"Colonel", tmRole_captain:"Capitaine", tmRole_ranger:"Agent",
       tmSector:"Secteur", tmSectorD:"Le secteur où vous comptez aujourd'hui.", tmAllSectors:"Tous les secteurs", tmNoSector:"Aucun",
       tmFrom:"Du", tmTo:"au", tmAll:"Tout", tmToday:"Aujourd'hui", tmRefresh:"Actualiser",
       tabTeam:"Équipe", tabResults:"Résultats", tabPeople:"Personnes", tabSectors:"Secteurs", tabLog:"Journal",
-      tmPerson:"Personne", tmPhotos:"Photos", tmBirds:"Oiseaux", tmMinPhoto:"Min par photo", tmHand:"Au carnet", tmLast:"Dernier envoi", tmNothing:"Rien d'envoyé sur cette période.",
+      tmPerson:"Personne", tmPhotos:"Photos", tmBirds:"Oiseaux", tmMinPhoto:"Min par photo", tmHand:"À la main", tmLast:"Dernier envoi", tmNothing:"Rien d'envoyé sur cette période.",
       tmSessions:"Photos pointées", tmSee:"Voir", tmPhotoGone:"Photo retirée pour garder de la place ; ses points sont conservés.",
       tmSpecies:"Espèce", tmTotal:"Total parc", tmSheetSector:"Feuille IWC par secteur", tmSheetSectorD:"Une ligne par secteur et par espèce",
       tmSheetPark:"Feuille IWC du parc", tmSheetParkD:"Une ligne par espèce, tous secteurs ensemble", tmCheckCsv:"Liste à vérifier", tmCheckCsvD:"Doublons possibles et décisions",
@@ -2143,6 +2203,11 @@ const TEAM = (() => {
         ["Les comptages au carnet restent-ils officiels ?","Oui. Pendant les premiers mois, comparez la feuille de l'outil avec la feuille du carnet, secteur par secteur."]]
     },
     en: {
+      tmTryShort:"Nothing is sent without an account.", tmOthersShort:"{n} waiting for another account", tmOthers:"{n} waiting for {c}: that account must sign in on this phone to send them.",
+      tmCmpH:"Notebook and tool", tmCmpD:"For each species and sector, the notebook count against the dots, on photos where the notebook count was entered. In agreement: within 5 birds under 50 birds, within 10 % above, 15 % for squares.",
+      tmCmpNone:"No photo in this period has a notebook count. Enter it at the Check and save step.", tmCmpSum:"{a} of {b} rows in agreement", tmCmpBig:"Rows of 50 birds or more: {a} of {b} in agreement ({p} %). Gate C asks for 80 % over three counts in a row.",
+      tmCmpCarnet:"Notebook", tmCmpPhoto1:"1 photo", tmCmpPhotos:"{n} photos", tmCmpTool:"Tool", tmCmpGap:"Gap", tmCmpOk:"In agreement", tmCmpLook:"To examine", tmCmpCsv:"Notebook and tool", tmCmpCsvD:"The comparison table, ready to pass on",
+      tmReady:"{n} accounts: {a} ready, {b} still to choose their passcode, {c} locked, {d} disabled.",
       tmSignIn:"Sign in", tmSignOut:"Sign out", tmCode:"Your code", tmCodeD:"Given by your captain or the colonel, for example DJ-07.",
       tmPass:"Passcode", tmPassD:"6 to 12 digits.", tmNewPass:"Choose your passcode", tmNewPassD:"6 to 12 digits that only you know. Avoid 123456 or your birth date.",
       tmNewPass2:"Type it again", tmOldPass:"Current passcode", tmChange:"Change my passcode", tmSave:"Save",
@@ -2152,12 +2217,12 @@ const TEAM = (() => {
       tmTryOther:"To use the tool for another site, open a request on the project's GitHub page.",
       tmTile:"Team", tmTileD:"Rangers, results, accounts", tmMine:"My work", tmMineD:"My photos and counts sent",
       tmTileOff:"Sign in", tmTileOffD:"Try mode: nothing is sent",
-      tmAccount:"Account", tmAs:"Signed in: {c}", tmSendNeed:"Sign in to send", tmQueueKept:"Waiting on this phone: {n}. All of it goes after the next sign-in.",tmSrcHand:"notebook", tmSrcPhoto:"photo", tmSrcBlock:"photo, squares",
+      tmAccount:"Account", tmAs:"Signed in: {c}", tmSendNeed:"Sign in to send", tmQueueKept:"Waiting on this phone: {n}. All of it goes after the next sign-in.",tmSrcHand:"by hand", tmSrcPhoto:"photo", tmSrcBlock:"photo, squares",
       tmRole_admin:"Administrator", tmRole_colonel:"Colonel", tmRole_captain:"Captain", tmRole_ranger:"Ranger",
       tmSector:"Sector", tmSectorD:"The sector you count in today.", tmAllSectors:"All sectors", tmNoSector:"None",
       tmFrom:"From", tmTo:"to", tmAll:"All", tmToday:"Today", tmRefresh:"Refresh",
       tabTeam:"Team", tabResults:"Results", tabPeople:"People", tabSectors:"Sectors", tabLog:"Log",
-      tmPerson:"Person", tmPhotos:"Photos", tmBirds:"Birds", tmMinPhoto:"Min per photo", tmHand:"Notebook", tmLast:"Last sent", tmNothing:"Nothing sent in this period.",
+      tmPerson:"Person", tmPhotos:"Photos", tmBirds:"Birds", tmMinPhoto:"Min per photo", tmHand:"By hand", tmLast:"Last sent", tmNothing:"Nothing sent in this period.",
       tmSessions:"Dotted photos", tmSee:"See", tmPhotoGone:"Photo removed to save space; its dots are kept.",
       tmSpecies:"Species", tmTotal:"Park total", tmSheetSector:"IWC sheet by sector", tmSheetSectorD:"One row per sector and species",
       tmSheetPark:"IWC sheet for the park", tmSheetParkD:"One row per species, all sectors together", tmCheckCsv:"Check list", tmCheckCsvD:"Possible double counts and decisions",
@@ -2245,7 +2310,7 @@ const TEAM = (() => {
   <div class="sheet" id="authSheet"><div class="sh"><h3 id="authH"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer">${X}</button></div><div class="sb" id="authBody"></div></div>
   <div class="sheet" id="passSheet"><div class="sh"><h3 data-t="tmTempH"></h3></div><div class="sb" id="passBody"></div></div>
   <div class="sheet" id="viewSheet"><div class="sh"><h3 id="viewH"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer">${X}</button></div><div class="sb" id="viewBody"></div></div>`);
-  $(".tiles .tile.wide").insertAdjacentHTML("beforebegin", `<button class="tile wide" id="teamTile"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.8" cy="9.5" r="2.6"/><path d="M15.5 14.2c2.6-.3 4.6 1.3 5 4.3"/></svg></span><span class="t"><b id="teamTileH"></b><span id="teamTileD"></span></span></button>`);
+  $(".tiles .tile.wide").insertAdjacentHTML("beforebegin", `<button class="tile" id="teamTile"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.8" cy="9.5" r="2.6"/><path d="M15.5 14.2c2.6-.3 4.6 1.3 5 4.3"/></svg></span><span class="t"><b id="teamTileH"></b><span id="teamTileD"></span></span></button>`);
   $("#s-settings .scroll").insertAdjacentHTML("afterbegin", `<div class="card tm-acct" id="acctCard"></div>`);
   $("#vDate").closest(".field").insertAdjacentHTML("afterend", `<label class="field" id="vSectorF"><span data-t="tmSector"></span><select id="vSector"></select><small data-t="tmSectorD"></small></label>`);
 
@@ -2300,8 +2365,14 @@ const TEAM = (() => {
   }
 
   /* ---------- home, send, settings, visit ---------- */
+  // try mode: a slim bar under today's card says nothing is sent and offers sign-in; the four tiles stay a calm 2 x 2 grid
+  $(".tiles").insertAdjacentHTML("beforebegin", `<button class="tm-trybar" id="tryBar"><span class="tm-tryd"></span><span class="t"><b data-t="tmTry"></b><span data-t="tmTryShort"></span></span><span class="tm-trygo" data-t="tmSignIn"></span></button>`);
+  $("#tryBar").onclick = () => { const u = me(); openAuth(u && u.must_change ? "first" : "login"); };
   function paintHome(){
-    const u = me(), tile = $("#teamTile");
+    const u = me(), tile = $("#teamTile"), on = !!(u && !u.must_change);
+    $("#tryBar").style.display = on ? "none" : "";
+    tile.style.display = on ? "" : "none";
+    $(".tiles .tile[data-go='send']").classList.toggle("wide", !on);
     if (u && !u.must_change){
       $("#hello").textContent = t("hello", { n:u.code });
       const ranger = u.role === "ranger";
@@ -2313,12 +2384,22 @@ const TEAM = (() => {
       tile.onclick = () => openAuth(u && u.must_change ? "first" : "login");
     }
     tile.classList.toggle("tm-off", !u);
+    // items another account left on this phone
+    const others = QUEUE.length - mineQueue().length;
+    if (on && others) $("#teamTileD").textContent = t("tmOthersShort", { n:others });
   }
   function paintSend(){
     if (AUTH && !AUTH.user.must_change) return;
     $("#sendStatus").className = "status";
     $("#sendStatus").innerHTML = `<i class="dotc"></i><span><b>${t("tmTry")}</b><span>${t("tmTryD")}${QUEUE.length ? " " + t("tmQueueKept", { n:QUEUE.length }) : ""}</span></span>`;
     const b = $("#sendNow"); if (QUEUE.length){ b.textContent = t("tmSendNeed"); b.classList.add("primary"); b.classList.remove("line"); }
+  }
+  function paintOthers(){
+    if (!AUTH || AUTH.user.must_change) return;
+    const owners = {}; for (const id of QUEUE) if (QOWN[id] && QOWN[id] !== AUTH.user.code) owners[QOWN[id]] = (owners[QOWN[id]] || 0) + 1;
+    const el = $("#sendOthers") || ($("#sendStatus").insertAdjacentHTML("afterend", `<p class="note tm-others" id="sendOthers"></p>`), $("#sendOthers"));
+    el.innerHTML = Object.entries(owners).map(([c, n]) => t("tmOthers", { n, c:`<b class="mono">${esc(c)}</b>` })).join("<br>");
+    el.style.display = Object.keys(owners).length ? "" : "none";
   }
   const sendClick = $("#sendNow").onclick;
   $("#sendNow").onclick = e => { if ((!AUTH || AUTH.user.must_change) && QUEUE.length){ openAuth(AUTH ? "first" : "login"); return; } return sendClick(e); };
@@ -2454,18 +2535,20 @@ const TEAM = (() => {
     const cell = {}; for (const r of kept){ const k = r.sp + "|" + r.sector; cell[k] = (cell[k] || 0) + r.count; }
     const tot = sp => secs.reduce((a, s) => a + (cell[sp + "|" + s] || 0), 0);
     sps.sort((a, b) => tot(b) - tot(a));
-    const dbl = doubles(j.records), nEx = j.records.filter(r => r.excluded).length;
+    const dbl = doubles(j.records), nEx = j.records.filter(r => r.excluded).length, cmp = compare(kept);
     const recRow = r => `<label class="tm-dbl-r"><input type="checkbox" data-keep="${esc(r.id)}"${r.excluded ? "" : " checked"}><span><b class="mono">${esc(r.code)}</b> <b class="num">${fmt(r.count)}</b> <small>${srcName(r.source)}, ${when(r.at || r.received)}</small></span>${r.photo_id ? `<button class="btn text sm" data-ses="${esc(r.photo_id)}">${t("tmSee")}</button>` : ""}</label>`;
     body(`${j.truncated ? `<p class="tm-err tm-pad">${t("tmTruncated")}</p>` : ""}${kept.length ? `<div class="tm-table"><table><tr><th>${t("tmSpecies")}</th>${secs.map(s => `<th class="r">${esc(secName(s))}</th>`).join("")}<th class="r">${t("tmTotal")}</th></tr>
         ${sps.map(sp => `<tr><td><b>${esc(spLabel(sp))}</b><br><small class="mono">${esc(sp)}</small></td>${secs.map(s => `<td class="r num">${cell[sp + "|" + s] ? fmt(cell[sp + "|" + s]) : ""}</td>`).join("")}<td class="r num"><b>${fmt(tot(sp))}</b></td></tr>`).join("")}</table></div>` : `<p class="note tm-pad">${t("tmNothing")}</p>`}
       ${nEx ? `<p class="note tm-pad">${t("tmExcluded", { n:nEx })}</p>` : ""}
       <div class="sec">${t("tmDoubles")}</div><p class="note">${t("tmDoublesD")}</p>
-      ${dbl.length ? dbl.map(g => `<div class="card tm-dbl"><b>${esc(spLabel(g[0].sp))}, ${esc(secName(g[0].sector))}, ${esc(g[0].day)}</b>${g.map(recRow).join("")}</div>`).join("") : `<p class="note tm-pad">${t("tmNoDoubles")}</p>`}
+      ${dbl.length ? dbl.map(g => `<div class="card tm-dbl"><b>${esc(spLabel(g[0].sp))}, ${esc(secName(g[0].sector))}, ${esc(dmy(g[0].day))}</b>${g.map(recRow).join("")}</div>`).join("") : `<p class="note tm-pad">${t("tmNoDoubles")}</p>`}
+      ${cmpHtml(cmp)}
       <div class="sec">${t("files")}</div>
       <div class="list">
         <button class="dl" id="xSecSheet"><span class="t"><b>${t("tmSheetSector")}</b><span>${t("tmSheetSectorD")}</span></span><span class="x">XLSX</span></button>
         <button class="dl" id="xParkSheet"><span class="t"><b>${t("tmSheetPark")}</b><span>${t("tmSheetParkD")}</span></span><span class="x">XLSX</span></button>
         <button class="dl" id="xCheck"><span class="t"><b>${t("tmCheckCsv")}</b><span>${t("tmCheckCsvD")}</span></span><span class="x">CSV</span></button>
+        <button class="dl" id="xCmp"><span class="t"><b>${t("tmCmpCsv")}</b><span>${t("tmCmpCsvD")}</span></span><span class="x">CSV</span></button>
         <button class="dl" id="xMatrix"><span class="t"><b>${t("tmMatrix")}</b><span>${t("tmMatrixD")}</span></span><span class="x">CSV</span></button>
       </div>`);
     // the decision is stored on the server, so every manager sees the same totals and the same sheets
@@ -2480,7 +2563,33 @@ const TEAM = (() => {
     $("#xSecSheet").onclick = async () => deliver(await buildXlsx(appRecords(kept, "sector")), `IWC_Djoudj_secteurs_${stem}.xlsx`);
     $("#xParkSheet").onclick = async () => deliver(await buildXlsx(appRecords(kept, "park")), `IWC_Djoudj_parc_${stem}.xlsx`);
     $("#xCheck").onclick = () => deliver(csvBlob(checkRows(dbl)), `verifier_${stem}.csv`);
+    $("#xCmp").onclick = () => deliver(csvBlob([["sector", "species_code", "species", "photos", "notebook", "tool", "gap_pct", "in_agreement"], ...cmp.rows.map(r => [secName(r.sector), r.sp, spLabel(r.sp), r.n, r.carnet, r.tool, r.gap == null ? "" : r.gap.toFixed(1), r.ok ? "yes" : "no"])]), `carnet_outil_${stem}.csv`);
     $("#xMatrix").onclick = () => deliver(csvBlob([[t("tmSpecies"), "code", ...secs.map(secName), t("tmTotal")], ...sps.map(sp => [spLabel(sp), sp, ...secs.map(s => cell[sp + "|" + s] || 0), tot(sp)])]), `especes_par_secteur_${stem}.csv`);
+  }
+  /* notebook against tool: only photo records whose notebook count was entered; thresholds as in the field manual */
+  function compare(recs){
+    const g = {};
+    for (const r of recs){
+      if (r.eye == null || r.source === "tally") continue;
+      const k = r.sector + "|" + r.sp, x = g[k] || (g[k] = { sector:r.sector, sp:r.sp, n:0, carnet:0, tool:0, block:false });
+      x.n++; x.carnet += r.eye; x.tool += r.count; if (r.source === "block") x.block = true;
+    }
+    const rows = Object.values(g).map(x => {
+      const gap = x.carnet ? (x.tool - x.carnet) / x.carnet * 100 : null;
+      const ok = x.carnet < 50 ? Math.abs(x.tool - x.carnet) <= 5 : Math.abs(gap) <= (x.block ? 15 : 10);
+      return { ...x, gap, ok };
+    }).sort((a, b) => (a.ok - b.ok) || b.carnet - a.carnet);
+    const big = rows.filter(r => r.carnet >= 50);
+    return { rows, ok:rows.filter(r => r.ok).length, big:big.length, bigOk:big.filter(r => r.ok).length };
+  }
+  function cmpHtml(c){
+    const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+    const head = `<div class="sec">${t("tmCmpH")}</div><p class="note">${t("tmCmpD")}</p>`;
+    if (!c.rows.length) return head + `<p class="note tm-pad">${t("tmCmpNone")}</p>`;
+    const gapTxt = r => r.gap == null ? "" : `${r.gap > 0 ? "+" : ""}${r.gap.toFixed(0)} %`.replace(".", LANG === "en" ? "." : ",");
+    return head + `<div class="card tm-cmpsum"><div class="tm-cmpbar"><i style="width:${pct(c.ok, c.rows.length)}%"></i></div><b>${t("tmCmpSum", { a:c.ok, b:c.rows.length })}</b>${c.big ? `<span>${t("tmCmpBig", { a:c.bigOk, b:c.big, p:pct(c.bigOk, c.big) })}</span>` : ""}</div>
+      <div class="tm-table"><table><tr><th>${t("tmSpecies")}</th><th>${t("tmSector")}</th><th class="r">${t("tmCmpCarnet")}</th><th class="r">${t("tmCmpTool")}</th><th class="r">${t("tmCmpGap")}</th><th></th></tr>
+      ${c.rows.map(r => `<tr><td><b>${esc(spLabel(r.sp))}</b><br><small>${t(r.n === 1 ? "tmCmpPhoto1" : "tmCmpPhotos", { n:fmt(r.n) })}</small></td><td>${esc(secName(r.sector))}</td><td class="r num">${fmt(r.carnet)}</td><td class="r num">${fmt(r.tool)}</td><td class="r num">${gapTxt(r)}</td><td><span class="tm-tag ${r.ok ? "ok" : "look"}">${t(r.ok ? "tmCmpOk" : "tmCmpLook")}</span></td></tr>`).join("")}</table></div>`;
   }
   /* server rows -> the app's record shape, so the existing IWC writer fills the official template */
   function appRecords(recs, mode){
@@ -2509,7 +2618,7 @@ const TEAM = (() => {
     let imgUrl = null, gone = false;
     try { const r = await fetch(base() + "/img?id=" + encodeURIComponent(id), { headers:{ "X-Token":AUTH.token } }); if (r.ok) imgUrl = URL.createObjectURL(await r.blob()); else gone = r.status === 410; } catch(e){}
     const col = c => (d.colors && d.colors[c]) || PAL[Math.max(0, d.species.indexOf(c)) % PAL.length];
-    $("#viewH").textContent = `${d.code}, ${secName(d.sector)}, ${d.day}`;
+    $("#viewH").textContent = `${d.code}, ${secName(d.sector)}, ${dmy(d.day)}`;
     $("#viewBody").innerHTML = `<div class="tm-legend">${d.species.map(c => `<span><i class="tm-sw" style="background:${col(c)}"></i>${esc(spLabel(c))} <b class="num">${fmt(d.counts[c] || 0)}</b></span>`).join("")}</div>
       ${gone ? `<p class="note">${t("tmPhotoGone")}</p>` : ""}<canvas id="viewCv" class="tm-view"></canvas>`;
     const cv = $("#viewCv"), x = cv.getContext("2d"), W = d.w || 1000, H = d.h || 800;
@@ -2534,6 +2643,7 @@ const TEAM = (() => {
         <label class="field"><span>${t("tmRole")}</span><select id="pcRole">${roles.map(r => `<option value="${r}">${roleName(r)}</option>`).join("")}</select></label>
         <label class="field" id="pcSecF"><span>${t("tmSector")}</span><select id="pcSec">${SECTORS.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select></label>
         <p class="tm-err" id="pcErr"></p><button class="btn primary" id="pcGo">${t("tmCreate")}</button></details>` : ""}
+      ${canCreate || u.role === "captain" ? `<p class="note tm-ready">${t("tmReady", { n:j.people.length, a:j.people.filter(p => p.active && !p.locked && !p.must_change).length, b:j.people.filter(p => p.active && p.must_change).length, c:j.people.filter(p => p.active && p.locked).length, d:j.people.filter(p => !p.active).length })}</p>` : ""}
       <div class="list tm-people">${j.people.map(p => `<div class="dl tm-p${p.active ? "" : " tm-idle"}"><span class="t"><b><span class="mono">${esc(p.code)}</span>${p.name ? " " + esc(p.name) : ""}</b><span>${esc(roleName(p.role))}${p.sector ? ", " + esc(secName(p.sector)) : ""}, ${st(p)}</span></span>
         <span class="tm-act">${canReset(p) ? `<button class="btn line sm" data-reset="${esc(p.code)}">${t("tmReset")}</button>` : ""}${canActive(p) && ["captain", "ranger"].includes(p.role) ? `<select class="tm-move" data-move="${esc(p.code)}" aria-label="${t("tmMove")}">${SECTORS.map(x => `<option value="${esc(x.id)}"${x.id === p.sector ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` : ""}${canActive(p) ? `<button class="btn text sm" data-active=""${esc(p.code)}" data-on="${p.active ? 0 : 1}">${p.active ? t("tmDisable") : t("tmEnable")}</button>` : ""}</span></div>`).join("")}</div>`);
     if (canCreate){
@@ -2582,7 +2692,7 @@ const TEAM = (() => {
 
   /* ---------- hooks into the main app ---------- */
   const _renderHome = renderHome; renderHome = function(){ _renderHome(); paintHome(); };
-  const _renderSend = renderSend; renderSend = function(){ _renderSend(); paintSend(); };
+  const _renderSend = renderSend; renderSend = function(){ _renderSend(); paintSend(); paintOthers(); };
   const _renderSettings = renderSettings; renderSettings = function(){ _renderSettings(); paintSettings(); };
   const _openVisit = openVisit; openVisit = function(){ _openVisit(); paintVisitSector(); };
   const _snapshot = snapshotVisit; snapshotVisit = function(){ return Object.assign(_snapshot(), { sector:VISIT.sector || "" }); };

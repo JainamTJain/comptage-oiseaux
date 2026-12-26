@@ -60,7 +60,7 @@ async def new_page(b, w, h, errs, name):
 
 
 async def sign_in(pg, code, pw, new=None):
-    await pg.click('#teamTile'); await pg.wait_for_timeout(300)
+    await pg.click('#tryBar'); await pg.wait_for_timeout(300)
     await pg.fill('#aCode', code.lower()); await pg.fill('#aPass', pw); await pg.click('#aGo'); await pg.wait_for_timeout(700)
     if new:
         await pg.fill('#aNew', new); await pg.fill('#aNew2', new); await pg.click('#aGo'); await pg.wait_for_timeout(900)
@@ -95,7 +95,7 @@ async def run():
         pg = await new_page(b, 390, 844, errs, 'ranger')
         shot = lambda n: pg.screenshot(path=f'ui_team/{n}.png')
         print('ranger, try mode')
-        check((await pg.text_content('#teamTileH')).strip() == 'Se connecter', 'home shows the sign-in tile in try mode')
+        check(await pg.is_visible('#tryBar') and await pg.is_hidden('#teamTile'), 'try mode: a slim sign-in bar, no team tile')
         await shot('01_home_try')
         await pg.click('#todayBtn'); await pg.wait_for_timeout(300); await pg.fill('#vSite', 'Djoudj Grand Lac')
         check(await pg.is_hidden('#vSectorF'), 'no sector choice before signing in')
@@ -122,7 +122,7 @@ async def run():
         recs = call('GET', '/data', token=adm)['records']
         check(len(recs) == 1 and recs[0]['code'] == 'DJ-01' and recs[0]['sector'] == 'S1', 'hand count on the server with code and sector')
         await pg.go_back(); await pg.wait_for_timeout(300); await shot('05_home_signed')
-        check((await pg.text_content('#teamTileH')).strip() == 'Mon travail', 'ranger sees My work')
+        check((await pg.text_content('#teamTileH')).strip() == 'Mon travail' and await pg.is_hidden('#tryBar'), 'ranger sees My work, the try bar is gone')
         check((await pg.text_content('#hello')).strip() == 'Bonjour DJ-01', 'greeting uses the code, not a personal name')
         # a photo, squares path, as in ui_walk
         await pg.click('[data-go="photo"]'); await pg.wait_for_timeout(200)
@@ -133,6 +133,7 @@ async def run():
         await pg.mouse.move(box['x'] + 30, box['y'] + box['height'] * .3); await pg.mouse.down(); await pg.mouse.move(box['x'] + box['width'] - 30, box['y'] + box['height'] * .85, steps=8); await pg.mouse.up(); await pg.wait_for_timeout(400)
         await pg.evaluate("""(()=>{ const d=__app.makeDemo(); const V=__app.V; for (const [x,y] of d.pos) if (__app.inGrid([x,y], V.sample)) { V.pts.push([x,y,'PELON']); V.labels.push({x,y,c:'PELON',pos:true,t:1}); } __app.setStep('dot'); })()""")
         await pg.wait_for_timeout(300); await pg.click('#stDone'); await pg.wait_for_timeout(200)
+        await pg.fill('.eyeIn', '450')
         await pg.click('#stPromise'); await pg.click('#stSave'); await pg.wait_for_timeout(2500)
         await pg.click('#stHome'); await pg.wait_for_timeout(300)
         d = call('GET', '/data', token=adm)
@@ -142,6 +143,12 @@ async def run():
         await pg.click('[data-ses]'); await pg.wait_for_timeout(1500); await shot('07_view_photo')
         check(await pg.is_visible('#viewCv'), 'ranger opens his own photo with its dots')
         await pg.click('#viewSheet [data-close]'); await pg.wait_for_timeout(300)
+        # shared phone: an item another agent left here stays for that agent
+        await pg.evaluate("""(()=>{ RECORDS.push({id:'share01', at:new Date().toISOString(), sp:'PELON', count:7, quality:0, source:'tally', photoId:null, eye:null, by:'DJ-02', v:Object.assign({}, VISIT)}); QUEUE.push('r:share01'); QOWN['r:share01']='DJ-02'; persist(); })()""")
+        await pg.go_back(); await pg.wait_for_timeout(200); await pg.click('[data-go="send"]'); await pg.wait_for_timeout(500)
+        check('DJ-02' in (await pg.text_content('#sendOthers')) and 'Tout est envoy' in (await pg.text_content('#sendStatus')), 'shared phone: another agent\'s item waits for that agent, not sent under DJ-01')
+        await shot('08b_send_others')
+        await pg.evaluate("""(()=>{ RECORDS = RECORDS.filter(r => r.id !== 'share01'); QUEUE = QUEUE.filter(x => x !== 'r:share01'); persist(); })()"""); await pg.go_back(); await pg.wait_for_timeout(200)
 
         # a second ranger logs the same species in the same sector, 20 minutes later: a possible double count
         rid = 'hand0002'
@@ -166,6 +173,10 @@ async def run():
         await pc.click('[data-tab="results"]'); await pc.wait_for_timeout(1200); await cshot('12_captain_results')
         # DJ-02's 300 pelicans sit 20 minutes after both of DJ-01's pelican entries (hand count and photo): two pairs
         check(await pc.locator('.tm-dbl').count() == 1 and await pc.locator('.tm-dbl [data-keep]').count() == 3, 'overlapping entries grouped: one group of 3 (DJ-01 hand + photo, DJ-02)')
+        check(await pc.locator('.tm-cmpsum').count() == 1 and 'Concordant' in (await pc.text_content('#tmBody')) or '\u00c0 examiner' in (await pc.text_content('#tmBody')), 'results show the notebook and tool comparison')
+        pcsv, _ = await download(pc, '#xCmp')
+        cmp_txt = open(pcsv, encoding='utf-8-sig').read()
+        check('PELON' in cmp_txt and ',450,' in cmp_txt, 'comparison CSV carries the notebook count 450')
         p1, n1 = await download(pc, '#xParkSheet')
         park = sheet_rows(p1)
         pel = [r for r in park if r[5] == 'PELON']

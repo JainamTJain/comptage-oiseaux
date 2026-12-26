@@ -389,3 +389,44 @@ details.more[open] summary::after{content:"\2212"}
 }
 
 .tm-move{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;max-width:130px}
+
+/* team version, second pass */
+.tm-filter label{min-width:0}
+.tm-filter input,.tm-filter select{width:100%;min-width:0}
+.tm-trybar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff8e1;border:1px solid #f0d58a;border-radius:var(--r);padding:12px 14px;margin:0 0 10px}
+.tm-trybar .tm-tryd{width:10px;height:10px;border-radius:50%;background:var(--sun);flex:none}
+.tm-trybar .t{flex:1;min-width:0}
+.tm-trybar .t b{display:block;font-size:16px}
+.tm-trybar .t span{display:block;font-size:15px;color:var(--mute)}
+.tm-trybar .tm-trygo{flex:none;font:600 15px/1 var(--body,inherit);color:var(--brand);border:1.5px solid var(--brand);border-radius:20px;padding:10px 14px}
+.tm-others{margin-top:8px;color:var(--warn)}
+.eyes{margin-top:10px;display:grid;gap:8px}
+.eyes .eyesH{font-weight:700;font-size:15px}
+.eyes small{color:var(--mute);font-size:15px}
+.eyeRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.eyeRow>span{display:flex;align-items:center;gap:8px;min-width:0}
+.eyeRow .mk{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font:500 14px/1 var(--mono);flex:none}
+.eyeRow input{width:110px;flex:none;height:44px;font-size:17px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}
+.tm-cmpsum{display:grid;gap:6px;margin-bottom:10px}
+.tm-cmpsum span{color:var(--mute);font-size:15px}
+.tm-cmpbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.tm-cmpbar i{display:block;height:100%;background:#18a37a}
+.tm-tag{display:inline-block;font:500 13px/1 var(--mono);padding:6px 8px;border-radius:6px;white-space:nowrap}
+.tm-tag.ok{background:#dff3ea;color:#0e6b4f}
+.tm-tag.look{background:#fdecd8;color:#8a4a0b}
+.tm-ready{margin:0 0 10px}
+/* check step: species, total, notebook count on one row */
+.ckhead,.ckrow{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;gap:10px;align-items:center}
+.ckhead{margin-top:10px;font:500 13px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.ckhead span:nth-child(2){text-align:right}
+.cklist{display:grid}
+.ckrow{padding:8px 0;border-bottom:1px solid var(--line)}
+.ckrow:last-child{border-bottom:0}
+.ckname{display:flex;align-items:center;gap:8px;min-width:0}
+.ckname>span:last-child{min-width:0}
+.ckname small{display:block;color:var(--mute);font-size:14px}
+.ckrow .mk{display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;font:500 15px/1 var(--mono);flex:none}
+.ckrow b{text-align:right;font:600 20px/1 var(--display)}
+.ckrow input{width:96px;height:44px;font-size:17px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}
+.ckhelp{margin:8px 0 0;font-size:15px;color:var(--mute);line-height:1.4}
+.tm-trybar .tm-tryd{align-self:flex-start;margin-top:7px}

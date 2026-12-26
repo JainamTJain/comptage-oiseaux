@@ -71,7 +71,7 @@ async def main():
         await shot('09_settings')
         await pg.go_back(); await pg.wait_for_timeout(200)
         # sign in with the temporary passcode, then choose one's own (until then nothing can be sent)
-        await pg.click('#teamTile'); await pg.wait_for_timeout(300)
+        await pg.click('#tryBar'); await pg.wait_for_timeout(300)
         await pg.fill('#aCode', 'dj-07'); await pg.fill('#aPass', RANGER_TMP); await pg.click('#aGo'); await pg.wait_for_timeout(700)
         await pg.fill('#aNew', '913572'); await pg.fill('#aNew2', '913572'); await shot('09b_first_passcode'); await pg.click('#aGo'); await pg.wait_for_timeout(900)
         print('signed in as (want DJ-07):', await pg.evaluate("JSON.parse(localStorage.getItem('flock.auth')).user.code"), '| labeller now the code:', await pg.evaluate('__app.PREFS.name'))
@@ -89,7 +89,7 @@ async def main():
         # dot every true bird that falls inside a square, as a careful counter would
         await pg.evaluate("""(()=>{ const d=__app.makeDemo(); const V=__app.V; for (const [x,y] of d.pos) if (__app.inGrid([x,y], V.sample)) { V.pts.push([x,y,'PELON']); V.labels.push({x,y,c:'PELON',pos:true,t:1}); } __app.setStep('dot'); })()""")
         await pg.wait_for_timeout(300); await shot('14_dot_squares')
-        await pg.click('#stDone'); await pg.wait_for_timeout(200); await pg.fill('#eyeIn', '350'); await shot('15_check')
+        await pg.click('#stDone'); await pg.wait_for_timeout(200); await pg.fill('.eyeIn', '350'); await shot('15_check')
         await pg.click('#stSave'); await pg.wait_for_timeout(300)
         print('save without ticking the promise blocked (want 0 records):', await pg.evaluate("__app.RECORDS().length"))
         await pg.click('#stPromise'); await pg.click('#stSave'); await pg.wait_for_timeout(1500); await shot('16_saved')

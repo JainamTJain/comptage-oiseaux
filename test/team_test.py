@@ -149,6 +149,9 @@ def run():
     s, j = call('POST', '/photo?name=session_ses001&day=2027-01-15&sector=S1', raw=JPEG, ctype='application/octet-stream', token=r1); check(s == 200, 'ranger photo stored')
     s, j = call('POST', '/upload', session('ses001', ['PELON', 'PHORU', 'ANAAC'], '2027-01-15', 'S1', n=9), r1); check(s == 200, 'multi-species session (v4) stored')
     s, j = call('POST', '/upload', session('ses001', ['PELON', 'PHORU', 'ANAAC'], '2027-01-15', 'S1', n=9), r1); check(s == 200, 'same upload twice is harmless')
+    bare = session('ses001', ['PELON', 'PHORU', 'ANAAC'], '2027-01-15', 'S1', n=9); bare['meta'] = {'pts': [], 'species': ['PELON', 'PHORU', 'ANAAC'], 'counts': {'PELON': 3, 'PHORU': 3, 'ANAAC': 3}}
+    s, j = call('POST', '/upload', bare, r1); s2, j2 = call('GET', '/dots?id=ses001', token=r1)
+    check(s == 200 and len(j2['dots']) == 9 and j2.get('complete'), 'a resend without dots (photo unreadable on the phone) keeps the dots and area already stored')
     s, j = call('POST', '/photo?name=session_ses002&day=2027-01-15&sector=S1', raw=JPEG, ctype='application/octet-stream', token=r2)
     s, j = call('POST', '/upload', session('ses002', ['PELON'], '2027-01-15', 'S1', n=7), r2)
     s, j = call('POST', '/photo?name=session_ses009&day=2027-01-15&sector=S2', raw=JPEG, ctype='application/octet-stream', token=r9)

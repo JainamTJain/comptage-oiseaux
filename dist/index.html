@@ -1074,6 +1074,7 @@ let AUTH = JSON.parse(ls("flock.auth") || "null");      // {token, user:{code,na
 const PREFS = Object.assign({ name:"", lab:true, onboarded:false, upload:"", uploadSet:false, gridF:0.15, lastSent:null }, JSON.parse(ls("flock.prefs") || "{}"));
 if (!PREFS.uploadSet) PREFS.upload = CONFIG.upload_url || "";     // follow config.json (and its updates) unless someone typed an address in Settings
 let QUEUE = JSON.parse(ls("flock.queue") || "[]");       // photo sessions and records not yet sent
+let MISS = JSON.parse(ls("flock.miss") || "{}");   // queued photos whose storage could not be read, and how often
 const persist = () => { ls("flock.visit", JSON.stringify(VISIT)); ls("flock.records", JSON.stringify(RECORDS)); ls("flock.recent", JSON.stringify(RECENT)); ls("flock.active", ACTIVE); ls("flock.prefs", JSON.stringify(PREFS)); ls("flock.queue", JSON.stringify(QUEUE)); };
 /* photos live in IndexedDB (too big for localStorage) */
 const DB = (() => {
@@ -1981,7 +1982,7 @@ async function sessionPayload(id){
   if (!p && !recs.length) return null;          // photo and counts both deleted on this phone: nothing left to send
   // photo gone from the phone's storage but its counts remain: send the counts without the photo, never drop them
   const { blob, ...meta } = p || { pts:[], species:[...new Set(recs.map(r => r.sp))], counts:Object.fromEntries(recs.map(r => [r.sp, r.count])) };
-  return { kind:"session", id, meta, records:recs, visit:recs[0]?.v || snapshotVisit(), photo:blob };
+  return { kind:"session", id, meta, records:recs, visit:recs[0]?.v || snapshotVisit(), photo:blob, countsOnly:!p };
 }
 async function sendQueue(){
   // try mode (no account) or passcode not yet chosen: nothing leaves the phone, the queue waits
@@ -2005,6 +2006,10 @@ async function sendQueue(){
         const r = await fetch(`${base}/upload`, { method:"POST", headers:{ ...hdr, "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(body) });
         const j = await r.json(); if (r.status === 401) { signedOut(); break; } if (r.status === 409) { SEND_ERR = true; continue; } if (!j.ok) throw new Error(j.error || "refused");
       }
+      // counts went without the photo and dots (storage could not be read): keep the item and try the photo again
+      // later; only after ten unreadable tries is the photo taken as truly lost on this phone
+      if (body && body.countsOnly){ MISS[id] = (MISS[id] || 0) + 1; ls("flock.miss", JSON.stringify(MISS)); if (MISS[id] < 10) continue; }
+      delete MISS[id]; ls("flock.miss", JSON.stringify(MISS));
       QUEUE = QUEUE.filter(x => x !== id); PREFS.lastSent = new Date().toISOString(); persist();
     } catch(e){ SEND_ERR = true; break; }
   }

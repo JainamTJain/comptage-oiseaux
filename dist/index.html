@@ -731,7 +731,7 @@ fAdvanced:"Pour le responsable", fUpload:"Adresse d'envoi", fUploadD:"Fournie pa
 privacy:"Tout reste sur ce téléphone tant que rien n'est envoyé. Les photos et points sont envoyés au projet de suivi des oiseaux, pas ailleurs.",
 pickSp:"Choisir l'espèce", spSearchPh:"Nom, nom latin ou code (ex. PELON)", frequent:"Fréquentes à Djoudj", recent:"Récentes", unsure:"Espèce incertaine (groupes)", results:"Résultats", close:"Fermer", done:"OK",
 todayH:"Le comptage d'aujourd'hui", fSite:"Site", fSiteD:"Le secteur où vous comptez, par exemple Djoudj Grand Lac.", fDate:"Date", fMethod:"Comment vous comptez", fConditions:"Conditions et codes IWC (facultatif)", fSiteCode:"Code site IWC", fSiteCodeD:"Si vous le connaissez. Sinon, laissez vide.", fNew:"Nouveau site", fNewD:"Le site n'a pas encore de code IWC", fParent:"Site parent", fRegion:"Région", fGps:"Position", getGps:"Prendre la position GPS",
-editTitle:"Modifier le relevé", delete:"Supprimer", saved:"Enregistré", noSite:"Choisissez d'abord le site", nothing:"Aucun point sur cette photo", needName:"Indiquez votre nom dans Réglages", needPromise:"Cochez la case : chaque oiseau est-il pointé ?",
+editTitle:"Modifier le relevé", notYours:"Ce relevé appartient à {c} : seul ce compte peut le modifier ou le supprimer.", delete:"Supprimer", saved:"Enregistré", noSite:"Choisissez d'abord le site", nothing:"Aucun point sur cette photo", needName:"Indiquez votre nom dans Réglages", needPromise:"Cochez la case : chaque oiseau est-il pointé ?",
 confirmNew:"Abandonner cette photo ? Les points non enregistrés seront perdus.", exported:"Fichier prêt", noRecords:"Aucun relevé pour l'instant", imported:"{n} relevés importés", gpsOk:"Position enregistrée", gpsFail:"GPS indisponible", estOf:"{n} dans les carrés ({p} %)",
 i1H:"Compter les oiseaux d'eau, photo par photo.", i1P:"Vous photographiez un groupe, vous pointez chaque oiseau sur l'écran, et le total part dans la fiche officielle IWC.",
 i2H:"Une journée de comptage", d1:"Sur le terrain", d1d:"Photographiez chaque groupe. Notez votre comptage au carnet, comme d'habitude.", d2:"À la base, l'après-midi", d2d:"Ouvrez les photos et pointez les oiseaux, au calme.", d3:"Le soir", d3d:"Touchez Envoyer. Sans réseau, l'envoi attend et repart tout seul.",
@@ -771,7 +771,7 @@ fAdvanced:"For the project lead", fUpload:"Sending address", fUploadD:"Given by 
 privacy:"Everything stays on this phone until it is sent. Photos and dots go to the bird monitoring project, nowhere else.",
 pickSp:"Choose the species", spSearchPh:"Name, Latin name or code (e.g. PELON)", frequent:"Frequent at Djoudj", recent:"Recent", unsure:"Species unsure (groups)", results:"Results", close:"Close", done:"OK",
 todayH:"Today's count", fSite:"Site", fSiteD:"The sector you count, for example Djoudj Grand Lac.", fDate:"Date", fMethod:"How you count", fConditions:"Conditions and IWC codes (optional)", fSiteCode:"IWC site code", fSiteCodeD:"If you know it. Otherwise leave empty.", fNew:"New site", fNewD:"The site has no IWC code yet", fParent:"Parent site", fRegion:"Region", fGps:"Position", getGps:"Get GPS position",
-editTitle:"Edit record", delete:"Delete", saved:"Saved", noSite:"Choose the site first", nothing:"No dots on this photo", needName:"Add your name in Settings", needPromise:"Tick the box: is every bird dotted?",
+editTitle:"Edit record", notYours:"This record belongs to {c}: only that account can edit or delete it.", delete:"Delete", saved:"Saved", noSite:"Choose the site first", nothing:"No dots on this photo", needName:"Add your name in Settings", needPromise:"Tick the box: is every bird dotted?",
 confirmNew:"Leave this photo? Unsaved dots will be lost.", exported:"File ready", noRecords:"No records yet", imported:"{n} records imported", gpsOk:"Position saved", gpsFail:"GPS unavailable", estOf:"{n} in squares ({p}%)",
 i1H:"Count waterbirds, photo by photo.", i1P:"You photograph a flock, dot each bird on the screen, and the total goes into the official IWC sheet.",
 i2H:"A count day", d1:"In the field", d1d:"Photograph each flock. Write your count in the notebook, as usual.", d2:"Back at base, in the afternoon", d2d:"Open the photos and dot the birds, calmly.", d3:"In the evening", d3d:"Tap Send. With no signal, it waits and goes by itself later.",
@@ -1122,10 +1122,17 @@ let QUEUE = JSON.parse(ls("flock.queue") || "[]");       // photo sessions and r
 let MISS = JSON.parse(ls("flock.miss") || "{}");
 let QOWN = JSON.parse(ls("flock.qown") || "{}");   // queued item -> code of the account that made it (one phone, several agents)   // queued photos whose storage could not be read, and how often
 const persist = () => { ls("flock.visit", JSON.stringify(VISIT)); ls("flock.records", JSON.stringify(RECORDS)); ls("flock.recent", JSON.stringify(RECENT)); ls("flock.active", ACTIVE); ls("flock.prefs", JSON.stringify(PREFS)); ls("flock.queue", JSON.stringify(QUEUE)); tagQueue(); };
+function curCode(){ return typeof AUTH !== "undefined" && AUTH && AUTH.user ? AUTH.user.code : null; }
+/* the account an entry belongs to: set when it was made signed in; null for try-mode entries */
+function ownerOf(id){
+  if (id.startsWith("r:")){ const r = RECORDS.find(x => x.id === id.slice(2)); return r ? r.acct || null : null; }
+  if (id.startsWith("x:")) return null;
+  const r = RECORDS.find(x => x.photoId === id); return r ? r.acct || null : null;
+}
 function tagQueue(){
-  const me = typeof AUTH !== "undefined" && AUTH && AUTH.user && AUTH.user.code;
+  const me = curCode();
   let changed = false;
-  for (const id of QUEUE) if (!QOWN[id] && me){ QOWN[id] = me; changed = true; }
+  for (const id of QUEUE) if (!QOWN[id]){ const o = ownerOf(id) || me; if (o){ QOWN[id] = o; changed = true; } }
   for (const id in QOWN) if (!QUEUE.includes(id)){ delete QOWN[id]; changed = true; }
   if (changed) ls("flock.qown", JSON.stringify(QOWN));
 }
@@ -1958,7 +1965,7 @@ $("#spTally").onclick = () => openSpecies("active"); $("#spEdit").onclick = () =
 /* ---------- records ---------- */
 function snapshotVisit(){ return { site:VISIT.site, code:VISIT.code, date:VISIT.date, parent:VISIT.parent, region:VISIT.region, isNew:VISIT.isNew, lat:VISIT.lat, lon:VISIT.lon, method:VISIT.method.join(""), countType:VISIT.countType, coverage:VISIT.coverage, water:VISIT.water, ice:VISIT.ice, tidal:VISIT.tidal, weather:VISIT.weather, disturbed:VISIT.disturbed, part:VISIT.part }; }
 function addRecord(code, count, quality, source, photoId, eye){
-  const r = { id:uid(), at:new Date().toISOString(), sp:code, count, quality, source, photoId:photoId || null, eye:(eye >= 0 ? eye : null), by:PREFS.name, v:snapshotVisit() };
+  const r = { id:uid(), at:new Date().toISOString(), sp:code, count, quality, source, photoId:photoId || null, eye:(eye >= 0 ? eye : null), by:PREFS.name, acct:curCode(), v:snapshotVisit() };
   RECORDS.push(r); if (!photoId) QUEUE.push("r:" + r.id);
   RECENT = [code, ...RECENT.filter(c => c !== code)].slice(0, 8); persist(); return r;
 }
@@ -1989,14 +1996,16 @@ function renderList(){
     }).join("") + `</div>`;
   }).join("");
 }
-$("#listBody").onclick = e => { const b = e.target.closest("[data-id]"); if (!b) return; const r = RECORDS.find(x => x.id === b.dataset.id); EDIT = { ...r }; paintSpBtn("#spEdit", r.sp); $("#eCount").value = r.count; fillSelect("#eQuality", QUAL(), String(r.quality)); openSheet("#editSheet"); };
-$("#eSave").onclick = () => { const r = RECORDS.find(x => x.id === EDIT.id); r.sp = EDIT.sp; r.count = Math.max(0, parseInt($("#eCount").value, 10) || 0); r.quality = +$("#eQuality").value; r.edited = new Date().toISOString(); const qid = r.photoId || "r:" + r.id; if (!QUEUE.includes(qid)) QUEUE.push(qid); persist(); renderList(); closeSheets(); };
+$("#listBody").onclick = e => { const b = e.target.closest("[data-id]"); if (!b) return; const r = RECORDS.find(x => x.id === b.dataset.id);
+  /* on a shared phone, each agent changes only his own entries */ if (r && r.acct && r.acct !== curCode()){ toast(t("notYours", { c:r.acct })); return; }
+  EDIT = { ...r }; paintSpBtn("#spEdit", r.sp); $("#eCount").value = r.count; fillSelect("#eQuality", QUAL(), String(r.quality)); openSheet("#editSheet"); };
+$("#eSave").onclick = () => { const r = RECORDS.find(x => x.id === EDIT.id); r.sp = EDIT.sp; r.count = Math.max(0, parseInt($("#eCount").value, 10) || 0); r.quality = +$("#eQuality").value; r.edited = new Date().toISOString(); const qid = r.photoId || "r:" + r.id; if (!QUEUE.includes(qid)){ QUEUE.push(qid); if (r.acct){ QOWN[qid] = r.acct; ls("flock.qown", JSON.stringify(QOWN)); } } persist(); renderList(); closeSheets(); };
 $("#eDelete").onclick = () => {
-  const id = EDIT.id, r = RECORDS.find(x => x.id === id), waiting = QUEUE.includes("r:" + id) || (r && r.photoId && QUEUE.includes(r.photoId));
+  const id = EDIT.id, r = RECORDS.find(x => x.id === id);
   RECORDS = RECORDS.filter(x => x.id !== id);
   QUEUE = QUEUE.filter(x => x !== "r:" + id);
-  // already on the server: tell it, so the entry leaves the team totals and sheets too
-  if (!waiting && PREFS.upload) QUEUE.push("x:" + id);
+  // always tell the server (it may hold an earlier version, even if an edit was still waiting); harmless if it never arrived
+  if (PREFS.upload && !QUEUE.includes("x:" + id)){ QUEUE.push("x:" + id); const o = (r && r.acct) || curCode(); if (o){ QOWN["x:" + id] = o; ls("flock.qown", JSON.stringify(QOWN)); } }
   persist(); renderList(); closeSheets(); sendQueue();
 };
 

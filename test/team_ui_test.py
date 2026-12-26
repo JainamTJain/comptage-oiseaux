@@ -149,6 +149,21 @@ async def run():
         check('DJ-02' in (await pg.text_content('#sendOthers')) and 'Tout est envoy' in (await pg.text_content('#sendStatus')), 'shared phone: another agent\'s item waits for that agent, not sent under DJ-01')
         await shot('08b_send_others')
         await pg.evaluate("""(()=>{ RECORDS = RECORDS.filter(r => r.id !== 'share01'); QUEUE = QUEUE.filter(x => x !== 'r:share01'); persist(); })()"""); await pg.go_back(); await pg.wait_for_timeout(200)
+        # another agent's entry on this phone cannot be edited or deleted here
+        await pg.evaluate("""(()=>{ RECORDS.push({id:'other01', at:new Date().toISOString(), sp:'PHORU', count:5, quality:0, source:'tally', photoId:null, eye:null, by:'DJ-02', acct:'DJ-02', v:Object.assign({}, VISIT)}); persist(); })()""")
+        await pg.click('[data-go="list"]'); await pg.wait_for_timeout(300)
+        await pg.click('#listBody [data-id="other01"]'); await pg.wait_for_timeout(300)
+        check(await pg.is_hidden('#editSheet') or not await pg.evaluate("document.querySelector('#editSheet').classList.contains('on')"), 'shared phone: another agent\'s entry does not open for editing')
+        await pg.evaluate("""(()=>{ RECORDS = RECORDS.filter(r => r.id !== 'other01'); persist(); renderList(); })()""")
+        # edit a sent hand count, then delete it: the server must leave it out of the totals
+        hid = await pg.evaluate("RECORDS.find(r => r.source === 'tally').id")
+        await pg.click(f'#listBody [data-id="{hid}"]'); await pg.wait_for_timeout(300)
+        await pg.fill('#eCount', '12'); await pg.click('#eSave'); await pg.wait_for_timeout(300)
+        await pg.click(f'#listBody [data-id="{hid}"]'); await pg.wait_for_timeout(300)
+        await pg.click('#eDelete'); await pg.wait_for_timeout(1500)
+        rec = next((r for r in call('GET', '/data', token=adm)['records'] if r['id'] == hid), None)
+        check(rec is not None and rec['excluded'] and await pg.evaluate('__app.QUEUE().length') == 0, 'edit then delete: the server leaves the entry out of every sheet')
+        await pg.go_back(); await pg.wait_for_timeout(200)
 
         # a second ranger logs the same species in the same sector, 20 minutes later: a possible double count
         rid = 'hand0002'
@@ -183,7 +198,7 @@ async def run():
         pel = [r for r in park if r[5] == 'PELON']
         check(len(pel) == 1 and pel[0][1] == 'Djoudj Grand Lac', 'park sheet: one PELON row under the park site')
         both = pel[0][7]
-        exp = sum(r['count'] for r in (await pc.evaluate("TEAM_DATA()"))['records'] if r['sp'] == 'PELON')
+        exp = sum(r['count'] for r in (await pc.evaluate("TEAM_DATA()"))['records'] if r['sp'] == 'PELON' and not r['excluded'])
         check(both == exp and both > 300, f'park sheet PELON total equals the sum of every entry ({both})')
         await pc.click(f'[data-keep="{rid}"]'); await pc.wait_for_timeout(500); await cshot('13_captain_excluded')
         p2, _ = await download(pc, '#xParkSheet')

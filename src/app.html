@@ -446,7 +446,7 @@ function openHelp(k){ $("#helpBody").innerHTML = ((T[LANG].help || T.fr.help)[k]
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const dmy = iso => { const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; };
 function renderHome(){
-  $("#hello").textContent = PREFS.name ? t("hello", { n:PREFS.name.split(" ")[0] }) : t("helloAnon");
+  $("#hello").textContent = PREFS.name ? t("hello", { n:PREFS.name.split(" ")[0] }) : "";
   const need = !VISIT.site; $("#todayBtn").classList.toggle("need", need);
   $("#todayDate").textContent = `${t("today")}, ${dmy(VISIT.date)}`;
   $("#todaySite").textContent = VISIT.site || t("chooseSite");

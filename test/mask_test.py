@@ -1,6 +1,9 @@
 """Overlapping photos: the 'part already counted' tool greys a rectangle, removes its dots, refuses taps there,
 and the saved fully-dotted area leaves it out."""
 import asyncio, pathlib
+from shotlang import SFX, LANGJS
+def _mk():
+    import pathlib as _p; d=_p.Path(__file__).resolve().parent/('ui'+SFX); d.mkdir(exist_ok=True); return d
 from playwright.async_api import async_playwright
 
 APP_URL = (pathlib.Path(__file__).resolve().parent.parent / "dist" / "index.html").as_uri()
@@ -13,6 +16,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        if LANGJS: await pg.add_init_script(LANGJS)
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(APP_URL); await pg.wait_for_timeout(400)
         await pg.evaluate("""(() => { document.querySelector('#intro').classList.remove('on');
@@ -39,7 +43,7 @@ async def main():
         n = await pg.evaluate("__app.V.pts.length")
         check("one grey part made", len(masks) == 1, str(masks))
         check("dots in the grey part removed (3 columns of 10 x 4)", n == 28, str(n))
-        await pg.screenshot(path=str(pathlib.Path(__file__).resolve().parent / "ui" / "30_mask.png"))
+        await pg.screenshot(path=str(_mk() / "30_mask.png"))
         # a tap inside is refused
         tx = box['x'] + pos[0] + (pos[2] - pos[0]) / 2; ty = box['y'] + (pos[1] + pos[3]) / 2
         await pg.mouse.click(tx, ty); await pg.wait_for_timeout(300)
@@ -51,7 +55,7 @@ async def main():
         check("no promised rectangle overlaps the grey part", not any(min(r['x']+r['w'], m['x']+m['w']) - max(r['x'], m['x']) > 0.5 and min(r['y']+r['h'], m['y']+m['h']) - max(r['y'], m['y']) > 0.5 for r in reg['rects'] for m in masks), str(reg['rects'][:3]))
         await pg.click("#stDone"); await pg.wait_for_timeout(200)
         check("check step explains the grey part", await pg.locator(".ckmask").count() == 1)
-        await pg.screenshot(path=str(pathlib.Path(__file__).resolve().parent / "ui" / "31_mask_check.png"))
+        await pg.screenshot(path=str(_mk() / "31_mask_check.png"))
         await pg.click("#stPromise"); await pg.click("#stSave"); await pg.wait_for_timeout(800)
         sess = await pg.evaluate("(async () => { const id = __app.QUEUE().filter(x => !x.includes(':')).pop(); const s = await __app.DB.get(id); return { masks:s.masks, n:s.pts.length, complete:s.complete }; })()")
         check("session keeps the grey part and the reduced area", len(sess['masks']) == 1 and sess['n'] == 28 and len(sess['complete']['rects']) >= 1, str(sess)[:200])

@@ -1,6 +1,9 @@
 """Three species on one photo: distinct colours and marks, remove only the active species,
 per-species counts and grid estimates, one record per species, IWC rows."""
 import asyncio, base64, io, pathlib
+from shotlang import SFX, LANGJS
+def _mk():
+    import pathlib as _p; d=_p.Path(__file__).resolve().parent/('ui'+SFX); d.mkdir(exist_ok=True); return d
 import openpyxl
 from playwright.async_api import async_playwright
 
@@ -16,6 +19,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        if LANGJS: await pg.add_init_script(LANGJS)
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
@@ -126,7 +130,7 @@ async def main():
         check("check step lists every species", all(s in summary for s in ("4", "3", "2")), summary.replace("\n", " | "))
         check("one notebook field per species", await pg.locator(".eyeIn").count() == 3)
         await pg.fill('.eyeIn[data-sp="PELON"]', '5'); await pg.fill('.eyeIn[data-sp="PHORU"]', '3')
-        await pg.screenshot(path=str(pathlib.Path(__file__).resolve().parent / "ui" / "15b_check_species.png"))
+        await pg.screenshot(path=str(_mk() / "15b_check_species.png"))
         await pg.click("#stPromise")
         await pg.click("#stSave")
         await pg.wait_for_timeout(800)

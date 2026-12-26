@@ -53,6 +53,7 @@ Each step was driven by a test result, not by taste. Keep this history in mind b
 | 13 | Owner's review of the inbox | A Drive script runs under one person's Google account and can read that whole Drive; handing over means handing over an account | **Cloudflare Worker + Workers KV** on a project account: free with hard limits, no card, members can be invited. Photos sent as raw bytes (the free plan allows 10 ms of CPU per request, too little to decode base64), dots as JSON. Above 750 MB the learning run prunes the oldest photos it holds a copy of; dots are never pruned. Tested with the real Worker under `wrangler dev` |
 | 14 | Owner's design review (first) | Default-looking type and colours, icon-only tools, a phone column stretched on laptops, a drawn example flock | New design system (Fraunces, Atkinson Hyperlegible Next, JetBrains Mono; lagoon ink, coral, sun), labelled photo tools with tooltips, a two-pane layout from 900 px with keyboard shortcuts, a real pelican photo with 36 hand-placed positions as the guided example, missed birds ringed at the end, and Wolof as a third language |
 | 15 | Owner's design review (second): "looks default" | Serif headlines, monospace capitals and identical shadowed cards read as a template; on a phone the banner photo pushed the work below the fold | Design system v3: Atkinson + condensed Archivo, silt and lagoon palette, grouped rows, masthead instead of a banner on phones, underline tabs, ruled tables |
+| 16 | Owner's review: "Count by hand is done in a notebook" | A +1 clicker duplicated the notebook and invited double counts (notebook and app) | The clicker became "Reporter le carnet": type the notebook number of a flock with no usable photo |
 
 ## 4b. The team version (December 2026)
 
@@ -163,7 +164,7 @@ Send screen shows progress <---------------- status.json on GitHub Pages <-- gat
 
 ### Other screens
 
-- **Tally:** a +1 counter with −1, +5, +10 and +100, and an "estimate" tick (QUALITY −1).
+- **Tally ("Reporter le carnet"):** the eye count lives in the field notebook, so the app never counts by hand. This screen only types in the notebook number of a flock with no usable photo (lone bird, in flight, too far, blurred), so it reaches the IWC sheet; an "estimate" tick gives QUALITY −1. A photographed flock's notebook number goes in the Carnet column of the check step, never here. Source stays `tally`; screens label it "carnet" / "Sans photo".
 - **Records:** grouped by site and day; a tap edits species, count or quality.
 - **Send:** status (not set up, waiting, sending, all sent), a learning-progress card from `status.json`, the IWC sheet, and "other formats" (CSV, photos and dots zip, JSON backup, import).
 - **Settings:** name, language, learning period, and, for the project lead, upload address and key, grid share, intro replay and erase.
@@ -255,7 +256,7 @@ python3 -m http.server -d dist 8080               # local check; the service wor
 pip install playwright openpyxl && playwright install chromium
 npm i -g wrangler            # Cloudflare's runtime, to run the real inbox locally (no account needed)
 python3 test/ui_walk.py      # a new ranger's session: intro, guided example on the real photo (saves nothing, rings 4 missed),
-                             # outline and squares, the promise check, tally, send queue -> the real Worker (wrangler dev)
+                             # outline and squares, the promise check, notebook entry, send queue -> the real Worker (wrangler dev)
                              # -> fetch_inbox.py; wrong key and foreign uploads refused (expects 0 page errors)
 python3 test/desktop_shots.py # laptop layout at 1440 x 900, tooltip on hover, dialogs, 0 page errors
 python3 test/prune_test.py   # pruning: oldest copied photos removed, dots never

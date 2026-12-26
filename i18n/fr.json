@@ -29,8 +29,8 @@
  "dotsBy": "Points par {n}",
  "tPhoto": "Pointer une photo",
  "tPhotoD": "Une photo prise sur le terrain",
- "tTally": "Compter à la main",
- "tTallyD": "Compteur +1, sans photo",
+ "tTally": "Reporter le carnet",
+ "tTallyD": "Un groupe noté sans photo",
  "tList": "Mes relevés",
  "tSend": "Envoyer",
  "lTut": "Exemple guidé (2 minutes)",
@@ -114,7 +114,7 @@
  "speciesN": "espèces",
  "records": "relevés",
  "srcPhoto": "photo",
- "srcTally": "à la main",
+ "srcTally": "carnet",
  "srcBlock": "carrés",
  "files": "Fichiers",
  "xIWC": "Fiche IWC (Excel)",
@@ -220,7 +220,7 @@
    ],
    [
     "Je n'ai pas de photo du groupe",
-    "Utilisez « Compter à la main » : un grand bouton +1, comme un compteur mécanique."
+    "Le chiffre reste dans le carnet. Au retour, recopiez-le avec « Reporter le carnet » pour qu'il entre dans la fiche IWC."
    ],
    [
     "Je n'ai pas de réseau",
@@ -234,7 +234,7 @@
   "photo": [
    [
     "Le groupe est trop loin, les oiseaux sont des points minuscules",
-    "Zoomez. Si vous ne distinguez pas les oiseaux, n'essayez pas : comptez à la main et notez-le."
+    "Zoomez. Si vous ne distinguez pas les oiseaux, n'essayez pas : gardez le chiffre du carnet et recopiez-le avec « Reporter le carnet »."
    ],
    [
     "Je ne sais pas quelle espèce",
@@ -263,8 +263,8 @@
   ],
   "tally": [
    [
-    "Quand compter à la main ?",
-    "Quand il n'y a pas de photo utilisable : un oiseau isolé, un groupe en vol, une photo floue."
+    "Quand l'utiliser ?",
+    "Seulement pour un groupe noté dans le carnet sans photo utilisable : un oiseau isolé, un groupe en vol ou trop loin, une photo floue. Un groupe photographié se pointe sur sa photo, et son chiffre du carnet va dans la colonne Carnet, pas ici."
    ],
    [
     "Estimation ou comptage ?",
@@ -289,5 +289,7 @@
  "addSp": "+ espèce",
  "spBar": "Espèces de cette photo",
  "spMax": "Dix espèces au plus sur une photo.",
- "tooMany": "Cette photo a plus de 50 000 points. Découpez-la en plusieurs photos."
+ "tooMany": "Cette photo a plus de 50 000 points. Découpez-la en plusieurs photos.",
+ "tallyNumL": "Nombre noté dans le carnet",
+ "tallyNone": "Tapez le nombre du carnet"
 }

@@ -29,8 +29,8 @@
  "dotsBy": "Dots by {n}",
  "tPhoto": "Dot a photo",
  "tPhotoD": "A photo taken in the field",
- "tTally": "Count by hand",
- "tTallyD": "A +1 counter, no photo",
+ "tTally": "From the notebook",
+ "tTallyD": "A flock noted with no photo",
  "tList": "My records",
  "tSend": "Send",
  "lTut": "Guided example (2 minutes)",
@@ -114,7 +114,7 @@
  "speciesN": "species",
  "records": "records",
  "srcPhoto": "photo",
- "srcTally": "by hand",
+ "srcTally": "notebook",
  "srcBlock": "squares",
  "files": "Files",
  "xIWC": "IWC sheet (Excel)",
@@ -220,7 +220,7 @@
    ],
    [
     "I have no photo of the flock",
-    "Use Count by hand: a big +1 button, like a clicker."
+    "The number stays in the notebook. Back at base, copy it with From the notebook so it reaches the IWC sheet."
    ],
    [
     "I have no signal",
@@ -234,7 +234,7 @@
   "photo": [
    [
     "The flock is too far, birds are tiny specks",
-    "Zoom in. If you cannot tell the birds apart, do not try: count by hand and note it."
+    "Zoom in. If you cannot tell the birds apart, do not try: keep the notebook number and copy it with From the notebook."
    ],
    [
     "I don't know which species",
@@ -263,8 +263,8 @@
   ],
   "tally": [
    [
-    "When to count by hand?",
-    "When there is no usable photo: a lone bird, a flock in flight, a blurred photo."
+    "When do I use it?",
+    "Only for a flock written in the notebook without a usable photo: a lone bird, a flock in flight or too far, a blurred photo. A photographed flock is dotted on its photo, and its notebook number goes in the Notebook column, not here."
    ],
    [
     "Estimate or count?",
@@ -289,5 +289,7 @@
  "addSp": "+ species",
  "spBar": "Species in this photo",
  "spMax": "At most ten species on one photo.",
- "tooMany": "This photo has more than 50,000 dots. Split it into several photos."
+ "tooMany": "This photo has more than 50,000 dots. Split it into several photos.",
+ "tallyNumL": "Number written in the notebook",
+ "tallyNone": "Type the notebook number"
 }

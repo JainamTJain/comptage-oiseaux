@@ -29,8 +29,6 @@
  "dotsBy": "Tomb yi {n} teg",
  "tPhoto": "Teg tomb ci nataal",
  "tPhotoD": "Nataal bu ñu jël ci àll bi",
- "tTally": "Waññ ak loxo",
- "tTallyD": "Waññukaay +1, amul nataal",
  "tList": "Samay waññ",
  "tSend": "Yónnee",
  "lTut": "Misaal ngir jàng (2 simili)",
@@ -114,7 +112,6 @@
  "speciesN": "xeet",
  "records": "waññ",
  "srcPhoto": "nataal",
- "srcTally": "ak loxo",
  "srcBlock": "koñ-ñeent",
  "files": "Fisye yi",
  "xIWC": "Xobu IWC (Excel)",
@@ -219,8 +216,8 @@
     "Laal « Soppi » ngir tànn bërëbu tey. Ba noppi « Teg tomb ci nataal » ngir nataalu mbooloo mu nekk."
    ],
    [
-    "Amuma nataalu mbooloo mi",
-    "Jëfandikoo « Waññ ak loxo »: benn butoŋ +1 bu mag, ni waññukaay bu ñuy bësal."
+    "Je n'ai pas de photo du groupe",
+    "Le chiffre reste dans le carnet. Au retour, recopiez-le avec « Reporter le carnet » pour qu'il entre dans la fiche IWC."
    ],
    [
     "Amuma rezo",
@@ -233,8 +230,8 @@
   ],
   "photo": [
    [
-    "Mbooloo mi dafa sore, picc yi dañuy mel ni ay tomb yu tuuti",
-    "Yaatal. Soo mënul ràññee picc yi, bul jéem: waññ ak loxo te bind ko."
+    "Le groupe est trop loin, les oiseaux sont des points minuscules",
+    "Zoomez. Si vous ne distinguez pas les oiseaux, n'essayez pas : gardez le chiffre du carnet et recopiez-le avec « Reporter le carnet »."
    ],
    [
     "Xawma ban xeet la",
@@ -259,16 +256,6 @@
    [
     "Lu tax koñ-ñeent yu mboq?",
     "Ci mbooloo mu mag, teg tomb ci lépp dina yàgg lool. Danga teg tomb ci picc yi nekk ci koñ-ñeent yu tasaaroo ci mbooloo mi, te jumtukaay bi dina xayma, xeet ci kaw xeet. Ci sunuy jéem ci mbooloo yu dëggu: lu tollu ci 10 % lay wuute."
-   ]
-  ],
-  "tally": [
-   [
-    "Kañ laay waññ ak loxo?",
-    "Bu amul nataal bu baax: benn picc rekk, mbooloo muy naaw, nataal bu leerul."
-   ],
-   [
-    "Xayma walla waññ?",
-    "Ñaas « xayma » soo xaymaa (fukk-fukk, téeméer-téeméer) te waññuloo ko benn-benn. Xobu IWC bi dina ko bind ak koodu kalite -1."
    ]
   ],
   "send": [

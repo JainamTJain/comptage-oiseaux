@@ -97,10 +97,11 @@ async def main():
         await pg.click('#stPromise'); await pg.click('#stSave'); await pg.wait_for_timeout(1500); await shot('16_saved')
         print('records:', await pg.evaluate("__app.RECORDS().map(r=>[r.sp,r.count,r.quality,r.source,r.by])"), ' truth', await pg.evaluate("__app.makeDemo().n"))
         await pg.click('#stHome'); await pg.wait_for_timeout(300)
-        # count by hand
+        # a notebook flock with no photo: the number is typed from the notebook
         await pg.click('[data-go="tally"]'); await pg.wait_for_timeout(200)
-        for _ in range(3): await pg.click('#tapBtn')
-        await pg.click('[data-add="10"]'); await shot('17_tally'); await pg.click('#tallySave'); await pg.wait_for_timeout(1200)
+        await pg.click('#tallySave'); await pg.wait_for_timeout(300)
+        assert not await pg.evaluate("__app.RECORDS().some(r=>r.source==='tally')"), 'empty notebook entry must not save'
+        await pg.fill('#tallyIn', '13'); await shot('17_tally'); await pg.click('#tallySave'); await pg.wait_for_timeout(1200)
         await pg.go_back(); await pg.wait_for_timeout(200)
         await pg.click('[data-go="list"]'); await pg.wait_for_timeout(200); await shot('18_list'); await pg.go_back()
         await pg.click('[data-go="send"]'); await pg.wait_for_timeout(600); await shot('19_send')

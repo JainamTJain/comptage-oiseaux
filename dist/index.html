@@ -173,7 +173,7 @@ kbd{font:500 13px/1 var(--mono);padding:2px 6px;border-radius:6px;border:1px sol
 .field{display:grid;gap:6px;margin-bottom:18px}
 .field>span{font-size:15px;font-weight:700}
 .field>small{font-size:15px;color:var(--mute);margin-top:-2px}
-input[type=text],input[type=date],input[type=number],input[type=search],input[type=url],select{height:54px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;width:100%;font-size:17px}
+input[type=text],input[type=password],input[type=date],input[type=number],input[type=search],input[type=url],select{height:54px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;width:100%;font-size:17px}
 input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
 .sp-btn{display:flex;align-items:center;gap:12px;height:58px;padding:0 16px;border:1.5px solid var(--line);border-radius:var(--rb);background:var(--card);width:100%;text-align:left}
 .sp-btn i{width:14px;height:14px;border-radius:50%;background:var(--dot);flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--line)}
@@ -439,6 +439,10 @@ details.more[open] summary::after{content:"\2212"}
 .ckrow input{width:96px;height:44px;font-size:17px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}
 .ckhelp{margin:8px 0 0;font-size:15px;color:var(--mute);line-height:1.4}
 .tm-trybar .tm-tryd{align-self:flex-start;margin-top:7px}
+.field>label{font-size:15px;font-weight:700}
+.tm-pw{position:relative}
+.tm-pw input{padding-right:104px;letter-spacing:.18em;font-family:var(--mono)}
+.tm-eye{position:absolute;right:6px;top:6px;bottom:6px;min-width:88px;border:0;border-radius:9px;background:var(--brand-soft);color:var(--brand);font-size:15px;font-weight:700}
 
 </style>
 </head>
@@ -2162,7 +2166,7 @@ const TEAM = (() => {
     fr: {
       tmTryShort:"Rien n'est envoyé sans compte.", tmOthersShort:"{n} en attente pour un autre compte", tmOthers:"{n} en attente pour {c} : ce compte doit se connecter sur ce téléphone pour les envoyer.",
       tmCmpH:"Carnet et outil", tmCmpD:"Pour chaque espèce et chaque secteur, le chiffre du carnet comparé aux points, sur les photos où le chiffre du carnet a été saisi. Concordant : écart de 5 oiseaux au plus sous 50 oiseaux, 10 % au plus au-delà, 15 % pour les carrés.",
-      tmCmpNone:"Aucune photo de cette période n'a de chiffre du carnet. Saisissez-le à l'étape Vérifiez et enregistrez.", tmCmpSum:"{a} lignes concordantes sur {b}", tmCmpBig:"Lignes de 50 oiseaux ou plus : {a} sur {b} concordantes ({p} %). La porte C demande 80 % sur trois comptages de suite.",
+      tmCmpNone:"Aucune photo de cette période n'a de chiffre du carnet. Saisissez-le à l'étape Vérifiez et enregistrez.", tmCmpSum:"Lignes concordantes : {a} sur {b}", tmCmpBig:"Lignes de 50 oiseaux ou plus concordantes : {a} sur {b} ({p} %). La porte C demande 80 % sur trois comptages de suite.",
       tmCmpCarnet:"Carnet", tmCmpPhoto1:"1 photo", tmCmpPhotos:"{n} photos", tmCmpTool:"Outil", tmCmpGap:"Écart", tmCmpOk:"Concordant", tmCmpLook:"À examiner", tmCmpCsv:"Carnet et outil", tmCmpCsvD:"Le tableau de comparaison, prêt à transmettre",
       tmReady:"{n} comptes : {a} prêts, {b} doivent encore choisir leur code, {c} bloqués, {d} désactivés.",
       tmSignIn:"Se connecter", tmSignOut:"Se déconnecter", tmCode:"Votre code", tmCodeD:"Donné par votre capitaine ou le colonel, par exemple DJ-07.",
@@ -2184,7 +2188,7 @@ const TEAM = (() => {
       tmSpecies:"Espèce", tmTotal:"Total parc", tmSheetSector:"Feuille IWC par secteur", tmSheetSectorD:"Une ligne par secteur et par espèce",
       tmSheetPark:"Feuille IWC du parc", tmSheetParkD:"Une ligne par espèce, tous secteurs ensemble", tmCheckCsv:"Liste à vérifier", tmCheckCsvD:"Doublons possibles et décisions",
       tmMatrix:"Tableau espèces par secteur", tmMatrixD:"Pour le rapport", tmDoubles:"Doublons possibles", tmDoublesD:"Même espèce, même secteur, même jour, plusieurs personnes, à moins de 60 minutes d'écart. Pour chaque groupe, décochez ce qui compte les mêmes oiseaux une deuxième fois. Les feuilles suivent vos choix.",
-      tmNoDoubles:"Aucun doublon possible sur cette période.", tmMove:"Changer de secteur", tmMoved:"Secteur changé. La personne doit se reconnecter.", tmTruncated:"Trop de données pour une seule page : choisissez moins de jours ou un secteur. Les totaux ci-dessous sont incomplets.", tmKeep:"Compter", tmExcluded:"{n} lignes exclues des feuilles",
+      tmNoDoubles:"Aucun doublon possible sur cette période.", tmShow:"Afficher", tmHide:"Masquer", tmMove:"Changer de secteur", tmMoved:"Secteur changé. La personne doit se reconnecter.", tmTruncated:"Trop de données pour une seule page : choisissez moins de jours ou un secteur. Les totaux ci-dessous sont incomplets.", tmKeep:"Compter", tmExcluded:"{n} lignes exclues des feuilles",
       tmCreate:"Créer un compte", tmName:"Nom (facultatif)", tmRole:"Rôle", tmReset:"Nouveau code provisoire", tmDisable:"Désactiver", tmEnable:"Réactiver",
       tmStActive:"Actif", tmStOff:"Désactivé", tmStLocked:"Bloqué 15 min", tmStNew:"Doit choisir son code",
       tmTempH:"Code secret provisoire", tmCodeOf:"Code de la personne", tmTempP:"Donnez-le à la personne, de vive voix ou sur papier. À sa première connexion, elle choisira son propre code. Ce code ne sera plus affiché.",
@@ -2205,7 +2209,7 @@ const TEAM = (() => {
     en: {
       tmTryShort:"Nothing is sent without an account.", tmOthersShort:"{n} waiting for another account", tmOthers:"{n} waiting for {c}: that account must sign in on this phone to send them.",
       tmCmpH:"Notebook and tool", tmCmpD:"For each species and sector, the notebook count against the dots, on photos where the notebook count was entered. In agreement: within 5 birds under 50 birds, within 10 % above, 15 % for squares.",
-      tmCmpNone:"No photo in this period has a notebook count. Enter it at the Check and save step.", tmCmpSum:"{a} of {b} rows in agreement", tmCmpBig:"Rows of 50 birds or more: {a} of {b} in agreement ({p} %). Gate C asks for 80 % over three counts in a row.",
+      tmCmpNone:"No photo in this period has a notebook count. Enter it at the Check and save step.", tmCmpSum:"Rows in agreement: {a} of {b}", tmCmpBig:"Rows of 50 birds or more in agreement: {a} of {b} ({p} %). Gate C asks for 80 % over three counts in a row.",
       tmCmpCarnet:"Notebook", tmCmpPhoto1:"1 photo", tmCmpPhotos:"{n} photos", tmCmpTool:"Tool", tmCmpGap:"Gap", tmCmpOk:"In agreement", tmCmpLook:"To examine", tmCmpCsv:"Notebook and tool", tmCmpCsvD:"The comparison table, ready to pass on",
       tmReady:"{n} accounts: {a} ready, {b} still to choose their passcode, {c} locked, {d} disabled.",
       tmSignIn:"Sign in", tmSignOut:"Sign out", tmCode:"Your code", tmCodeD:"Given by your captain or the colonel, for example DJ-07.",
@@ -2227,7 +2231,7 @@ const TEAM = (() => {
       tmSpecies:"Species", tmTotal:"Park total", tmSheetSector:"IWC sheet by sector", tmSheetSectorD:"One row per sector and species",
       tmSheetPark:"IWC sheet for the park", tmSheetParkD:"One row per species, all sectors together", tmCheckCsv:"Check list", tmCheckCsvD:"Possible double counts and decisions",
       tmMatrix:"Species by sector table", tmMatrixD:"For the report", tmDoubles:"Possible double counts", tmDoublesD:"Same species, sector and day, several people, under 60 minutes apart. In each group, untick what counts the same birds a second time. The sheets follow your choices.",
-      tmNoDoubles:"No possible double counts in this period.", tmMove:"Change sector", tmMoved:"Sector changed. The person must sign in again.", tmTruncated:"Too much data for one page: choose fewer days or one sector. The totals below are incomplete.", tmKeep:"Count", tmExcluded:"{n} rows left out of the sheets",
+      tmNoDoubles:"No possible double counts in this period.", tmShow:"Show", tmHide:"Hide", tmMove:"Change sector", tmMoved:"Sector changed. The person must sign in again.", tmTruncated:"Too much data for one page: choose fewer days or one sector. The totals below are incomplete.", tmKeep:"Count", tmExcluded:"{n} rows left out of the sheets",
       tmCreate:"Create an account", tmName:"Name (optional)", tmRole:"Role", tmReset:"New temporary passcode", tmDisable:"Disable", tmEnable:"Enable",
       tmStActive:"Active", tmStOff:"Disabled", tmStLocked:"Locked 15 min", tmStNew:"Must choose a passcode",
       tmTempH:"Temporary passcode", tmCodeOf:"Their code", tmTempP:"Give it to the person, in person or on paper. At first sign-in they choose their own. It will not be shown again.",
@@ -2319,7 +2323,8 @@ const TEAM = (() => {
   function openAuth(step = "login"){ AUTHSTEP = { step, temp:AUTHSTEP.temp }; renderAuth(); openSheet("#authSheet"); setTimeout(() => { const i = $("#authBody input"); if (i) i.focus(); }, 250); }
   function renderAuth(){
     const s = AUTHSTEP.step, b = $("#authBody");
-    const pass = (id, label, help) => `<label class="field"><span>${label}</span><input type="password" inputmode="numeric" autocomplete="${id === "aPass" ? "current-password" : "new-password"}" maxlength="12" id="${id}"><small>${help || ""}</small></label>`;
+    // a show button beside each secret field: on a bright day, seeing the digits avoids a lockout from typing errors
+    const pass = (id, label, help) => `<div class="field"><label for="${id}">${label}</label><div class="tm-pw"><input type="password" inputmode="numeric" autocomplete="${id === "aPass" ? "current-password" : "new-password"}" maxlength="12" id="${id}"><button type="button" class="tm-eye" data-eye="${id}" aria-pressed="false">${t("tmShow")}</button></div><small>${help || ""}</small></div>`;
     if (s === "login"){
       $("#authH").textContent = t("tmSignIn");
       b.innerHTML = `<label class="field"><span>${t("tmCode")}</span><input type="text" id="aCode" autocapitalize="characters" autocomplete="username" spellcheck="false" maxlength="12"><small>${t("tmCodeD")}</small></label>
@@ -2331,6 +2336,7 @@ const TEAM = (() => {
         ${pass("aNew", t("tmNewPass"), t("tmNewPassD"))}${pass("aNew2", t("tmNewPass2"))}<p class="tm-err" id="aErr"></p><button class="btn primary" id="aGo">${t("tmSave")}</button>`;
     }
     $("#aGo").onclick = s === "login" ? doLogin : doChange;
+    $("#authBody").querySelectorAll("[data-eye]").forEach(b => b.onclick = () => { const i = $("#" + b.dataset.eye), show = i.type === "password"; i.type = show ? "text" : "password"; b.textContent = t(show ? "tmHide" : "tmShow"); b.setAttribute("aria-pressed", String(show)); i.focus(); });
     b.querySelectorAll("input").forEach(i => i.onkeydown = e => { if (e.key === "Enter") $("#aGo").click(); });
   }
   async function doLogin(){
@@ -2585,11 +2591,11 @@ const TEAM = (() => {
   function cmpHtml(c){
     const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
     const head = `<div class="sec">${t("tmCmpH")}</div><p class="note">${t("tmCmpD")}</p>`;
-    if (!c.rows.length) return head + `<p class="note tm-pad">${t("tmCmpNone")}</p>`;
+    if (!c.rows.length) return `<div class="tm-cmp">${head}<p class="note tm-pad">${t("tmCmpNone")}</p></div>`;
     const gapTxt = r => r.gap == null ? "" : `${r.gap > 0 ? "+" : ""}${r.gap.toFixed(0)} %`.replace(".", LANG === "en" ? "." : ",");
-    return head + `<div class="card tm-cmpsum"><div class="tm-cmpbar"><i style="width:${pct(c.ok, c.rows.length)}%"></i></div><b>${t("tmCmpSum", { a:c.ok, b:c.rows.length })}</b>${c.big ? `<span>${t("tmCmpBig", { a:c.bigOk, b:c.big, p:pct(c.bigOk, c.big) })}</span>` : ""}</div>
+    return `<div class="tm-cmp">` + head + `<div class="card tm-cmpsum"><div class="tm-cmpbar"><i style="width:${pct(c.ok, c.rows.length)}%"></i></div><b>${t("tmCmpSum", { a:c.ok, b:c.rows.length })}</b>${c.big ? `<span>${t("tmCmpBig", { a:c.bigOk, b:c.big, p:pct(c.bigOk, c.big) })}</span>` : ""}</div>
       <div class="tm-table"><table><tr><th>${t("tmSpecies")}</th><th>${t("tmSector")}</th><th class="r">${t("tmCmpCarnet")}</th><th class="r">${t("tmCmpTool")}</th><th class="r">${t("tmCmpGap")}</th><th></th></tr>
-      ${c.rows.map(r => `<tr><td><b>${esc(spLabel(r.sp))}</b><br><small>${t(r.n === 1 ? "tmCmpPhoto1" : "tmCmpPhotos", { n:fmt(r.n) })}</small></td><td>${esc(secName(r.sector))}</td><td class="r num">${fmt(r.carnet)}</td><td class="r num">${fmt(r.tool)}</td><td class="r num">${gapTxt(r)}</td><td><span class="tm-tag ${r.ok ? "ok" : "look"}">${t(r.ok ? "tmCmpOk" : "tmCmpLook")}</span></td></tr>`).join("")}</table></div>`;
+      ${c.rows.map(r => `<tr><td><b>${esc(spLabel(r.sp))}</b><br><small>${t(r.n === 1 ? "tmCmpPhoto1" : "tmCmpPhotos", { n:fmt(r.n) })}</small></td><td>${esc(secName(r.sector))}</td><td class="r num">${fmt(r.carnet)}</td><td class="r num">${fmt(r.tool)}</td><td class="r num">${gapTxt(r)}</td><td><span class="tm-tag ${r.ok ? "ok" : "look"}">${t(r.ok ? "tmCmpOk" : "tmCmpLook")}</span></td></tr>`).join("")}</table></div></div>`;
   }
   /* server rows -> the app's record shape, so the existing IWC writer fills the official template */
   function appRecords(recs, mode){

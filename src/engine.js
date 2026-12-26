@@ -307,10 +307,10 @@ function makeDemo(o = {}){   // o.small: one flock of about 25 birds, for the gu
    EXPORT: rows in the exact order of the IWC Counts sheet
    ========================================================= */
 const HEAD = ["SITECODE**","SITENAME**","DAY*","MONTH*","YEAR*","SPECIESCODE**","SPECIESNAME**","COUNT*","COUNTTYPE","COVERAGE","QUALITY","METHOD","WATER","ICE","TIDAL","WEATHER","DISTURBED","PARTICIPANTS"];
-function countRows(){
+function countRows(recs = RECORDS){
   // one row per site + date + species (IWC expects a single total per species per visit)
   const g = new Map();
-  for (const r of RECORDS){
+  for (const r of recs){
     const k = `${r.v.site}|${r.v.code}|${r.v.date}|${r.sp}`;
     const e = g.get(k) || { r, count:0, q:0 };
     e.count += r.count; e.q = Math.min(e.q, r.quality); e.r = r; g.set(k, e);
@@ -320,9 +320,9 @@ function countRows(){
     return [r.v.code || "", r.v.site, d, m, y, r.sp, s.sci, count, r.v.countType, r.v.coverage, q, r.v.method, r.v.water, r.v.ice, r.v.tidal, r.v.weather, r.v.disturbed, r.v.part];
   }).sort((a, b) => (a[1] + a[4] + a[3] + a[2]).localeCompare(b[1] + b[4] + b[3] + b[2]) || b[7] - a[7]);
 }
-function siteRows(){
+function siteRows(recs = RECORDS){
   const m = new Map();
-  for (const r of RECORDS) if (r.v.isNew && !m.has(r.v.site)) m.set(r.v.site, ["NEW", r.v.site, r.v.parent, "", r.v.region, r.v.lat ?? "", r.v.lon ?? ""]);
+  for (const r of recs) if (r.v.isNew && !m.has(r.v.site)) m.set(r.v.site, ["NEW", r.v.site, r.v.parent, "", r.v.region, r.v.lat ?? "", r.v.lon ?? ""]);
   return [...m.values()];
 }
 const NUMCOLS = new Set([2, 3, 4, 7, 10]);
@@ -333,9 +333,9 @@ function cellXml(ref, v, num){
 }
 const colL = i => String.fromCharCode(65 + i);
 function rowsXml(rows, start, numSet){ return rows.map((r, i) => `<row r="${start + i}">` + r.map((v, j) => cellXml(colL(j) + (start + i), v, numSet.has(j))).join("") + `</row>`).join(""); }
-async function buildXlsx(){
+async function buildXlsx(recs = RECORDS){
   const zip = await JSZip.loadAsync(TEMPLATE_B64, { base64:true });
-  const rows = countRows(), sites = siteRows();
+  const rows = countRows(recs), sites = siteRows(recs);
   let s3 = await zip.file("xl/worksheets/sheet3.xml").async("string");      // Counts
   s3 = s3.replace("</row></sheetData>", "</row>" + rowsXml(rows, 2, NUMCOLS) + "</sheetData>").replace(/<dimension ref="[^"]*"\/>/, `<dimension ref="A1:R${rows.length + 1}"/>`).replace("<sheetView ", '<sheetView tabSelected="1" ');
   zip.file("xl/worksheets/sheet3.xml", s3);

@@ -17,3 +17,4 @@ test/prune_state/
 *.pyc
 __pycache__/
 node_modules/
+test/ui_team/

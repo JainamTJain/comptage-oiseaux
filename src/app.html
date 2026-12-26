@@ -365,6 +365,7 @@ if (VISIT.date !== new Date().toISOString().slice(0, 10) && !ls("flock.dateKept"
 let RECORDS = JSON.parse(ls("flock.records") || "[]");
 let RECENT = JSON.parse(ls("flock.recent") || "[]");
 let ACTIVE = ls("flock.active") || "PELON";
+let AUTH = JSON.parse(ls("flock.auth") || "null");      // {token, user:{code,name,role,sector,must_change}} once signed in; null = try mode
 const PREFS = Object.assign({ name:"", lab:true, onboarded:false, upload:"", uploadSet:false, gridF:0.15, lastSent:null }, JSON.parse(ls("flock.prefs") || "{}"));
 if (!PREFS.uploadSet) PREFS.upload = CONFIG.upload_url || "";     // follow config.json (and its updates) unless someone typed an address in Settings
 let QUEUE = JSON.parse(ls("flock.queue") || "[]");       // photo sessions and records not yet sent
@@ -862,7 +863,7 @@ $("#gpsBtn").onclick = () => {
 /* =========================================================
    SENDING: every saved photo session goes into a queue.
    When there is signal, each one is posted to the project's inbox
-   (a Google Apps Script web app that saves it in the project's Drive).
+   (the project's Cloudflare server, which needs a signed-in account).
    Nothing is removed from the queue until the inbox answers "ok".
    ========================================================= */
 let SENDING = false, SEND_ERR = false;
@@ -873,29 +874,34 @@ async function sessionPayload(id){
   return { kind:"session", id, meta, records:RECORDS.filter(r => r.photoId === id), visit:RECORDS.find(r => r.photoId === id)?.v || snapshotVisit(), photo:blob };
 }
 async function sendQueue(){
-  if (SENDING || !PREFS.upload || !QUEUE.length || !navigator.onLine) { if (SCREEN === "send") renderSend(); return; }
+  // try mode (no account) or passcode not yet chosen: nothing leaves the phone, the queue waits
+  if (SENDING || !PREFS.upload || !QUEUE.length || !navigator.onLine || !AUTH || AUTH.user.must_change) { if (SCREEN === "send") renderSend(); return; }
   SENDING = true; SEND_ERR = false; if (SCREEN === "send") renderSend();
+  const base = PREFS.upload.replace(/\/+$/, ""), hdr = { "X-Token":AUTH.token };
   for (const id of QUEUE.slice()){
     try {
       const body = await sessionPayload(id);
       if (body){
         Object.assign(body, { app:"flock-count", version:3, phone:PHONE_ID, sent:new Date().toISOString() });
-        const base = PREFS.upload.replace(/\/+$/, "");
-        // the photo first, as raw bytes (an untyped blob sends no Content-Type, so the browser skips the CORS pre-check)
+        const v = body.visit || (body.record && body.record.v) || {};
+        body.sector = v.sector || AUTH.user.sector || "";
+        // the photo first, as raw bytes (streams into storage without decoding)
         if (body.photo){
-          const q = `app=flock-count&name=session_${id}&day=${encodeURIComponent((body.visit && body.visit.date) || "")}`;
-          const r0 = await fetch(`${base}/photo?${q}`, { method:"POST", body:new Blob([await body.photo.arrayBuffer()]) });
-          const j0 = await r0.json(); if (!j0.ok) throw new Error(j0.error || "refused"); delete body.photo;
+          const q = `name=session_${id}&day=${encodeURIComponent(v.date || "")}&sector=${encodeURIComponent(body.sector)}`;
+          const r0 = await fetch(`${base}/photo?${q}`, { method:"POST", headers:hdr, body:new Blob([await body.photo.arrayBuffer()]) });
+          const j0 = await r0.json(); if (r0.status === 401) { signedOut(); break; } if (!j0.ok) throw new Error(j0.error || "refused"); delete body.photo;
         }
-        // then the dots and counts; text/plain keeps this request "simple" too
-        const r = await fetch(base, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(body) });
-        const j = await r.json(); if (!j.ok) throw new Error(j.error || "refused");
+        // then the dots and counts
+        const r = await fetch(`${base}/upload`, { method:"POST", headers:{ ...hdr, "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(body) });
+        const j = await r.json(); if (r.status === 401) { signedOut(); break; } if (!j.ok) throw new Error(j.error || "refused");
       }
       QUEUE = QUEUE.filter(x => x !== id); PREFS.lastSent = new Date().toISOString(); persist();
     } catch(e){ SEND_ERR = true; break; }
   }
   SENDING = false; renderHome(); if (SCREEN === "send") renderSend();
 }
+/* the server no longer knows this phone's session (reset, disabled, expired): keep every queued item, ask to sign in again */
+function signedOut(){ AUTH = null; ls("flock.auth", "null"); SEND_ERR = true; toast(t("tmSignedOut")); }
 const PHONE_ID = ls("flock.phone") || (ls("flock.phone", uid()), ls("flock.phone"));
 addEventListener("online", sendQueue); setInterval(sendQueue, 5 * 60 * 1000);
 let STATUS = null;    // written every week by the cloud pipeline: how far the learning has got
@@ -966,6 +972,9 @@ function setLang(l){ LANG = l; ls("flock.lang", LANG); applyLang(); renderHome()
 $("#langBtn").onclick = () => { $("#langList").innerHTML = LANGS.map(([c, n]) => `<button class="sp-row" data-lang="${c}"><span class="t"><b>${n}</b></span>${c === LANG ? `<code>✓</code>` : ""}</button>`).join(""); openSheet("#langSheet"); };
 $("#langList").onclick = e => { const b = e.target.closest("[data-lang]"); if (!b) return; setLang(b.dataset.lang); closeSheets(); };
 
+</script>
+<script>{{TEAMJS}}</script>
+<script>
 /* ---------- start ---------- */
 history.replaceState({ s:"home" }, "");
 applyLang(); renderHome(); paintSp(); setTally(0); fetchStatus().then(() => { if (SCREEN === "send") renderSend(); });

@@ -9,7 +9,7 @@ const TEAM = (() => {
     fr: {
       tmTryShort:"Rien n'est envoyé sans compte.", tmOthersShort:"{n} en attente pour un autre compte", tmOthers:"{n} en attente pour {c} : ce compte doit se connecter sur ce téléphone pour les envoyer.",
       tmCmpH:"Carnet et outil", tmCmpD:"Pour chaque espèce et chaque secteur, le chiffre du carnet comparé aux points, sur les photos où le chiffre du carnet a été saisi. Concordant : écart de 5 oiseaux au plus sous 50 oiseaux, 10 % au plus au-delà, 15 % pour les carrés.",
-      tmCmpNone:"Aucune photo de cette période n'a de chiffre du carnet. Saisissez-le à l'étape Vérifiez et enregistrez.", tmCmpSum:"Lignes concordantes : {a} sur {b}", tmCmpBig:"Lignes de 50 oiseaux ou plus concordantes : {a} sur {b} ({p} %). La porte C demande 80 % sur trois comptages de suite.",
+      tmCmpNone:"Aucune photo de cette période n'a de chiffre du carnet. Saisissez-le à l'étape Vérifiez et enregistrez.", tmCmpSum:"Lignes concordantes : {a} sur {b}", tmCmpBig:"Lignes de 50 oiseaux ou plus concordantes : {a} sur {b} ({p} %). La porte C demande 80 % sur trois comptages mensuels de suite.",
       tmCmpCarnet:"Carnet", tmCmpPhoto1:"1 photo", tmCmpPhotos:"{n} photos", tmCmpTool:"Outil", tmCmpGap:"Écart", tmCmpOk:"Concordant", tmCmpLook:"À examiner", tmCmpCsv:"Carnet et outil", tmCmpCsvD:"Le tableau de comparaison, prêt à transmettre",
       tmReady:"{n} comptes : {a} prêts, {b} doivent encore choisir leur code, {c} bloqués, {d} désactivés.",
       tmSignIn:"Se connecter", tmSignOut:"Se déconnecter", tmCode:"Votre code", tmCodeD:"Donné par votre capitaine ou le colonel, par exemple DJ-07.",
@@ -52,7 +52,7 @@ const TEAM = (() => {
     en: {
       tmTryShort:"Nothing is sent without an account.", tmOthersShort:"{n} waiting for another account", tmOthers:"{n} waiting for {c}: that account must sign in on this phone to send them.",
       tmCmpH:"Notebook and tool", tmCmpD:"For each species and sector, the notebook count against the dots, on photos where the notebook count was entered. In agreement: within 5 birds under 50 birds, within 10 % above, 15 % for squares.",
-      tmCmpNone:"No photo in this period has a notebook count. Enter it at the Check and save step.", tmCmpSum:"Rows in agreement: {a} of {b}", tmCmpBig:"Rows of 50 birds or more in agreement: {a} of {b} ({p} %). Gate C asks for 80 % over three counts in a row.",
+      tmCmpNone:"No photo in this period has a notebook count. Enter it at the Check and save step.", tmCmpSum:"Rows in agreement: {a} of {b}", tmCmpBig:"Rows of 50 birds or more in agreement: {a} of {b} ({p} %). Gate C asks for 80 % over three monthly counts in a row.",
       tmCmpCarnet:"Notebook", tmCmpPhoto1:"1 photo", tmCmpPhotos:"{n} photos", tmCmpTool:"Tool", tmCmpGap:"Gap", tmCmpOk:"In agreement", tmCmpLook:"To examine", tmCmpCsv:"Notebook and tool", tmCmpCsvD:"The comparison table, ready to pass on",
       tmReady:"{n} accounts: {a} ready, {b} still to choose their passcode, {c} locked, {d} disabled.",
       tmSignIn:"Sign in", tmSignOut:"Sign out", tmCode:"Your code", tmCodeD:"Given by your captain or the colonel, for example DJ-07.",

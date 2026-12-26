@@ -267,6 +267,9 @@ python3 backend/test_optimize.py # optimisation layer: 29 checks on planted answ
 python3 test/team_test.py     # team server under wrangler dev: roles, passcodes, lockout, sectors, 409s, exclusions, deletions (all must pass)
 python3 test/team_ui_test.py  # ranger phone, captain and admin laptop: sign-in, team views, double counts, absolute sheet totals
 python3 test/multispecies_test.py # several species on one photo, IWC rows per species
+python3 test/mask_test.py     # overlap tool: greyed part refuses dots and leaves the total
+# SHOT_LANG=en before ui_walk, team_ui_test, multispecies_test or mask_test writes English screenshots to ui_en/ and ui_team_en/
+# (used for the English copy of the field guide; team_ui_test then reports its French-wording checks as failures, which is expected)
 ```
 
 **Before any pull request:** rebuild, then run `team_test.py`, `team_ui_test.py`, `multispecies_test.py`, `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `backend/test_ramp.py` and `backend/test_optimize.py`. All must pass with no page errors.

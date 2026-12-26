@@ -6,6 +6,7 @@ an account, renaming a sector and reading the log. Phone size for the ranger, la
 Screenshots go to test/ui_team/. Run: python3 test/team_ui_test.py
 """
 import asyncio, io, json, os, shutil, subprocess, sys, time, urllib.request, urllib.error, zipfile
+from shotlang import SFX, LANGJS
 import pathlib as _pl
 from playwright.async_api import async_playwright
 import openpyxl
@@ -51,6 +52,7 @@ INIT = """(srv => { try {
 async def new_page(b, w, h, errs, name):
     ctx = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, accept_downloads=True)
     await ctx.add_init_script(INIT)
+    if LANGJS: await ctx.add_init_script(LANGJS)
     pg = await ctx.new_page()
     pg.on('pageerror', lambda e: errs.append(f'{name}: {e}'))
     pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
@@ -83,7 +85,7 @@ def sheet_rows(path):
 
 
 async def run():
-    os.makedirs('ui_team', exist_ok=True)
+    os.makedirs('ui_team'+SFX, exist_ok=True)
     s = call('GET', '/setup-admin'); adm = signin_new('ADM-01', s['temporary_passcode'], '482915')
     cap_tmp = call('POST', '/people/create', {'code': 'CAP-1', 'name': 'Capitaine Ndiaye', 'role': 'captain', 'sector': 'S1'}, adm)['temporary_passcode']
     r1_tmp = call('POST', '/people/create', {'code': 'DJ-01', 'name': 'Agent Sow', 'role': 'ranger', 'sector': 'S1'}, adm)['temporary_passcode']
@@ -93,7 +95,7 @@ async def run():
         b = await p.chromium.launch()
         # ---------------- ranger, phone ----------------
         pg = await new_page(b, 390, 844, errs, 'ranger')
-        shot = lambda n: pg.screenshot(path=f'ui_team/{n}.png')
+        shot = lambda n: pg.screenshot(path=f'ui_team{SFX}/{n}.png')
         print('ranger, try mode')
         check(await pg.is_visible('#tryBar') and await pg.is_hidden('#teamTile'), 'try mode: a slim sign-in bar, no team tile')
         await shot('01_home_try')
@@ -177,7 +179,7 @@ async def run():
         # ---------------- captain, laptop ----------------
         print('captain')
         pc = await new_page(b, 1440, 900, errs, 'captain')
-        cshot = lambda n: pc.screenshot(path=f'ui_team/{n}.png')
+        cshot = lambda n: pc.screenshot(path=f'ui_team{SFX}/{n}.png')
         await sign_in(pc, 'CAP-1', cap_tmp, '550193')
         await pc.click('#teamTile'); await pc.wait_for_timeout(1200); await cshot('10_captain_team')
         rows = await pc.locator('#tmBody tr[data-person]').count()
@@ -189,7 +191,7 @@ async def run():
         # DJ-02's 300 pelicans sit 20 minutes after both of DJ-01's pelican entries (hand count and photo): two pairs
         check(await pc.locator('.tm-dbl').count() == 1 and await pc.locator('.tm-dbl [data-keep]').count() == 3, 'overlapping entries grouped: one group of 3 (DJ-01 hand + photo, DJ-02)')
         check(await pc.locator('.tm-cmpsum').count() == 1 and 'Concordant' in (await pc.text_content('#tmBody')) or '\u00c0 examiner' in (await pc.text_content('#tmBody')), 'results show the notebook and tool comparison')
-        await pc.locator('.tm-cmp').screenshot(path='ui_team/12b_captain_compare.png')
+        await pc.locator('.tm-cmp').screenshot(path=f'ui_team{SFX}/12b_captain_compare.png')
         pcsv, _ = await download(pc, '#xCmp')
         cmp_txt = open(pcsv, encoding='utf-8-sig').read()
         check('PELON' in cmp_txt and ',450,' in cmp_txt, 'comparison CSV carries the notebook count 450')
@@ -220,7 +222,7 @@ async def run():
         # ---------------- administrator, laptop ----------------
         print('administrator')
         pa = await new_page(b, 1440, 900, errs, 'admin')
-        ashot = lambda n: pa.screenshot(path=f'ui_team/{n}.png')
+        ashot = lambda n: pa.screenshot(path=f'ui_team{SFX}/{n}.png')
         await sign_in(pa, 'ADM-01', '482915')
         await pa.click('#teamTile'); await pa.wait_for_timeout(1000)
         check(await pa.locator('#tmTabs button').count() == 5, 'administrator has five tabs')

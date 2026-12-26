@@ -1,6 +1,7 @@
 """A new ranger's first session, end to end, at phone size, with screenshots.
 Also proves the send queue end to end: phone -> the real inbox Worker (run locally) -> the weekly download."""
 import asyncio, json, os
+from shotlang import SFX, LANGJS
 from playwright.async_api import async_playwright
 import pathlib as _pl
 os.chdir(_pl.Path(__file__).resolve().parent)   # paths below are relative to test/
@@ -29,15 +30,16 @@ ADM = inbox({'code': 'ADM-01', 'passcode': ADM_TMP}, '/auth/login')['token']; in
 RANGER_TMP = inbox({'code': 'DJ-07', 'name': 'Mamadou Sow', 'role': 'ranger', 'sector': 'S1'}, '/people/create', ADM)['temporary_passcode']
 print('a stranger\'s upload is refused:', inbox({'app': 'flock-count', 'kind': 'record', 'record': {'id': 'abcdef', 'count': 1, 'sp': 'PELON', 'v': {}}}, '/upload'))
 
-os.makedirs('ui', exist_ok=True)
+os.makedirs('ui'+SFX, exist_ok=True)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=False, accept_downloads=True)
+        if LANGJS: await ctx.add_init_script(LANGJS)
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await pg.goto(APP_URL); await pg.wait_for_timeout(500)
-        shot = lambda n: pg.screenshot(path=f'ui/{n}.png')
+        shot = lambda n: pg.screenshot(path=f'ui{SFX}/{n}.png')
         # first run
         for i in range(3): await shot(f'01_intro{i+1}'); await pg.click('#introNext'); await pg.wait_for_timeout(200)
         await pg.fill('#introName', 'Mamadou Sow'); await shot('01_intro4')

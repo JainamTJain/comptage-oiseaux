@@ -98,15 +98,14 @@ async def main():
             await pg.mouse.click(box["x"] + v["tx"] + x * v["s"], box["y"] + v["ty"] + y * v["s"])
             await pg.wait_for_timeout(80)
 
-        # active species is ANAAC (last added). A tap on a PELON dot must not remove it.
+        # active species is ANAAC (last added). A tap on a PELON dot renames that bird: no dot added, none removed.
         await pg.evaluate("__app.addPhotoSpecies('ANAAC')")  # already present: just make active
         before = await pg.evaluate("__app.V.pts.length")
         await tap_img(80, 80)
         after_pts = await pg.evaluate("__app.V.pts.map(p => p[2])")
-        check("tap on another species does not remove that dot", after_pts.count("PELON") == 4, str(after_pts))
-        check("tap beside or on another species adds an active-species dot", after_pts.count("ANAAC") == 3, f"before {before} after {after_pts}")
+        check("tap on another species' dot renames it, never doubles the bird", len(after_pts) == before and after_pts.count("PELON") == 3 and after_pts.count("ANAAC") == 3, f"before {before} after {after_pts}")
 
-        # undo the accidental add, then switch to PELON and remove one pelican
+        # undo the renaming, then switch to PELON and remove one pelican
         await pg.evaluate("__app.undo()")
         await pg.click('#spBar [data-sp="PELON"]')
         await pg.wait_for_timeout(100)

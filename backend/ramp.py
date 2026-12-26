@@ -55,7 +55,8 @@ def merge(zips, out):
                           bird_px=_num(p["bird_px"]) * sx if _num(p["bird_px"]) else None, source=os.path.basename(zp)))
             for q in points:
                 if q["image"] == img:
-                    D.append(dict(image=iid, x=float(q["x"]) * sx, y=float(q["y"]) * sx, species=q["species_code"], t_ms=_num(q.get("t_ms", ""))))
+                    D.append(dict(image=iid, x=float(q["x"]) * sx, y=float(q["y"]) * sx, species=q["species_code"], t_ms=_num(q.get("t_ms", "")),
+                                  species_from=(q.get("species_from") or "h")))   # h: named by a person; s: an accepted suggestion
             for r in regions:
                 if r["image"] == img:
                     R.append(dict(image=iid, x=float(r["x"]) * sx, y=float(r["y"]) * sx, w=float(r["w"]) * sx, h=float(r["h"]) * sx))

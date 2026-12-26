@@ -266,7 +266,7 @@ s2H:"Encadrez un seul oiseau", s2P:"Écartez deux doigts pour zoomer sur le grou
 s3H:"Combien d'oiseaux à peu près ?", few:"Moins de 300", fewD:"Je pointe chaque oiseau", many:"Plus de 300", manyD:"Je pointe dans des carrés, l'outil calcule le total",
 s4H:"Tracez le contour du groupe", s4P:"Faites glisser le doigt autour de tout le groupe. Des carrés jaunes vont apparaître.",
 s5H:"Touchez chaque oiseau", s5Hsq:"Touchez chaque oiseau dans les carrés jaunes", s5P:"Un point par oiseau, sur la tête. Doigt immobile : une loupe pour viser. Touchez une pastille pour changer d'espèce. Un toucher n'efface un point que s'il est de l'espèce en cours.", s5Pa:"L'outil a placé des points. Touchez un oiseau oublié pour l'ajouter, un point faux pour l'effacer, puis ↻.", finished:"J'ai fini", recount:"↻ Recompter",
-s6H:"Vérifiez et enregistrez", dotsL:"Points posés", estL:"Total estimé", eyeL:"Votre comptage au carnet (facultatif)", eyeD:"Le nombre noté sur le terrain, avant de pointer. Il ne sert qu'à comparer.", promise:"J'ai pointé chaque oiseau de chaque espèce {where}", whereSq:"dans les carrés", whereAll:"de la photo", save:"Enregistrer", back:"Retour",
+s6H:"Vérifiez et enregistrez", dotsL:"Points posés", estL:"Total estimé", eyeL:"Votre comptage au carnet (facultatif)", ckTotal:"Total", ckEye:"Carnet", listD1:"1 relevé aujourd'hui", eyeD:"Carnet : le nombre noté sur le terrain, avant de pointer, si vous l'avez. Il ne s'ajoute pas au total : il sert seulement à comparer.", promise:"J'ai pointé chaque oiseau de chaque espèce {where}", whereSq:"dans les carrés", whereAll:"de la photo", save:"Enregistrer", back:"Retour",
 s7H:"Enregistré", s7P:"{list}", another:"Autre espèce sur cette photo", newPhoto:"Nouvelle photo", home:"Accueil",
 addSp:"+ espèce", spBar:"Espèces de cette photo", spMax:"Dix espèces au plus sur une photo.", tooMany:"Cette photo a plus de 50 000 points. Découpez-la en plusieurs photos.",
 tutTap:"Touchez 5 oiseaux", tutTapP:"Touchez la tête de chaque oiseau. Un point orange apparaît. ({n} sur 5)", tutDel:"Effacez un point", tutDelP:"Touchez un des points orange : il disparaît. C'est ainsi qu'on corrige une erreur.", tutZoom:"Les oiseaux collés : la loupe", tutZoomP:"Là où les oiseaux se touchent, maintenez le doigt immobile : une loupe apparaît, visez la tête avec la croix, levez le doigt. Pointez tous les oiseaux, puis touchez J'ai fini.",
@@ -306,7 +306,7 @@ s2H:"Box a single bird", s2P:"Spread two fingers to zoom on the flock, then drag
 s3H:"About how many birds?", few:"Fewer than 300", fewD:"I dot every bird", many:"More than 300", manyD:"I dot inside squares, the tool works out the total",
 s4H:"Draw around the flock", s4P:"Drag your finger around the whole flock. Yellow squares will appear.",
 s5H:"Tap every bird", s5Hsq:"Tap every bird inside the yellow squares", s5P:"One dot per bird, on the head. Hold your finger still for a magnifier to aim. Tap a chip to change species. A tap removes a dot only if it belongs to the species in use.", s5Pa:"The tool placed dots. Tap a missed bird to add it, a wrong dot to remove it, then ↻.", finished:"I'm done", recount:"↻ Recount",
-s6H:"Check and save", dotsL:"Dots placed", estL:"Estimated total", eyeL:"Your field notebook count (optional)", eyeD:"The number written in the field, before dotting. Only used for comparison.", promise:"I dotted every bird of every species {where}", whereSq:"inside the squares", whereAll:"in the photo", save:"Save", back:"Back",
+s6H:"Check and save", dotsL:"Dots placed", estL:"Estimated total", eyeL:"Your field notebook count (optional)", ckTotal:"Total", ckEye:"Notebook", listD1:"1 record today", eyeD:"Notebook: the number written in the field, before dotting, if you have it. It is not added to the total: it is only used to compare.", promise:"I dotted every bird of every species {where}", whereSq:"inside the squares", whereAll:"in the photo", save:"Save", back:"Back",
 s7H:"Saved", s7P:"{list}", another:"Another species in this photo", newPhoto:"New photo", home:"Home",
 addSp:"+ species", spBar:"Species in this photo", spMax:"At most ten species on one photo.", tooMany:"This photo has more than 50,000 dots. Split it into several photos.",
 tutTap:"Tap 5 birds", tutTapP:"Tap the head of each bird. An orange dot appears. ({n} of 5)", tutDel:"Remove a dot", tutDelP:"Tap one of the orange dots: it disappears. That is how you fix a mistake.", tutZoom:"Touching birds: the magnifier", tutZoomP:"Where birds touch, hold your finger still: a magnifier appears, aim at the head with the cross, lift your finger. Dot every bird, then tap I'm done.",
@@ -378,8 +378,18 @@ let AUTH = JSON.parse(ls("flock.auth") || "null");      // {token, user:{code,na
 const PREFS = Object.assign({ name:"", lab:true, onboarded:false, upload:"", uploadSet:false, gridF:0.15, lastSent:null }, JSON.parse(ls("flock.prefs") || "{}"));
 if (!PREFS.uploadSet) PREFS.upload = CONFIG.upload_url || "";     // follow config.json (and its updates) unless someone typed an address in Settings
 let QUEUE = JSON.parse(ls("flock.queue") || "[]");       // photo sessions and records not yet sent
-let MISS = JSON.parse(ls("flock.miss") || "{}");   // queued photos whose storage could not be read, and how often
-const persist = () => { ls("flock.visit", JSON.stringify(VISIT)); ls("flock.records", JSON.stringify(RECORDS)); ls("flock.recent", JSON.stringify(RECENT)); ls("flock.active", ACTIVE); ls("flock.prefs", JSON.stringify(PREFS)); ls("flock.queue", JSON.stringify(QUEUE)); };
+let MISS = JSON.parse(ls("flock.miss") || "{}");
+let QOWN = JSON.parse(ls("flock.qown") || "{}");   // queued item -> code of the account that made it (one phone, several agents)   // queued photos whose storage could not be read, and how often
+const persist = () => { ls("flock.visit", JSON.stringify(VISIT)); ls("flock.records", JSON.stringify(RECORDS)); ls("flock.recent", JSON.stringify(RECENT)); ls("flock.active", ACTIVE); ls("flock.prefs", JSON.stringify(PREFS)); ls("flock.queue", JSON.stringify(QUEUE)); tagQueue(); };
+function tagQueue(){
+  const me = typeof AUTH !== "undefined" && AUTH && AUTH.user && AUTH.user.code;
+  let changed = false;
+  for (const id of QUEUE) if (!QOWN[id] && me){ QOWN[id] = me; changed = true; }
+  for (const id in QOWN) if (!QUEUE.includes(id)){ delete QOWN[id]; changed = true; }
+  if (changed) ls("flock.qown", JSON.stringify(QOWN));
+}
+/* items this account may send now; the rest wait for their author to sign in on this phone */
+const mineQueue = () => { const me = AUTH && AUTH.user && AUTH.user.code; return QUEUE.filter(id => !QOWN[id] || QOWN[id] === me); };
 /* photos live in IndexedDB (too big for localStorage) */
 const DB = (() => {
   let dbp = null; const mem = new Map();
@@ -431,8 +441,8 @@ function renderHome(){
   $("#todaySite").textContent = VISIT.site || t("chooseSite");
   $("#todayWho").textContent = PREFS.name ? t("dotsBy", { n:PREFS.name }) : "";
   const n = RECORDS.filter(r => r.v.date === VISIT.date).length;
-  $("#tListD").textContent = n ? t("listD", { n }) : t("listD0"); $("#listBadge").textContent = RECORDS.length; $("#listBadge").style.display = RECORDS.length ? "" : "none";
-  const q = QUEUE.length; const sb = $("#sendBadge");
+  $("#tListD").textContent = n ? (n === 1 ? t("listD1") : t("listD", { n })) : t("listD0"); $("#listBadge").textContent = RECORDS.length; $("#listBadge").style.display = RECORDS.length ? "" : "none";
+  const q = AUTH && !AUTH.user.must_change ? mineQueue().length : QUEUE.length; const sb = $("#sendBadge");
   $("#tSendD").textContent = !PREFS.upload ? t("sendDoff") : q ? t("sendDwait", { n:q }) : t("sendDok");
   sb.style.display = q ? "" : "none"; sb.textContent = q; sb.className = "badge alert";
 }
@@ -637,7 +647,7 @@ async function loadImage(src, truth, srcHash){
   const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently:true }); x.drawImage(img, 0, 0, W, H);
   Object.assign(V, { img:c, W, H, data:x.getImageData(0, 0, W, H).data, pts:[], labels:[], cache:null, zone:null, sample:null, birdArea:0, sizeBox:null, undo:[], truth:truth || 0, photoId:uid(), t0:Date.now(), userZoom:false, srcHash:srcHash || null, origW:img.naturalWidth, origH:img.naturalHeight, tutRings:null, species:[ACTIVE] });
   $("#photoEmpty").style.display = "none"; $("#photoWork").style.display = "flex";
-  Object.assign(F, { many:false, promise:false, savedN:0 });
+  Object.assign(F, { many:false, promise:false, savedN:0, eyes:{} });
   requestAnimationFrame(() => { sizeCanvas(); fit(); });
   setStep("species");
 }
@@ -705,17 +715,19 @@ function renderStep(){
     $("#stDone").onclick = () => F.tut ? tutFinish() : setStep("check");
   } else if (F.step === "check"){
     const where = t(V.sample ? "whereSq" : "whereAll");
+    // one row per species: its total from the dots, and beside it the notebook count written in the field (optional)
     const rows = photoSpecies().map(code => {
-      const e = estimateOf(code), dots = countOf(code), col = spColor(code);
-      const extra = e ? `<div class="sumrow"><span class="mute">${t("estOf", { n:e.n, p:e.pct })}</span><span></span></div>` : "";
-      return `<div class="sumrow"><span><span class="mk" style="display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;background:${col};color:${inkOn(col)};font:500 15px/1 var(--mono);margin-right:8px">${spMark(code)}</span>${esc(spName(code))}</span><b class="num">${fmt(e ? e.est : dots)}</b></div>${extra}`;
+      const e = estimateOf(code), dots = countOf(code), col = spColor(code), v = F.eyes && F.eyes[code] != null ? F.eyes[code] : "";
+      return `<div class="ckrow"><span class="ckname"><span class="mk" style="background:${col};color:${inkOn(col)}">${spMark(code)}</span><span>${esc(spName(code))}${e ? `<small>${t("estOf", { n:e.n, p:e.pct })}</small>` : ""}</span></span><b class="num">${fmt(e ? e.est : dots)}</b><input type="number" inputmode="numeric" min="0" class="eyeIn" data-sp="${esc(code)}" value="${v}" aria-label="${esc(t("eyeL"))} ${esc(spName(code))}"></div>`;
     }).join("");
     card.innerHTML = `${k}<h3>${t("s6H")}</h3>
-      <div style="margin-top:8px">${rows}</div>
-      <label class="field" style="margin:8px 0 0"><span>${t("eyeL")}</span><input type="number" inputmode="numeric" id="eyeIn"><small>${t("eyeD")}</small></label>
+      <div class="ckhead"><span></span><span>${t("ckTotal")}</span><span>${t("ckEye")}</span></div>
+      <div class="cklist">${rows}</div>
+      <p class="ckhelp">${t("eyeD")}</p>
       ${PREFS.lab ? `<button class="check ${F.promise ? "on" : ""}" id="stPromise"><i></i><span>${t("promise", { where })}</span></button>` : ""}
       <div class="two" style="margin-top:12px"><button class="btn line" id="stBack">${t("back")}</button><button class="btn primary" id="stSave">${t("save")}</button></div>`;
     if ($("#stPromise")) $("#stPromise").onclick = () => { F.promise = !F.promise; $("#stPromise").classList.toggle("on", F.promise); };
+    card.querySelectorAll(".eyeIn").forEach(i => i.oninput = () => { F.eyes = F.eyes || {}; const n = parseInt(i.value, 10); F.eyes[i.dataset.sp] = n >= 0 ? n : null; });
     $("#stBack").onclick = () => setStep("dot"); $("#stSave").onclick = savePhoto;
   } else if (F.step === "saved"){
     card.innerHTML = `<h3>${t("s7H")}</h3><p>${t("s7P", { list:esc(F.savedList || "") })}</p><div class="acts"><label class="btn primary" for="fileIn">${t("newPhoto")}</label><button class="btn line" id="stHome">${t("home")}</button></div>`;
@@ -729,20 +741,21 @@ async function savePhoto(){
   if (V.pts.length > DOT_MAX){ toast(t("tooMany")); return; }
   const codes = photoSpecies().filter(c => speciesCount(c) > 0);
   if (!codes.length){ toast(t("nothing")); return; }
-  const eye = parseInt($("#eyeIn").value, 10);
+  const eyes = {}; document.querySelectorAll(".eyeIn").forEach(i => { const n = parseInt(i.value, 10); if (n >= 0) eyes[i.dataset.sp] = n; });
+  const eye = codes.length && eyes[codes[0]] != null ? eyes[codes[0]] : NaN;     // first species, kept for older readers
   const sid = uid();     // one dotting session = one photo, one or more species
   const counts = {};
-  codes.forEach((code, i) => { const count = speciesCount(code); counts[code] = count; addRecord(code, count, V.sample ? -2 : 0, V.sample ? "block" : "photo", sid, i === 0 ? eye : null); });
+  codes.forEach((code, i) => { const count = speciesCount(code); counts[code] = count; addRecord(code, count, V.sample ? -2 : 0, V.sample ? "block" : "photo", sid, eyes[code] != null ? eyes[code] : null); });
   const jpg = await new Promise(r => V.img.toBlob(r, "image/jpeg", 0.88));
   const colors = {}; codes.forEach(c => { colors[c] = spColor(c); });
   await DB.put(sid, { blob:jpg, w:V.W, h:V.H, species:codes.slice(), colors, counts,
     pts:V.pts.filter(p => codes.includes(p[2])).map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, p[2]]), labels:V.labels,
-    eye:eye >= 0 ? eye : null, zone:V.zone, sample:V.sample, at:new Date().toISOString(), site:VISIT.site, date:VISIT.date, mode:PREFS.lab ? "label" : "assist", labeller:PREFS.name,
+    eye:eye >= 0 ? eye : null, eyes, zone:V.zone, sample:V.sample, at:new Date().toISOString(), site:VISIT.site, date:VISIT.date, mode:PREFS.lab ? "label" : "assist", labeller:PREFS.name,
     complete:PREFS.lab ? completeRegion() : null, srcHash:V.srcHash, origW:V.origW, origH:V.origH, secs:Math.round((Date.now() - V.t0) / 1000), birdArea:V.birdArea || 0 });
   QUEUE.push(sid); persist();
   F.savedN = codes.reduce((a, c) => a + counts[c], 0);
   F.savedList = codes.map(c => `${fmt(counts[c])} ${spName(c)}`).join(", ");
-  setStep("saved"); toast(t("saved"));
+  F.eyes = {}; setStep("saved"); toast(t("saved"));
   sendQueue();
 }
 $("#fileIn").onchange = async e => {
@@ -948,10 +961,11 @@ async function sessionPayload(id){
 }
 async function sendQueue(){
   // try mode (no account) or passcode not yet chosen: nothing leaves the phone, the queue waits
-  if (SENDING || !PREFS.upload || !QUEUE.length || !navigator.onLine || !AUTH || AUTH.user.must_change) { if (SCREEN === "send") renderSend(); return; }
+  if (SENDING || !PREFS.upload || !QUEUE.length || (AUTH && !mineQueue().length) || !navigator.onLine || !AUTH || AUTH.user.must_change) { if (SCREEN === "send") renderSend(); return; }
   SENDING = true; SEND_ERR = false; if (SCREEN === "send") renderSend();
   const base = PREFS.upload.replace(/\/+$/, ""), hdr = { "X-Token":AUTH.token };
-  for (const id of QUEUE.slice()){
+  tagQueue();      // items made in try mode now belong to whoever signs in first
+  for (const id of mineQueue()){
     try {
       const body = await sessionPayload(id);
       if (body){
@@ -984,7 +998,7 @@ addEventListener("online", sendQueue); setInterval(sendQueue, 5 * 60 * 1000);
 let STATUS = null;    // written every week by the cloud pipeline: how far the learning has got
 async function fetchStatus(){ try { const r = await fetch("status.json", { cache:"no-store" }); if (r.ok){ STATUS = await r.json(); ls("flock.status", JSON.stringify(STATUS)); } } catch(e){ STATUS = JSON.parse(ls("flock.status") || "null"); } }
 function renderSend(){
-  const q = QUEUE.length, el = $("#sendStatus");
+  const q = AUTH && !AUTH.user.must_change ? mineQueue().length : QUEUE.length, el = $("#sendStatus");
   const last = PREFS.lastSent ? new Date(PREFS.lastSent).toLocaleString(FRISH() ? "fr-FR" : "en-GB", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) : "";
   if (!PREFS.upload){ el.className = "status"; el.innerHTML = `<i class="dotc"></i><span><b>${t("stOff")}</b><span>${t("stOffD")}</span></span>`; }
   else if (SENDING){ el.className = "status"; el.innerHTML = `<i class="dotc"></i><span><b>${t("stSending")}</b><span>${t("stWait", { n:q })}</span></span>`; }
@@ -996,7 +1010,7 @@ function renderSend(){
   $("#learnCard").innerHTML = s && s.dots != null ? `<div class="card" style="margin-top:12px"><b>${t("learnH")}</b><div class="meter"><i style="width:${Math.min(100, Math.round(100 * s.dots / 1000))}%"></i></div><p class="note">${t("learnP", { d:fmt(s.dots), g:esc((s.next && (s.next[LANG] || s.next.fr)) || t("learnG")) })}</p>${s.storage ? `<p class="note" style="margin-top:8px">${t("storeP", { u:fmt(s.storage.used_mb), l:fmt(s.storage.limit_mb) })}${s.storage.pruned_photos ? " " + t("storePruned", { p:fmt(s.storage.pruned_photos) }) : ""}</p>` : ""}</div>` : "";
   renderPreview();
 }
-$("#sendNow").onclick = async () => { if (!PREFS.upload || !QUEUE.length){ if (needRecords()) deliver(await buildXlsx(), fileStem() + ".xlsx"); return; } sendQueue(); };
+$("#sendNow").onclick = async () => { if (!PREFS.upload || !(AUTH ? mineQueue() : QUEUE).length){ if (needRecords()) deliver(await buildXlsx(), fileStem() + ".xlsx"); return; } sendQueue(); };
 
 /* ---------- files ---------- */
 function renderPreview(){ const rows = countRows(); $("#preview").innerHTML = `<table><tr>${HEAD.map(h => `<th>${h}</th>`).join("")}</tr>${rows.slice(0, 50).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`; }

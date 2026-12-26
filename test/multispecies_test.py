@@ -124,6 +124,9 @@ async def main():
         await pg.wait_for_timeout(200)
         summary = await pg.locator("#stepCard").inner_text()
         check("check step lists every species", all(s in summary for s in ("4", "3", "2")), summary.replace("\n", " | "))
+        check("one notebook field per species", await pg.locator(".eyeIn").count() == 3)
+        await pg.fill('.eyeIn[data-sp="PELON"]', '5'); await pg.fill('.eyeIn[data-sp="PHORU"]', '3')
+        await pg.screenshot(path=str(pathlib.Path(__file__).resolve().parent / "ui" / "15b_check_species.png"))
         await pg.click("#stPromise")
         await pg.click("#stSave")
         await pg.wait_for_timeout(800)
@@ -131,6 +134,8 @@ async def main():
         recs = await pg.evaluate("__app.RECORDS().filter(r => r.photoId).map(r => [r.sp, r.count, r.quality, r.source, r.photoId])")
         check("one record per species", len(recs) == 3, str(recs))
         check("records share one photo id", len({r[4] for r in recs}) == 1, str(recs))
+        eyes = await pg.evaluate("Object.fromEntries(__app.RECORDS().filter(r => r.photoId).map(r => [r.sp, r.eye]))")
+        check("notebook count kept per species", eyes == {"PELON": 5, "PHORU": 3, "ANAAC": None}, str(eyes))
         check("record counts match", sorted((r[0], r[1]) for r in recs) == [("ANAAC", 2), ("PELON", 4), ("PHORU", 3)], str(recs))
 
         sid = recs[0][4]

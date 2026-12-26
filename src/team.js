@@ -7,6 +7,11 @@
 const TEAM = (() => {
   const L = {
     fr: {
+      tmTryShort:"Rien n'est envoyé sans compte.", tmOthersShort:"{n} en attente pour un autre compte", tmOthers:"{n} en attente pour {c} : ce compte doit se connecter sur ce téléphone pour les envoyer.",
+      tmCmpH:"Carnet et outil", tmCmpD:"Pour chaque espèce et chaque secteur, le chiffre du carnet comparé aux points, sur les photos où le chiffre du carnet a été saisi. Concordant : écart de 5 oiseaux au plus sous 50 oiseaux, 10 % au plus au-delà, 15 % pour les carrés.",
+      tmCmpNone:"Aucune photo de cette période n'a de chiffre du carnet. Saisissez-le à l'étape Vérifiez et enregistrez.", tmCmpSum:"{a} lignes concordantes sur {b}", tmCmpBig:"Lignes de 50 oiseaux ou plus : {a} sur {b} concordantes ({p} %). La porte C demande 80 % sur trois comptages de suite.",
+      tmCmpCarnet:"Carnet", tmCmpPhoto1:"1 photo", tmCmpPhotos:"{n} photos", tmCmpTool:"Outil", tmCmpGap:"Écart", tmCmpOk:"Concordant", tmCmpLook:"À examiner", tmCmpCsv:"Carnet et outil", tmCmpCsvD:"Le tableau de comparaison, prêt à transmettre",
+      tmReady:"{n} comptes : {a} prêts, {b} doivent encore choisir leur code, {c} bloqués, {d} désactivés.",
       tmSignIn:"Se connecter", tmSignOut:"Se déconnecter", tmCode:"Votre code", tmCodeD:"Donné par votre capitaine ou le colonel, par exemple DJ-07.",
       tmPass:"Code secret", tmPassD:"6 à 12 chiffres.", tmNewPass:"Choisissez votre code secret", tmNewPassD:"6 à 12 chiffres, que vous seul connaissez. Évitez 123456 ou votre date de naissance.",
       tmNewPass2:"Retapez-le", tmOldPass:"Code secret actuel", tmChange:"Changer mon code secret", tmSave:"Enregistrer",
@@ -16,12 +21,12 @@ const TEAM = (() => {
       tmTryOther:"Pour utiliser l'outil sur un autre site, ouvrez une demande sur la page GitHub du projet.",
       tmTile:"Équipe", tmTileD:"Suivi des agents, résultats, comptes", tmMine:"Mon travail", tmMineD:"Mes photos et comptages envoyés",
       tmTileOff:"Se connecter", tmTileOffD:"Mode essai : rien n'est envoyé",
-      tmAccount:"Compte", tmAs:"Connecté : {c}", tmSendNeed:"Se connecter pour envoyer", tmQueueKept:"En attente sur ce téléphone : {n}. Tout partira après la prochaine connexion.",tmSrcHand:"au carnet", tmSrcPhoto:"photo", tmSrcBlock:"photo, carrés",
+      tmAccount:"Compte", tmAs:"Connecté : {c}", tmSendNeed:"Se connecter pour envoyer", tmQueueKept:"En attente sur ce téléphone : {n}. Tout partira après la prochaine connexion.",tmSrcHand:"à la main", tmSrcPhoto:"photo", tmSrcBlock:"photo, carrés",
       tmRole_admin:"Administrateur", tmRole_colonel:"Colonel", tmRole_captain:"Capitaine", tmRole_ranger:"Agent",
       tmSector:"Secteur", tmSectorD:"Le secteur où vous comptez aujourd'hui.", tmAllSectors:"Tous les secteurs", tmNoSector:"Aucun",
       tmFrom:"Du", tmTo:"au", tmAll:"Tout", tmToday:"Aujourd'hui", tmRefresh:"Actualiser",
       tabTeam:"Équipe", tabResults:"Résultats", tabPeople:"Personnes", tabSectors:"Secteurs", tabLog:"Journal",
-      tmPerson:"Personne", tmPhotos:"Photos", tmBirds:"Oiseaux", tmMinPhoto:"Min par photo", tmHand:"Au carnet", tmLast:"Dernier envoi", tmNothing:"Rien d'envoyé sur cette période.",
+      tmPerson:"Personne", tmPhotos:"Photos", tmBirds:"Oiseaux", tmMinPhoto:"Min par photo", tmHand:"À la main", tmLast:"Dernier envoi", tmNothing:"Rien d'envoyé sur cette période.",
       tmSessions:"Photos pointées", tmSee:"Voir", tmPhotoGone:"Photo retirée pour garder de la place ; ses points sont conservés.",
       tmSpecies:"Espèce", tmTotal:"Total parc", tmSheetSector:"Feuille IWC par secteur", tmSheetSectorD:"Une ligne par secteur et par espèce",
       tmSheetPark:"Feuille IWC du parc", tmSheetParkD:"Une ligne par espèce, tous secteurs ensemble", tmCheckCsv:"Liste à vérifier", tmCheckCsvD:"Doublons possibles et décisions",
@@ -45,6 +50,11 @@ const TEAM = (() => {
         ["Les comptages au carnet restent-ils officiels ?","Oui. Pendant les premiers mois, comparez la feuille de l'outil avec la feuille du carnet, secteur par secteur."]]
     },
     en: {
+      tmTryShort:"Nothing is sent without an account.", tmOthersShort:"{n} waiting for another account", tmOthers:"{n} waiting for {c}: that account must sign in on this phone to send them.",
+      tmCmpH:"Notebook and tool", tmCmpD:"For each species and sector, the notebook count against the dots, on photos where the notebook count was entered. In agreement: within 5 birds under 50 birds, within 10 % above, 15 % for squares.",
+      tmCmpNone:"No photo in this period has a notebook count. Enter it at the Check and save step.", tmCmpSum:"{a} of {b} rows in agreement", tmCmpBig:"Rows of 50 birds or more: {a} of {b} in agreement ({p} %). Gate C asks for 80 % over three counts in a row.",
+      tmCmpCarnet:"Notebook", tmCmpPhoto1:"1 photo", tmCmpPhotos:"{n} photos", tmCmpTool:"Tool", tmCmpGap:"Gap", tmCmpOk:"In agreement", tmCmpLook:"To examine", tmCmpCsv:"Notebook and tool", tmCmpCsvD:"The comparison table, ready to pass on",
+      tmReady:"{n} accounts: {a} ready, {b} still to choose their passcode, {c} locked, {d} disabled.",
       tmSignIn:"Sign in", tmSignOut:"Sign out", tmCode:"Your code", tmCodeD:"Given by your captain or the colonel, for example DJ-07.",
       tmPass:"Passcode", tmPassD:"6 to 12 digits.", tmNewPass:"Choose your passcode", tmNewPassD:"6 to 12 digits that only you know. Avoid 123456 or your birth date.",
       tmNewPass2:"Type it again", tmOldPass:"Current passcode", tmChange:"Change my passcode", tmSave:"Save",
@@ -54,12 +64,12 @@ const TEAM = (() => {
       tmTryOther:"To use the tool for another site, open a request on the project's GitHub page.",
       tmTile:"Team", tmTileD:"Rangers, results, accounts", tmMine:"My work", tmMineD:"My photos and counts sent",
       tmTileOff:"Sign in", tmTileOffD:"Try mode: nothing is sent",
-      tmAccount:"Account", tmAs:"Signed in: {c}", tmSendNeed:"Sign in to send", tmQueueKept:"Waiting on this phone: {n}. All of it goes after the next sign-in.",tmSrcHand:"notebook", tmSrcPhoto:"photo", tmSrcBlock:"photo, squares",
+      tmAccount:"Account", tmAs:"Signed in: {c}", tmSendNeed:"Sign in to send", tmQueueKept:"Waiting on this phone: {n}. All of it goes after the next sign-in.",tmSrcHand:"by hand", tmSrcPhoto:"photo", tmSrcBlock:"photo, squares",
       tmRole_admin:"Administrator", tmRole_colonel:"Colonel", tmRole_captain:"Captain", tmRole_ranger:"Ranger",
       tmSector:"Sector", tmSectorD:"The sector you count in today.", tmAllSectors:"All sectors", tmNoSector:"None",
       tmFrom:"From", tmTo:"to", tmAll:"All", tmToday:"Today", tmRefresh:"Refresh",
       tabTeam:"Team", tabResults:"Results", tabPeople:"People", tabSectors:"Sectors", tabLog:"Log",
-      tmPerson:"Person", tmPhotos:"Photos", tmBirds:"Birds", tmMinPhoto:"Min per photo", tmHand:"Notebook", tmLast:"Last sent", tmNothing:"Nothing sent in this period.",
+      tmPerson:"Person", tmPhotos:"Photos", tmBirds:"Birds", tmMinPhoto:"Min per photo", tmHand:"By hand", tmLast:"Last sent", tmNothing:"Nothing sent in this period.",
       tmSessions:"Dotted photos", tmSee:"See", tmPhotoGone:"Photo removed to save space; its dots are kept.",
       tmSpecies:"Species", tmTotal:"Park total", tmSheetSector:"IWC sheet by sector", tmSheetSectorD:"One row per sector and species",
       tmSheetPark:"IWC sheet for the park", tmSheetParkD:"One row per species, all sectors together", tmCheckCsv:"Check list", tmCheckCsvD:"Possible double counts and decisions",
@@ -147,7 +157,7 @@ const TEAM = (() => {
   <div class="sheet" id="authSheet"><div class="sh"><h3 id="authH"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer">${X}</button></div><div class="sb" id="authBody"></div></div>
   <div class="sheet" id="passSheet"><div class="sh"><h3 data-t="tmTempH"></h3></div><div class="sb" id="passBody"></div></div>
   <div class="sheet" id="viewSheet"><div class="sh"><h3 id="viewH"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer">${X}</button></div><div class="sb" id="viewBody"></div></div>`);
-  $(".tiles .tile.wide").insertAdjacentHTML("beforebegin", `<button class="tile wide" id="teamTile"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.8" cy="9.5" r="2.6"/><path d="M15.5 14.2c2.6-.3 4.6 1.3 5 4.3"/></svg></span><span class="t"><b id="teamTileH"></b><span id="teamTileD"></span></span></button>`);
+  $(".tiles .tile.wide").insertAdjacentHTML("beforebegin", `<button class="tile" id="teamTile"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.8" cy="9.5" r="2.6"/><path d="M15.5 14.2c2.6-.3 4.6 1.3 5 4.3"/></svg></span><span class="t"><b id="teamTileH"></b><span id="teamTileD"></span></span></button>`);
   $("#s-settings .scroll").insertAdjacentHTML("afterbegin", `<div class="card tm-acct" id="acctCard"></div>`);
   $("#vDate").closest(".field").insertAdjacentHTML("afterend", `<label class="field" id="vSectorF"><span data-t="tmSector"></span><select id="vSector"></select><small data-t="tmSectorD"></small></label>`);
 
@@ -202,8 +212,14 @@ const TEAM = (() => {
   }
 
   /* ---------- home, send, settings, visit ---------- */
+  // try mode: a slim bar under today's card says nothing is sent and offers sign-in; the four tiles stay a calm 2 x 2 grid
+  $(".tiles").insertAdjacentHTML("beforebegin", `<button class="tm-trybar" id="tryBar"><span class="tm-tryd"></span><span class="t"><b data-t="tmTry"></b><span data-t="tmTryShort"></span></span><span class="tm-trygo" data-t="tmSignIn"></span></button>`);
+  $("#tryBar").onclick = () => { const u = me(); openAuth(u && u.must_change ? "first" : "login"); };
   function paintHome(){
-    const u = me(), tile = $("#teamTile");
+    const u = me(), tile = $("#teamTile"), on = !!(u && !u.must_change);
+    $("#tryBar").style.display = on ? "none" : "";
+    tile.style.display = on ? "" : "none";
+    $(".tiles .tile[data-go='send']").classList.toggle("wide", !on);
     if (u && !u.must_change){
       $("#hello").textContent = t("hello", { n:u.code });
       const ranger = u.role === "ranger";
@@ -215,12 +231,22 @@ const TEAM = (() => {
       tile.onclick = () => openAuth(u && u.must_change ? "first" : "login");
     }
     tile.classList.toggle("tm-off", !u);
+    // items another account left on this phone
+    const others = QUEUE.length - mineQueue().length;
+    if (on && others) $("#teamTileD").textContent = t("tmOthersShort", { n:others });
   }
   function paintSend(){
     if (AUTH && !AUTH.user.must_change) return;
     $("#sendStatus").className = "status";
     $("#sendStatus").innerHTML = `<i class="dotc"></i><span><b>${t("tmTry")}</b><span>${t("tmTryD")}${QUEUE.length ? " " + t("tmQueueKept", { n:QUEUE.length }) : ""}</span></span>`;
     const b = $("#sendNow"); if (QUEUE.length){ b.textContent = t("tmSendNeed"); b.classList.add("primary"); b.classList.remove("line"); }
+  }
+  function paintOthers(){
+    if (!AUTH || AUTH.user.must_change) return;
+    const owners = {}; for (const id of QUEUE) if (QOWN[id] && QOWN[id] !== AUTH.user.code) owners[QOWN[id]] = (owners[QOWN[id]] || 0) + 1;
+    const el = $("#sendOthers") || ($("#sendStatus").insertAdjacentHTML("afterend", `<p class="note tm-others" id="sendOthers"></p>`), $("#sendOthers"));
+    el.innerHTML = Object.entries(owners).map(([c, n]) => t("tmOthers", { n, c:`<b class="mono">${esc(c)}</b>` })).join("<br>");
+    el.style.display = Object.keys(owners).length ? "" : "none";
   }
   const sendClick = $("#sendNow").onclick;
   $("#sendNow").onclick = e => { if ((!AUTH || AUTH.user.must_change) && QUEUE.length){ openAuth(AUTH ? "first" : "login"); return; } return sendClick(e); };
@@ -356,18 +382,20 @@ const TEAM = (() => {
     const cell = {}; for (const r of kept){ const k = r.sp + "|" + r.sector; cell[k] = (cell[k] || 0) + r.count; }
     const tot = sp => secs.reduce((a, s) => a + (cell[sp + "|" + s] || 0), 0);
     sps.sort((a, b) => tot(b) - tot(a));
-    const dbl = doubles(j.records), nEx = j.records.filter(r => r.excluded).length;
+    const dbl = doubles(j.records), nEx = j.records.filter(r => r.excluded).length, cmp = compare(kept);
     const recRow = r => `<label class="tm-dbl-r"><input type="checkbox" data-keep="${esc(r.id)}"${r.excluded ? "" : " checked"}><span><b class="mono">${esc(r.code)}</b> <b class="num">${fmt(r.count)}</b> <small>${srcName(r.source)}, ${when(r.at || r.received)}</small></span>${r.photo_id ? `<button class="btn text sm" data-ses="${esc(r.photo_id)}">${t("tmSee")}</button>` : ""}</label>`;
     body(`${j.truncated ? `<p class="tm-err tm-pad">${t("tmTruncated")}</p>` : ""}${kept.length ? `<div class="tm-table"><table><tr><th>${t("tmSpecies")}</th>${secs.map(s => `<th class="r">${esc(secName(s))}</th>`).join("")}<th class="r">${t("tmTotal")}</th></tr>
         ${sps.map(sp => `<tr><td><b>${esc(spLabel(sp))}</b><br><small class="mono">${esc(sp)}</small></td>${secs.map(s => `<td class="r num">${cell[sp + "|" + s] ? fmt(cell[sp + "|" + s]) : ""}</td>`).join("")}<td class="r num"><b>${fmt(tot(sp))}</b></td></tr>`).join("")}</table></div>` : `<p class="note tm-pad">${t("tmNothing")}</p>`}
       ${nEx ? `<p class="note tm-pad">${t("tmExcluded", { n:nEx })}</p>` : ""}
       <div class="sec">${t("tmDoubles")}</div><p class="note">${t("tmDoublesD")}</p>
-      ${dbl.length ? dbl.map(g => `<div class="card tm-dbl"><b>${esc(spLabel(g[0].sp))}, ${esc(secName(g[0].sector))}, ${esc(g[0].day)}</b>${g.map(recRow).join("")}</div>`).join("") : `<p class="note tm-pad">${t("tmNoDoubles")}</p>`}
+      ${dbl.length ? dbl.map(g => `<div class="card tm-dbl"><b>${esc(spLabel(g[0].sp))}, ${esc(secName(g[0].sector))}, ${esc(dmy(g[0].day))}</b>${g.map(recRow).join("")}</div>`).join("") : `<p class="note tm-pad">${t("tmNoDoubles")}</p>`}
+      ${cmpHtml(cmp)}
       <div class="sec">${t("files")}</div>
       <div class="list">
         <button class="dl" id="xSecSheet"><span class="t"><b>${t("tmSheetSector")}</b><span>${t("tmSheetSectorD")}</span></span><span class="x">XLSX</span></button>
         <button class="dl" id="xParkSheet"><span class="t"><b>${t("tmSheetPark")}</b><span>${t("tmSheetParkD")}</span></span><span class="x">XLSX</span></button>
         <button class="dl" id="xCheck"><span class="t"><b>${t("tmCheckCsv")}</b><span>${t("tmCheckCsvD")}</span></span><span class="x">CSV</span></button>
+        <button class="dl" id="xCmp"><span class="t"><b>${t("tmCmpCsv")}</b><span>${t("tmCmpCsvD")}</span></span><span class="x">CSV</span></button>
         <button class="dl" id="xMatrix"><span class="t"><b>${t("tmMatrix")}</b><span>${t("tmMatrixD")}</span></span><span class="x">CSV</span></button>
       </div>`);
     // the decision is stored on the server, so every manager sees the same totals and the same sheets
@@ -382,7 +410,33 @@ const TEAM = (() => {
     $("#xSecSheet").onclick = async () => deliver(await buildXlsx(appRecords(kept, "sector")), `IWC_Djoudj_secteurs_${stem}.xlsx`);
     $("#xParkSheet").onclick = async () => deliver(await buildXlsx(appRecords(kept, "park")), `IWC_Djoudj_parc_${stem}.xlsx`);
     $("#xCheck").onclick = () => deliver(csvBlob(checkRows(dbl)), `verifier_${stem}.csv`);
+    $("#xCmp").onclick = () => deliver(csvBlob([["sector", "species_code", "species", "photos", "notebook", "tool", "gap_pct", "in_agreement"], ...cmp.rows.map(r => [secName(r.sector), r.sp, spLabel(r.sp), r.n, r.carnet, r.tool, r.gap == null ? "" : r.gap.toFixed(1), r.ok ? "yes" : "no"])]), `carnet_outil_${stem}.csv`);
     $("#xMatrix").onclick = () => deliver(csvBlob([[t("tmSpecies"), "code", ...secs.map(secName), t("tmTotal")], ...sps.map(sp => [spLabel(sp), sp, ...secs.map(s => cell[sp + "|" + s] || 0), tot(sp)])]), `especes_par_secteur_${stem}.csv`);
+  }
+  /* notebook against tool: only photo records whose notebook count was entered; thresholds as in the field manual */
+  function compare(recs){
+    const g = {};
+    for (const r of recs){
+      if (r.eye == null || r.source === "tally") continue;
+      const k = r.sector + "|" + r.sp, x = g[k] || (g[k] = { sector:r.sector, sp:r.sp, n:0, carnet:0, tool:0, block:false });
+      x.n++; x.carnet += r.eye; x.tool += r.count; if (r.source === "block") x.block = true;
+    }
+    const rows = Object.values(g).map(x => {
+      const gap = x.carnet ? (x.tool - x.carnet) / x.carnet * 100 : null;
+      const ok = x.carnet < 50 ? Math.abs(x.tool - x.carnet) <= 5 : Math.abs(gap) <= (x.block ? 15 : 10);
+      return { ...x, gap, ok };
+    }).sort((a, b) => (a.ok - b.ok) || b.carnet - a.carnet);
+    const big = rows.filter(r => r.carnet >= 50);
+    return { rows, ok:rows.filter(r => r.ok).length, big:big.length, bigOk:big.filter(r => r.ok).length };
+  }
+  function cmpHtml(c){
+    const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+    const head = `<div class="sec">${t("tmCmpH")}</div><p class="note">${t("tmCmpD")}</p>`;
+    if (!c.rows.length) return head + `<p class="note tm-pad">${t("tmCmpNone")}</p>`;
+    const gapTxt = r => r.gap == null ? "" : `${r.gap > 0 ? "+" : ""}${r.gap.toFixed(0)} %`.replace(".", LANG === "en" ? "." : ",");
+    return head + `<div class="card tm-cmpsum"><div class="tm-cmpbar"><i style="width:${pct(c.ok, c.rows.length)}%"></i></div><b>${t("tmCmpSum", { a:c.ok, b:c.rows.length })}</b>${c.big ? `<span>${t("tmCmpBig", { a:c.bigOk, b:c.big, p:pct(c.bigOk, c.big) })}</span>` : ""}</div>
+      <div class="tm-table"><table><tr><th>${t("tmSpecies")}</th><th>${t("tmSector")}</th><th class="r">${t("tmCmpCarnet")}</th><th class="r">${t("tmCmpTool")}</th><th class="r">${t("tmCmpGap")}</th><th></th></tr>
+      ${c.rows.map(r => `<tr><td><b>${esc(spLabel(r.sp))}</b><br><small>${t(r.n === 1 ? "tmCmpPhoto1" : "tmCmpPhotos", { n:fmt(r.n) })}</small></td><td>${esc(secName(r.sector))}</td><td class="r num">${fmt(r.carnet)}</td><td class="r num">${fmt(r.tool)}</td><td class="r num">${gapTxt(r)}</td><td><span class="tm-tag ${r.ok ? "ok" : "look"}">${t(r.ok ? "tmCmpOk" : "tmCmpLook")}</span></td></tr>`).join("")}</table></div>`;
   }
   /* server rows -> the app's record shape, so the existing IWC writer fills the official template */
   function appRecords(recs, mode){
@@ -411,7 +465,7 @@ const TEAM = (() => {
     let imgUrl = null, gone = false;
     try { const r = await fetch(base() + "/img?id=" + encodeURIComponent(id), { headers:{ "X-Token":AUTH.token } }); if (r.ok) imgUrl = URL.createObjectURL(await r.blob()); else gone = r.status === 410; } catch(e){}
     const col = c => (d.colors && d.colors[c]) || PAL[Math.max(0, d.species.indexOf(c)) % PAL.length];
-    $("#viewH").textContent = `${d.code}, ${secName(d.sector)}, ${d.day}`;
+    $("#viewH").textContent = `${d.code}, ${secName(d.sector)}, ${dmy(d.day)}`;
     $("#viewBody").innerHTML = `<div class="tm-legend">${d.species.map(c => `<span><i class="tm-sw" style="background:${col(c)}"></i>${esc(spLabel(c))} <b class="num">${fmt(d.counts[c] || 0)}</b></span>`).join("")}</div>
       ${gone ? `<p class="note">${t("tmPhotoGone")}</p>` : ""}<canvas id="viewCv" class="tm-view"></canvas>`;
     const cv = $("#viewCv"), x = cv.getContext("2d"), W = d.w || 1000, H = d.h || 800;
@@ -436,6 +490,7 @@ const TEAM = (() => {
         <label class="field"><span>${t("tmRole")}</span><select id="pcRole">${roles.map(r => `<option value="${r}">${roleName(r)}</option>`).join("")}</select></label>
         <label class="field" id="pcSecF"><span>${t("tmSector")}</span><select id="pcSec">${SECTORS.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select></label>
         <p class="tm-err" id="pcErr"></p><button class="btn primary" id="pcGo">${t("tmCreate")}</button></details>` : ""}
+      ${canCreate || u.role === "captain" ? `<p class="note tm-ready">${t("tmReady", { n:j.people.length, a:j.people.filter(p => p.active && !p.locked && !p.must_change).length, b:j.people.filter(p => p.active && p.must_change).length, c:j.people.filter(p => p.active && p.locked).length, d:j.people.filter(p => !p.active).length })}</p>` : ""}
       <div class="list tm-people">${j.people.map(p => `<div class="dl tm-p${p.active ? "" : " tm-idle"}"><span class="t"><b><span class="mono">${esc(p.code)}</span>${p.name ? " " + esc(p.name) : ""}</b><span>${esc(roleName(p.role))}${p.sector ? ", " + esc(secName(p.sector)) : ""}, ${st(p)}</span></span>
         <span class="tm-act">${canReset(p) ? `<button class="btn line sm" data-reset="${esc(p.code)}">${t("tmReset")}</button>` : ""}${canActive(p) && ["captain", "ranger"].includes(p.role) ? `<select class="tm-move" data-move="${esc(p.code)}" aria-label="${t("tmMove")}">${SECTORS.map(x => `<option value="${esc(x.id)}"${x.id === p.sector ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` : ""}${canActive(p) ? `<button class="btn text sm" data-active=""${esc(p.code)}" data-on="${p.active ? 0 : 1}">${p.active ? t("tmDisable") : t("tmEnable")}</button>` : ""}</span></div>`).join("")}</div>`);
     if (canCreate){
@@ -484,7 +539,7 @@ const TEAM = (() => {
 
   /* ---------- hooks into the main app ---------- */
   const _renderHome = renderHome; renderHome = function(){ _renderHome(); paintHome(); };
-  const _renderSend = renderSend; renderSend = function(){ _renderSend(); paintSend(); };
+  const _renderSend = renderSend; renderSend = function(){ _renderSend(); paintSend(); paintOthers(); };
   const _renderSettings = renderSettings; renderSettings = function(){ _renderSettings(); paintSettings(); };
   const _openVisit = openVisit; openVisit = function(){ _openVisit(); paintVisitSector(); };
   const _snapshot = snapshotVisit; snapshotVisit = function(){ return Object.assign(_snapshot(), { sector:VISIT.sector || "" }); };

@@ -127,7 +127,10 @@ async def run():
         check((await pg.text_content('#teamTileH')).strip() == 'Mon travail' and await pg.is_hidden('#tryBar'), 'ranger sees My work, the try bar is gone')
         check((await pg.text_content('#hello')).strip() == 'Bonjour DJ-01', 'greeting uses the code, not a personal name')
         # a photo, squares path, as in ui_walk
-        await pg.click('[data-go="photo"]'); await pg.wait_for_timeout(200)
+        # the photo tile opens the phone's photos directly (no detour through the guided example)
+        async with pg.expect_file_chooser(timeout=3000) as fc: await pg.click('.tile.main[data-pick]')
+        check((await fc.value) is not None, 'photo tile opens the photo picker directly')
+        await pg.evaluate("__app.go('photo')"); await pg.wait_for_timeout(200)
         await pg.evaluate("(()=>{const d=__app.makeDemo(); __app.loadImage(d.url, d.n)})()"); await pg.wait_for_timeout(900)
         await pg.click('#stNext'); await pg.wait_for_timeout(200); await pg.click('#stSkip'); await pg.wait_for_timeout(200)
         await pg.click('#stMany'); await pg.wait_for_timeout(200)

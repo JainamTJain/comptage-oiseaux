@@ -471,7 +471,7 @@ details.more[open] summary::after{content:"\2212"}
     <div class="scroll">
       <button class="today" id="todayBtn"><span class="t"><small id="todayDate"></small><b id="todaySite"></b><small id="todayWho"></small></span><span class="pill" data-t="change"></span></button>
       <div class="tiles">
-        <button class="tile main" data-go="photo"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="3"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6.5 10 4.5h4l1.5 2"/></svg></span><span class="t"><b data-t="tPhoto"></b><span data-t="tPhotoD"></span></span><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <button class="tile main" data-pick><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="3"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6.5 10 4.5h4l1.5 2"/></svg></span><span class="t"><b data-t="tPhoto"></b><span data-t="tPhotoD"></span></span><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
         <div class="rows">
         <button class="tile" data-go="tally"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-11z"/><path d="M6.5 3.5v17M4.5 7.5h4M4.5 12h4M4.5 16.5h4M11 9h5M11 13h5"/></svg></span><span class="t"><b data-t="tTally"></b><span data-t="tTallyD"></span></span></button>
         <button class="tile" data-go="list"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17.5" r="1"/></svg></span><span class="t"><b data-t="tList"></b><span id="tListD"></span></span><span class="badge" id="listBadge">0</span></button>
@@ -1516,6 +1516,7 @@ function go(name, push = true){
 }
 addEventListener("popstate", () => { if (document.querySelector(".sheet.on")) { closeSheets(); history.pushState({ s:SCREEN }, ""); return; } go("home", false); });
 document.addEventListener("click", e => {
+  if (e.target.closest("[data-pick]")){ openPhotoPicker(); return; }
   const g = e.target.closest("[data-go]"); if (g){ go(g.dataset.go); return; }
   if (e.target.closest("[data-back]")){ history.back(); return; }
   const h = e.target.closest("[data-help]"); if (h){ openHelp(h.dataset.help); return; }
@@ -1893,6 +1894,13 @@ async function savePhoto(){
   F.eyes = {}; setStep("saved"); toast(t("saved"));
   sendQueue();
 }
+/* "Pointer une photo" opens the phone's photos straight away. A photo still being dotted is resumed instead;
+   whatever else the photo screen held (the guided example, a saved photo) is cleared first. */
+function openPhotoPicker(){
+  if (V.img && !F.tut && F.step !== "saved" && anyDots()){ go("photo"); return; }
+  if (V.img || F.tut) closePhoto();
+  $("#fileIn").click();
+}
 $("#fileIn").onchange = async e => {
   const f = e.target.files[0]; if (!f) return; e.target.value = "";
   if (V.img && F.step !== "saved" && anyDots() && !confirm(t("confirmNew"))) return;
@@ -2029,7 +2037,7 @@ function fillSelect(id, list, val){ $(id).innerHTML = list.map(([v, l]) => `<opt
 function renderList(){
   const tot = RECORDS.reduce((a, r) => a + r.count, 0), sp = new Set(RECORDS.map(r => r.sp)).size;
   $("#totals").innerHTML = `<div><b class="num">${fmt(tot)}</b><span>${t("birds")}</span></div><div><b class="num">${sp}</b><span>${t("speciesN")}</span></div><div><b class="num">${RECORDS.length}</b><span>${t("records")}</span></div>`;
-  if (!RECORDS.length){ $("#listBody").innerHTML = `<div class="blank"><p><b>${t("emptyList")}</b></p><p>${t("emptyListP")}</p><button class="btn primary" data-go="photo" style="max-width:320px">${t("tPhoto")}</button></div>`; return; }
+  if (!RECORDS.length){ $("#listBody").innerHTML = `<div class="blank"><p><b>${t("emptyList")}</b></p><p>${t("emptyListP")}</p><button class="btn primary" data-pick style="max-width:320px">${t("tPhoto")}</button></div>`; return; }
   const groups = {}; RECORDS.forEach(r => { const k = `${r.v.site}|${r.v.date}`; (groups[k] = groups[k] || []).push(r); });
   $("#listBody").innerHTML = Object.entries(groups).reverse().map(([k, rs]) => {
     const [site, date] = k.split("|");

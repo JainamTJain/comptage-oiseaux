@@ -81,7 +81,10 @@ async def main():
         await pg.click('#todayBtn'); await pg.wait_for_timeout(300); await pg.fill('#vSite', 'Djoudj Grand Lac'); await shot('10_today')
         await pg.click('#visitSheet [data-close]'); await pg.wait_for_timeout(300); await shot('11_home')
         # a real photo: the big example flock, through the squares path
-        await pg.click('[data-go="photo"]'); await pg.wait_for_timeout(200); await shot('12_photo_empty')
+        # the photo tile opens the phone's photos directly (no detour through the guided example)
+        async with pg.expect_file_chooser(timeout=3000) as fc: await pg.click('.tile.main[data-pick]')
+        assert (await fc.value) is not None, 'photo tile must open the photo picker directly'; print('photo tile opens the photo picker directly')
+        await pg.evaluate("__app.go('photo')"); await pg.wait_for_timeout(200); await shot('12_photo_empty')
         await pg.evaluate("(()=>{const d=__app.makeDemo(); __app.loadImage(d.url, d.n)})()"); await pg.wait_for_timeout(900)
         await pg.click('#stNext'); await pg.wait_for_timeout(200); await pg.click('#stSkip'); await pg.wait_for_timeout(200)
         await pg.click('#stMany'); await pg.wait_for_timeout(200); await shot('13_zone')

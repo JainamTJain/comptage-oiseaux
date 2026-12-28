@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-24T10:29+00:00",
+ "updated": "2026-12-28T11:40+00:00",
  "stage": "collecting",
- "dots": 0,
- "photos": 0,
- "site_days": 0,
- "sites": 0,
+ "dots": 45,
+ "photos": 5,
+ "site_days": 1,
+ "sites": 1,
  "double_dotted": 0.0,
  "next": {
-  "fr": "Prochaine étape quand il y aura 1 000 points, 30 photos, 5 journées de comptage, 3 sites.",
-  "en": "Next stage when there are 1,000 dots, 30 photos, 5 count days, 3 sites."
+  "fr": "Prochaine étape quand il y aura 1 000 points, 30 photos, 5 journées de comptage, 3 sites, une photo sur dix pointée par deux personnes.",
+  "en": "Next stage when there are 1,000 dots, 30 photos, 5 count days, 3 sites, one photo in ten dotted by two people."
  },
  "storage": {
-  "used_mb": 0,
+  "used_mb": 1,
   "limit_mb": 1000,
   "pruned_photos": 0
  }

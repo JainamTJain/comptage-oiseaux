@@ -9,5 +9,8 @@
    Keep 15% for every big flock: only 0 fully dotted photos of 60+ birds (need 15). At 15%, the squares take about 73 min of dotting per site-day and a day's total is off by about 2.8% (one standard error); 10%: 50 min, 3.5%; 20%: 96 min, 2.3%; 30%: 142 min, 1.8%.
    written: dist/plan.json
 2. Which photos a second person should dot next
-   no photos yet
+   miss-rate noise prior (5% missed, spread 3 points): p = 5.0%, photo-to-photo spread 3.0%
+   5 candidates (single-dotted, outline or whole photo); 0 photos already double-dotted; 1 more needed for the 10% target
+   chosen for 60 min: 5 photos, 6 min, dots 9 to 9
+   written: data/review_double_dot.csv
 3. Detector score cut-off: skipped (no validation predictions with scores yet)

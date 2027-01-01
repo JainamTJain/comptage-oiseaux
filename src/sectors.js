@@ -106,7 +106,8 @@ const SECT = (() => {
   const areaOf = id => { const s = secOf(id); return s && s.geo && s.geo.area || null; };
   const lineById = id => LINES.find(l => l.id === id);
   const myLine = () => { const u = me(); return u ? lineById(ASSIGN[u.code] || u.line) : null; };
-  const colorOf = l => COLORS[Math.max(0, LINES.filter(x => x.sector === l.sector).findIndex(x => x.id === l.id)) % COLORS.length];
+  // a line's colour follows its place in its sector's list (the one being edited, when it is)
+  const colorOf = l => { const list = typeof M !== "undefined" && M.edit && M.edit.sector === l.sector ? M.edit.lines : LINES.filter(x => x.sector === l.sector); return COLORS[Math.max(0, list.findIndex(x => x.id === l.id)) % COLORS.length]; };
   const km = m => (m / 1000).toFixed(1).replace(".", FRISH() ? "," : ".");
   function sideWords(l){
     if (!l.side || l.side === "both") return t("sideBoth");
@@ -128,11 +129,12 @@ const SECT = (() => {
     LINES = j.lines; ASSIGN = j.assign || {};
     if (!window.__tourDemo){ ls("flock.lines", JSON.stringify(LINES)); ls("flock.assign", JSON.stringify(ASSIGN)); }
     paintPost(); if (SCREEN === "map") render();
+    loadPeople();
   }
 
   /* ---------- the map view: SVG in metres (GEO.xy), north up; drag to pan, wheel or pinch to zoom, tap to place ---------- */
   function MapView(el, opt = {}){
-    const V = { el, vb:null, layers:{}, onTap:opt.onTap || null, interactive:opt.interactive !== false };
+    const V = { el, vb:null, layers:{}, onTap:opt.onTap || null, interactive:opt.interactive !== false, uid:"h" + Math.random().toString(36).slice(2, 8) };
     el.classList.add("mapv"); el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>${V.interactive ? `<div class="mapz"><button type="button" data-z="1" aria-label="+">+</button><button type="button" data-z="-1" aria-label="-">−</button></div>` : ""}`;
     const svg = el.querySelector("svg");
     const P = p => { const q = GEO.xy(p); return [q[0], -q[1]]; };
@@ -154,7 +156,7 @@ const SECT = (() => {
       if (!V.vb) return;
       const m = mpp(), Ls = V.layers, out = [];
       svg.setAttribute("viewBox", V.vb.map(v => v.toFixed(1)).join(" "));
-      out.push(`<defs><pattern id="hatch" width="${8 * m}" height="${8 * m}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${8 * m}" height="${8 * m}" fill="rgba(217,58,114,.16)"/><line x1="0" y1="0" x2="0" y2="${8 * m}" stroke="#d93a72" stroke-width="${2.2 * m}"/></pattern></defs>`);
+      out.push(`<defs><pattern id="${V.uid}" width="${8 * m}" height="${8 * m}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${8 * m}" height="${8 * m}" fill="rgba(217,58,114,.16)"/><line x1="0" y1="0" x2="0" y2="${8 * m}" stroke="#d93a72" stroke-width="${2.2 * m}"/></pattern></defs>`);
       out.push(`<rect x="${V.vb[0] - V.vb[2]}" y="${V.vb[1] - V.vb[3]}" width="${V.vb[2] * 3}" height="${V.vb[3] * 3}" class="m-land"/>`);
       for (const f of MAP.f){
         if (f.k === "water" || f.k === "wetland") out.push(`<path class="m-${f.k}" d="${f.l.map(r => ring(r, true)).join("")}"/>`);
@@ -162,7 +164,7 @@ const SECT = (() => {
       }
       const park = MAP.f.find(f => f.k === "park"); if (park) out.push(`<path class="m-park" d="${park.l.map(r => ring(r)).join("")}"/>`);
       for (const s of Ls.sectors || []) if (s.geo && s.geo.area) out.push(`<path class="m-sector${s.on ? " on" : ""}" d="${ring(s.geo.area, true)}"/>`);
-      for (const g of Ls.gaps || []){ const c = g.cell / 2; const q = P(g.p); out.push(`<rect class="m-gap" x="${(q[0] - c).toFixed(1)}" y="${(q[1] - c).toFixed(1)}" width="${g.cell}" height="${g.cell}"/>`); }
+      for (const g of Ls.gaps || []){ const c = g.cell / 2; const q = P(g.p); out.push(`<rect class="m-gap" fill="url(#${V.uid})" x="${(q[0] - c).toFixed(1)}" y="${(q[1] - c).toFixed(1)}" width="${g.cell}" height="${g.cell}"/>`); }
       for (const l of Ls.lines || []){
         const col = l.color || "#0f7c8a", dim = l.dim ? " dim" : "", sel = l.sel ? " sel" : "";
         if (l.path.length) out.push(`<path class="m-strip${dim}${sel}" d="${ring(GEO.stripRing(l), true)}" style="fill:${col};stroke:${col}"/>`);
@@ -471,9 +473,9 @@ const SECT = (() => {
   const _setLang = setLang; setLang = function(l){ _setLang(l); paintPost(); if (SCREEN === "map") render(); };
   addEventListener("resize", () => { if (SCREEN === "map" && M.view) M.view.draw(); });
   async function loadPeople(){ const u = me(); if (!u || u.role === "ranger") return; const j = await TEAM.api("GET", "/people"); if (j.ok) TEAM_PEOPLE = j.people; if (SCREEN === "map") paintPanel(); paintPost(); }
-  function afterSignIn(){ load(); loadPeople(); }
+  function afterSignIn(){ load(); }
   if (me()) afterSignIn();
   paintPost();
-  return { load, afterSignIn, flags, facts, miniMap, sameGround, lineById, myLine, describe, MapView, lines:() => LINES, setLocal(lines, assign){ LINES = lines; ASSIGN = assign; paintPost(); } };
+  return { _m:M, load, afterSignIn, flags, facts, miniMap, sameGround, lineById, myLine, describe, MapView, lines:() => LINES, setLocal(lines, assign){ LINES = lines; ASSIGN = assign; paintPost(); } };
 })();
 window.SECT = SECT;     // team.js checks window.SECT (a top-level const is not a window property)

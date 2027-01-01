@@ -631,7 +631,7 @@ body.tabs-off .tabbar{display:none}
 .mapv .m-lbl,.mapv .m-poit{font-family:var(--ui);font-weight:700;fill:var(--ink);stroke:rgba(255,255,255,.9);paint-order:stroke;stroke-linejoin:round}
 .mapv .m-poit{font-weight:400;fill:#3d4d46}
 .mapv .m-poi{fill:#3d4d46;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
-.mapv .m-gap{fill:url(#hatch)}
+.mapv .m-gap{stroke:none}
 .mapv .m-wedge{fill:#445;fill-opacity:.16;stroke:#445;stroke-opacity:.8;stroke-width:1.2;vector-effect:non-scaling-stroke}
 .mapv .m-wedge.flag{fill:var(--flam)!important;stroke:var(--flam)!important;fill-opacity:.18}
 .mapv .m-cam{fill:#fff;stroke:#223;stroke-width:2.5;vector-effect:non-scaling-stroke;cursor:pointer}
@@ -770,6 +770,9 @@ ul.chk li.good{border-color:#b9dcc8;background:var(--ok-soft);color:#0e5f3a}
 .tm-ses .t>b .sp1 .tm-sw{align-self:center}
 .ph-m{display:inline-block;margin:0 12px 4px 0;white-space:nowrap;color:var(--mute)}
 .ph-m b{color:var(--ink)}.ph-m.ok b{color:#0e5f3a}
+.tm-ses .dl .t{min-width:0}
+.tm-ses .dl .x{flex-shrink:0;max-width:40%}
+@media (max-width:520px){.tm-ses .dl{flex-wrap:wrap}.tm-ses .dl .x{order:-1;width:100%;max-width:none;align-items:flex-start;flex-direction:row}.tm-ses .dl::after{display:none}}
 
 </style>
 </head>
@@ -4979,7 +4982,7 @@ const TEAM = (() => {
       ses("d1", "DJ-01", "S1", { PELON:36 }, { photo:at(-16.2066, 16.395, 90), line:"S1-L1", eye:36, review:"ok", review_by:"CAP-N", at:day + "T07:00:00.000Z", received:day + "T07:00:00.000Z" }),
       ses("d2", "DJ-01", "S1", { PELON:22 }, { review:"back", review_by:"CAP-N", review_reason:"missed", review_note:"Le groupe à gauche n'est pas pointé.", at:t1, received:t1 }),
       ses("d3", "DJ-02", "S1", { EUDAL:42, EGRAL:8, AJAAJ:4 }, { photo:at(-16.2012, 16.3795, 40), line:"S1-P1", eye:40, at:t1, received:t1 }),
-      ses("d4", "DJ-02", "S1", { PELON:40 }, { photo:at(-16.1985, 16.4005, 270), line:"S1-P1", secs:12, at:t2, received:t2 }),
+      ses("d4", "DJ-02", "S1", { PELON:40 }, { photo:at(-16.2010, 16.4005, 270), line:"S1-P1", secs:12, at:t2, received:t2 }),
       ses("d5", "DJ-03", "S2", { PHORU:18 }, { photo:at(-16.2350, 16.3776, 0), line:"S2-L1", complete:null }),
       ses("d6", "DJ-01", "S1", { PELON:14 }, { photo:at(-16.2064, 16.400, 85), line:"S1-L1", at:t2, received:t2 }),
       ses("d7", "DJ-04", "S2", { EGRAL:15 }, { at:day + "T09:20:00.000Z", received:day + "T09:20:00.000Z" }),
@@ -5122,6 +5125,8 @@ const TEAM = (() => {
     const S_ = (go, tab, sel, hfr, pfr, hen, pen, extra) => Object.assign({ go, tab, sel, h:en ? hen : hfr, p:en ? pen : pfr }, extra || {});
     const ranger = [
       S_("home", null, "#todayBtn", "Le site du jour", "Choisissez le site avant de pointer. Sans site, rien ne peut être enregistré.", "Today's site", "Choose the site before you dot. Without a site, nothing can be saved."),
+      S_("home", null, "#postCard", "Mon poste", "Votre ligne de visée : ce que vous couvrez, de quel côté, jusqu'à quelle distance. Votre capitaine la choisit.", "My post", "Your line of sight: what you cover, on which side, how far. Your captain chooses it."),
+      S_("map", null, "#mapCanvas", "Votre ligne sur la carte", "La bande colorée est l'eau que vous comptez. « Où suis-je ? » dit si vous êtes dedans.", "Your line on the map", "The coloured strip is the water you count. \"Where am I?\" says whether you are inside it."),
       S_("home", null, ".tile.main", "Pointer une photo", "Ouvrez la photo d'un groupe. Une photo, c'est un groupe, et une ligne dans le carnet.", "Dot a photo", "Open the photo of one flock. One photo is one flock, and one line in the notebook."),
       S_("home", null, "[data-go='tally']", "Reporter le carnet", "Seulement pour un groupe sans photo utilisable. Un groupe photographié se pointe sur sa photo.", "From the notebook", "Only for a flock with no usable photo. A photographed flock is dotted on its photo."),
       S_("home", null, "#teamTile", "Mon travail", "Ici vous voyez vos photos envoyées, et celles que le capitaine a renvoyées.", "My work", "Here you see the photos you sent, and those the captain returned."),
@@ -5141,6 +5146,8 @@ const TEAM = (() => {
       S_("team", "results", ".tm-cmp", "Carnet et outil", "Comparez le chiffre du carnet et les points, espèce par espèce.", "Notebook and tool", "Compare the notebook figure and the dots, species by species."),
       S_("team", "results", "#xSecSheet", "Les feuilles", "La feuille par secteur et la feuille du parc. Cochez Validées seulement pour n'y mettre que les photos validées.", "The sheets", "The sheet by sector and the park sheet. Tick Validated only to keep only validated photos."),
       S_("team", "results", "#tmOkOnly", "Validées seulement", "Les feuilles et les tableaux ne gardent alors que les photos validées, plus les comptages du carnet.", "Validated only", "Sheets and tables then keep only validated photos, plus notebook counts."),
+      S_("map", null, ".lines-list", "Lignes de visée", "Dessinez la ligne de chaque écogarde sur la carte, avec le côté et la distance comptée, puis choisissez qui la suit.", "Lines of sight", "Draw each eco guard's line on the map, with the side and distance counted, then choose who follows it."),
+      S_("map", null, "ul.chk", "La vérification", "La carte mesure les chevauchements entre lignes (oiseaux comptés deux fois) et hachure en rouge l'eau que personne ne couvre.", "The check", "The map measures overlaps between lines (birds counted twice) and hatches in red the water nobody covers."),
       S_("team", "people", "#tmTabs [data-tab='people']", "Personnes", "Ajoutez un écogarde de votre secteur, donnez le code provisoire, réinitialisez ou désactivez un compte.", "People", "Add an eco guard of your sector, give the temporary passcode, reset or disable an account."),
       S_("team", "people", "#pcGo", "Ajouter un écogarde", "Le compte rejoint votre secteur. Donnez le code et le code provisoire de vive voix.", "Add an eco guard", "The account joins your sector. Give the code and the temporary passcode in person.", { openCreate:true }),
       S_("team", "people", "[data-reset]", "Nouveau code provisoire", "Si quelqu'un a oublié son code, donnez-en un nouveau. L'ancien ne marche plus.", "New temporary passcode", "If someone forgot their passcode, give a new one. The old one no longer works."),
@@ -5357,7 +5364,8 @@ const SECT = (() => {
   const areaOf = id => { const s = secOf(id); return s && s.geo && s.geo.area || null; };
   const lineById = id => LINES.find(l => l.id === id);
   const myLine = () => { const u = me(); return u ? lineById(ASSIGN[u.code] || u.line) : null; };
-  const colorOf = l => COLORS[Math.max(0, LINES.filter(x => x.sector === l.sector).findIndex(x => x.id === l.id)) % COLORS.length];
+  // a line's colour follows its place in its sector's list (the one being edited, when it is)
+  const colorOf = l => { const list = typeof M !== "undefined" && M.edit && M.edit.sector === l.sector ? M.edit.lines : LINES.filter(x => x.sector === l.sector); return COLORS[Math.max(0, list.findIndex(x => x.id === l.id)) % COLORS.length]; };
   const km = m => (m / 1000).toFixed(1).replace(".", FRISH() ? "," : ".");
   function sideWords(l){
     if (!l.side || l.side === "both") return t("sideBoth");
@@ -5379,11 +5387,12 @@ const SECT = (() => {
     LINES = j.lines; ASSIGN = j.assign || {};
     if (!window.__tourDemo){ ls("flock.lines", JSON.stringify(LINES)); ls("flock.assign", JSON.stringify(ASSIGN)); }
     paintPost(); if (SCREEN === "map") render();
+    loadPeople();
   }
 
   /* ---------- the map view: SVG in metres (GEO.xy), north up; drag to pan, wheel or pinch to zoom, tap to place ---------- */
   function MapView(el, opt = {}){
-    const V = { el, vb:null, layers:{}, onTap:opt.onTap || null, interactive:opt.interactive !== false };
+    const V = { el, vb:null, layers:{}, onTap:opt.onTap || null, interactive:opt.interactive !== false, uid:"h" + Math.random().toString(36).slice(2, 8) };
     el.classList.add("mapv"); el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>${V.interactive ? `<div class="mapz"><button type="button" data-z="1" aria-label="+">+</button><button type="button" data-z="-1" aria-label="-">−</button></div>` : ""}`;
     const svg = el.querySelector("svg");
     const P = p => { const q = GEO.xy(p); return [q[0], -q[1]]; };
@@ -5405,7 +5414,7 @@ const SECT = (() => {
       if (!V.vb) return;
       const m = mpp(), Ls = V.layers, out = [];
       svg.setAttribute("viewBox", V.vb.map(v => v.toFixed(1)).join(" "));
-      out.push(`<defs><pattern id="hatch" width="${8 * m}" height="${8 * m}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${8 * m}" height="${8 * m}" fill="rgba(217,58,114,.16)"/><line x1="0" y1="0" x2="0" y2="${8 * m}" stroke="#d93a72" stroke-width="${2.2 * m}"/></pattern></defs>`);
+      out.push(`<defs><pattern id="${V.uid}" width="${8 * m}" height="${8 * m}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${8 * m}" height="${8 * m}" fill="rgba(217,58,114,.16)"/><line x1="0" y1="0" x2="0" y2="${8 * m}" stroke="#d93a72" stroke-width="${2.2 * m}"/></pattern></defs>`);
       out.push(`<rect x="${V.vb[0] - V.vb[2]}" y="${V.vb[1] - V.vb[3]}" width="${V.vb[2] * 3}" height="${V.vb[3] * 3}" class="m-land"/>`);
       for (const f of MAP.f){
         if (f.k === "water" || f.k === "wetland") out.push(`<path class="m-${f.k}" d="${f.l.map(r => ring(r, true)).join("")}"/>`);
@@ -5413,7 +5422,7 @@ const SECT = (() => {
       }
       const park = MAP.f.find(f => f.k === "park"); if (park) out.push(`<path class="m-park" d="${park.l.map(r => ring(r)).join("")}"/>`);
       for (const s of Ls.sectors || []) if (s.geo && s.geo.area) out.push(`<path class="m-sector${s.on ? " on" : ""}" d="${ring(s.geo.area, true)}"/>`);
-      for (const g of Ls.gaps || []){ const c = g.cell / 2; const q = P(g.p); out.push(`<rect class="m-gap" x="${(q[0] - c).toFixed(1)}" y="${(q[1] - c).toFixed(1)}" width="${g.cell}" height="${g.cell}"/>`); }
+      for (const g of Ls.gaps || []){ const c = g.cell / 2; const q = P(g.p); out.push(`<rect class="m-gap" fill="url(#${V.uid})" x="${(q[0] - c).toFixed(1)}" y="${(q[1] - c).toFixed(1)}" width="${g.cell}" height="${g.cell}"/>`); }
       for (const l of Ls.lines || []){
         const col = l.color || "#0f7c8a", dim = l.dim ? " dim" : "", sel = l.sel ? " sel" : "";
         if (l.path.length) out.push(`<path class="m-strip${dim}${sel}" d="${ring(GEO.stripRing(l), true)}" style="fill:${col};stroke:${col}"/>`);
@@ -5722,10 +5731,10 @@ const SECT = (() => {
   const _setLang = setLang; setLang = function(l){ _setLang(l); paintPost(); if (SCREEN === "map") render(); };
   addEventListener("resize", () => { if (SCREEN === "map" && M.view) M.view.draw(); });
   async function loadPeople(){ const u = me(); if (!u || u.role === "ranger") return; const j = await TEAM.api("GET", "/people"); if (j.ok) TEAM_PEOPLE = j.people; if (SCREEN === "map") paintPanel(); paintPost(); }
-  function afterSignIn(){ load(); loadPeople(); }
+  function afterSignIn(){ load(); }
   if (me()) afterSignIn();
   paintPost();
-  return { load, afterSignIn, flags, facts, miniMap, sameGround, lineById, myLine, describe, MapView, lines:() => LINES, setLocal(lines, assign){ LINES = lines; ASSIGN = assign; paintPost(); } };
+  return { _m:M, load, afterSignIn, flags, facts, miniMap, sameGround, lineById, myLine, describe, MapView, lines:() => LINES, setLocal(lines, assign){ LINES = lines; ASSIGN = assign; paintPost(); } };
 })();
 window.SECT = SECT;     // team.js checks window.SECT (a top-level const is not a window property)
 </script>

@@ -82,8 +82,8 @@ async def run_tour(b, role, code, pw, w, h):
         await pg.click("#tourNext")
         await pg.wait_for_timeout(450)
     want = {
-        "ranger": ["Le site du jour", "Pointer une photo", "Reporter le carnet", "Mon travail", "À corriger", "Corriger cette photo", "La file d'envoi"],
-        "captain": ["À valider d'abord", "Les alertes", "Ouvrir une photo", "Valider, renvoyer ou refuser", "Valider d'un coup", "Équipe", "Résultats", "Doublons possibles", "Carnet et outil", "Les feuilles", "Validées seulement", "Personnes", "Ajouter un écogarde", "Nouveau code provisoire", "Désactiver", "Vos propres photos"],
+        "ranger": ["Le site du jour", "Mon poste", "Votre ligne sur la carte", "Pointer une photo", "Reporter le carnet", "Mon travail", "À corriger", "Corriger cette photo", "La file d'envoi"],
+        "captain": ["À valider d'abord", "Les alertes", "Ouvrir une photo", "Valider, renvoyer ou refuser", "Valider d'un coup", "Équipe", "Résultats", "Doublons possibles", "Carnet et outil", "Les feuilles", "Validées seulement", "Lignes de visée", "La vérification", "Personnes", "Ajouter un écogarde", "Nouveau code provisoire", "Désactiver", "Vos propres photos"],
         "colonel": ["Le filtre de secteur", "Photos des capitaines", "Feuille par secteur", "Feuille du parc", "Créer un capitaine", "Changer de secteur"],
         "admin": ["Le filtre de secteur", "Photos des capitaines", "Feuille par secteur", "Feuille du parc", "Créer un capitaine", "Changer de secteur", "Secteurs", "Journal"],
     }[role]

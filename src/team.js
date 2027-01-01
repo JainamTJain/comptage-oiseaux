@@ -775,7 +775,7 @@ const TEAM = (() => {
       ses("d1", "DJ-01", "S1", { PELON:36 }, { photo:at(-16.2066, 16.395, 90), line:"S1-L1", eye:36, review:"ok", review_by:"CAP-N", at:day + "T07:00:00.000Z", received:day + "T07:00:00.000Z" }),
       ses("d2", "DJ-01", "S1", { PELON:22 }, { review:"back", review_by:"CAP-N", review_reason:"missed", review_note:"Le groupe à gauche n'est pas pointé.", at:t1, received:t1 }),
       ses("d3", "DJ-02", "S1", { EUDAL:42, EGRAL:8, AJAAJ:4 }, { photo:at(-16.2012, 16.3795, 40), line:"S1-P1", eye:40, at:t1, received:t1 }),
-      ses("d4", "DJ-02", "S1", { PELON:40 }, { photo:at(-16.1985, 16.4005, 270), line:"S1-P1", secs:12, at:t2, received:t2 }),
+      ses("d4", "DJ-02", "S1", { PELON:40 }, { photo:at(-16.2010, 16.4005, 270), line:"S1-P1", secs:12, at:t2, received:t2 }),
       ses("d5", "DJ-03", "S2", { PHORU:18 }, { photo:at(-16.2350, 16.3776, 0), line:"S2-L1", complete:null }),
       ses("d6", "DJ-01", "S1", { PELON:14 }, { photo:at(-16.2064, 16.400, 85), line:"S1-L1", at:t2, received:t2 }),
       ses("d7", "DJ-04", "S2", { EGRAL:15 }, { at:day + "T09:20:00.000Z", received:day + "T09:20:00.000Z" }),
@@ -918,6 +918,8 @@ const TEAM = (() => {
     const S_ = (go, tab, sel, hfr, pfr, hen, pen, extra) => Object.assign({ go, tab, sel, h:en ? hen : hfr, p:en ? pen : pfr }, extra || {});
     const ranger = [
       S_("home", null, "#todayBtn", "Le site du jour", "Choisissez le site avant de pointer. Sans site, rien ne peut être enregistré.", "Today's site", "Choose the site before you dot. Without a site, nothing can be saved."),
+      S_("home", null, "#postCard", "Mon poste", "Votre ligne de visée : ce que vous couvrez, de quel côté, jusqu'à quelle distance. Votre capitaine la choisit.", "My post", "Your line of sight: what you cover, on which side, how far. Your captain chooses it."),
+      S_("map", null, "#mapCanvas", "Votre ligne sur la carte", "La bande colorée est l'eau que vous comptez. « Où suis-je ? » dit si vous êtes dedans.", "Your line on the map", "The coloured strip is the water you count. \"Where am I?\" says whether you are inside it."),
       S_("home", null, ".tile.main", "Pointer une photo", "Ouvrez la photo d'un groupe. Une photo, c'est un groupe, et une ligne dans le carnet.", "Dot a photo", "Open the photo of one flock. One photo is one flock, and one line in the notebook."),
       S_("home", null, "[data-go='tally']", "Reporter le carnet", "Seulement pour un groupe sans photo utilisable. Un groupe photographié se pointe sur sa photo.", "From the notebook", "Only for a flock with no usable photo. A photographed flock is dotted on its photo."),
       S_("home", null, "#teamTile", "Mon travail", "Ici vous voyez vos photos envoyées, et celles que le capitaine a renvoyées.", "My work", "Here you see the photos you sent, and those the captain returned."),
@@ -937,6 +939,8 @@ const TEAM = (() => {
       S_("team", "results", ".tm-cmp", "Carnet et outil", "Comparez le chiffre du carnet et les points, espèce par espèce.", "Notebook and tool", "Compare the notebook figure and the dots, species by species."),
       S_("team", "results", "#xSecSheet", "Les feuilles", "La feuille par secteur et la feuille du parc. Cochez Validées seulement pour n'y mettre que les photos validées.", "The sheets", "The sheet by sector and the park sheet. Tick Validated only to keep only validated photos."),
       S_("team", "results", "#tmOkOnly", "Validées seulement", "Les feuilles et les tableaux ne gardent alors que les photos validées, plus les comptages du carnet.", "Validated only", "Sheets and tables then keep only validated photos, plus notebook counts."),
+      S_("map", null, ".lines-list", "Lignes de visée", "Dessinez la ligne de chaque écogarde sur la carte, avec le côté et la distance comptée, puis choisissez qui la suit.", "Lines of sight", "Draw each eco guard's line on the map, with the side and distance counted, then choose who follows it."),
+      S_("map", null, "ul.chk", "La vérification", "La carte mesure les chevauchements entre lignes (oiseaux comptés deux fois) et hachure en rouge l'eau que personne ne couvre.", "The check", "The map measures overlaps between lines (birds counted twice) and hatches in red the water nobody covers."),
       S_("team", "people", "#tmTabs [data-tab='people']", "Personnes", "Ajoutez un écogarde de votre secteur, donnez le code provisoire, réinitialisez ou désactivez un compte.", "People", "Add an eco guard of your sector, give the temporary passcode, reset or disable an account."),
       S_("team", "people", "#pcGo", "Ajouter un écogarde", "Le compte rejoint votre secteur. Donnez le code et le code provisoire de vive voix.", "Add an eco guard", "The account joins your sector. Give the code and the temporary passcode in person.", { openCreate:true }),
       S_("team", "people", "[data-reset]", "Nouveau code provisoire", "Si quelqu'un a oublié son code, donnez-en un nouveau. L'ancien ne marche plus.", "New temporary passcode", "If someone forgot their passcode, give a new one. The old one no longer works."),

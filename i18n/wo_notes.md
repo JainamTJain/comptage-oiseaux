@@ -145,3 +145,18 @@ Draft Wolof for the second guided example and the chooser is in `wo.json` (tutPi
 ## To translate (photo screen, series and guide, Jan 2027)
 
 New ranger strings fall back to French until a native speaker writes them: tGuide, tGuideD, guideIntro, guide (all sections), help.guide, lwH, lwBoat, lwDrone, lwRange, lwAnd, lwNote, serNext, serSaved, serThis, serFound, serAgree, serDisagree, serCompass, serNone, tipPeek, tipView, dispH, dispImg, dispMark, dispSize, dispZoom, dispSharp, dispSharpD, dispGrid, dispGridD, dispZ100, enh_* and enhNote_*, enhOnly, enhNone, mark_dot, mark_cross, mark_ring, resFull, resWork, cellTxt, cellDone, cellUndo, cellNext, cellAll, ctxGsd, ctxGsdHigh, ctxLongShadow, ctxDzoom, ctxSlow, estRange, reopenGone, reopened. The photo-taking guide is the most important to translate, since eco guards read it in the field.
+
+## To translate (map, lines of sight, second views, navigation, January 2027)
+
+These strings fall back to French in Wolof until a native speaker drafts them. Keep place names (Grand Lac, Marigot de
+Khar), compass words used on the boats, and IWC terms in French, as for species names.
+
+- Navigation: `navHome`, `navMap`, `navList`, `navSend`, `homeToday`, `homeQueue`.
+- Where the birds are: `whH`, `wh_water`, `wh_trees`, `wh_colony`, `wh_flight`, `whTip_trees`, `whTip_colony`, `whTip_flight`.
+- Second view: `view2`, `view2D`, `view2Cmp`, `view2Hidden`; roost arrivals: `roostL`, `roostD`.
+- Map and lines (src/sectors.js): `mapT`, `postH`, `postNone`, `postTry`, `postPath`, `postFix`, `sideBoth`, `sideL`, `sideR`,
+  `whereAmI`, `gpsIn`, `gpsOut`, `howH`, `how` (five steps), `linesH`, `addLine`, `addPost`, `lineSide`, `lineReach`,
+  `chkOv`, `chkCov`, `chkGap`, `chkOut`, `geoOff`, `geoInto`, `geoSame`, `geoDiff`, and the help entries under `map`.
+- Transition panel (team.js): `phH`, `phD`, `phStep1` to `phStep3`.
+- Guide: the four new sections (lines of sight, birds in trees, shadows, the gradual move) and the rewritten
+  "Tourner autour du groupe ?".

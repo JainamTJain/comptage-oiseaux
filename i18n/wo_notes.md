@@ -175,6 +175,7 @@ These strings fall back to French in Wolof until a native speaker drafts them. K
 
 - Feed: `fdH`, `fdEmpty`, `fdOpen`, `fdWait`, `fdWait1`, `fdPhoto`, `fdPhotos`, `fdHand`, `fdRevOk`, `fdRevBack`, `fdRevNo`, `fdRevOther`, `fdLine`, `fdAssign`, `fdAssignOff`, `fdAccNew`, `fdAccReset`, `fdAccNewOther`, `fdAccResetOther`, `fdSector`, `fdSub`, `fdChanged`, `fdFix`, `fdMineToday`, `fdMineMonth`, `fdStWait`, `fdStOk`, `fdStBack`, `fdStNo`, `fdAlert`, `fdAlertD`, `fdAlertOn`, `fdAlertOff`.
 - Hand-off: `sbH`, `sbD`, `sbJan`, `sbMonth`, `sbPeriod`, `sbGo`, `sbWait`, `sbBack`, `sbDbl`, `sbEmpty`, `sbNoline`, `sbNoeye`, `sbFix`, `sbOver`, `sbNote`, `sbNeedNote`, `sbSrc`, `sbCarnet`, `sbDots`, `sbAccept`, `sbSend`, `sbAfterH`, `sbAfterP`, `sbAfterM`, `sbDone`, `sbList`, `sbNone`, `sbSent`, `sbAfter`, `sbSrcTag`.
+- ctxNoMeta (photo with no EXIF, e.g. sent through WhatsApp)
 
 ## To translate (usage analytics, January 2027)
 

@@ -1,170 +1,303 @@
-# Comptage Djoudj
+# 🦩 Comptage Djoudj
 
-**An offline phone app for counting waterbirds from photos, and a cloud loop that learns to count from the people who use it. Free to run, forever.**
+**Counting vast waterbird flocks with the phones rangers already carry: an offline app, a team workflow and a learning loop, built with Wetlands International Afrique and Senegal's national parks service, and free to run.**
 
-Built for the yearly waterbird census at Djoudj National Bird Park, Senegal (a Ramsar and UNESCO World Heritage wetland), with Wetlands International Afrique and the Direction des Parcs Nationaux. It works for any team that counts birds on photos and reports to the International Waterbird Census (IWC).
+<img src="docs/img/field_colony_drone.jpg" width="100%" alt="A colony of great white pelicans at Djoudj, seen by drone">
 
-**Open the app: [jainamtjain.github.io/comptage-oiseaux](https://jainamtjain.github.io/comptage-oiseaux/)** (phone or laptop; it keeps working with no signal once opened)
+<sub>A pelican colony at Djoudj National Bird Park, December 2026. Counting this by eye from a boat is the problem this project starts from.</sub>
 
-| Phone | Laptop |
+📱 **[Open the app](https://jainamtjain.github.io/comptage-oiseaux/)** (phone or laptop, works offline once opened) &nbsp;|&nbsp; 🗓️ **[The census, start to end](docs/census-workflow.md)** &nbsp;|&nbsp; 🧠 **[Full engineering log](AGENTS.md)**
+
+`offline-first PWA` `zero running cost` `French, English, Wolof` `IWC-compliant export` `MIT licence`
+
+---
+
+## 🧭 At a glance
+
+| | |
 |---|---|
-| <img src="docs/img/phone_home.jpg" width="240"> <img src="docs/img/phone_squares.jpg" width="240"> | <img src="docs/img/laptop_tutorial_end.jpg" width="560"> |
+| 🌍 **Problem** | Djoudj's yearly waterbird census is done by eye from boats, in seven sectors, written in notebooks and typed into Wetlands International's spreadsheet. Dense flocks, hidden birds, overlapping sectors and hand transcription all add error that nobody can measure afterwards. |
+| 🔍 **Diagnosis** | Error enters at four points: seeing (dense, backlit, side-on flocks), coverage (two teams counting the same water, or nobody counting it), process (copying, adding, no audit trail) and adoption (no signal, mid-range phones, no budget, hand counts must stay official). |
+| 🛠️ **Solution** | A phone app where each flock is photographed and every bird dotted; a team layer where captains draw who counts where and validate each photo; a hand-off that writes the official IWC sheet; and a cloud loop that trains a detector on the rangers' own dots, allowed into the app only after it passes measured gates. |
+| 📐 **Methods** | Two-observer capture-recapture, systematic grid sampling, inverse-variance reconciliation, bootstrap intervals, frozen site-day splits with champion-challenger promotion, integer programming, Lagrangian allocation, few-shot computer vision, raster geometry on satellite imagery. |
+| 💸 **Cost** | Zero. Every service is on a free plan with no card on file, so hitting a limit means a refusal and a retry, never a bill. |
 
 ---
 
-## Contents
-1. [For bird counters: use it today](#1-for-bird-counters-use-it-today)
-2. [For a project lead: set up your own copy in 30 minutes](#2-for-a-project-lead-set-up-your-own-copy-in-30-minutes)
-3. [How it works](#3-how-it-works)
-4. [Engineering notes](#4-engineering-notes)
-5. [Repository map](#5-repository-map)
-6. [What is tested, what is not](#6-what-is-tested-what-is-not)
-7. [Credits and licence](#7-credits-and-licence)
+## 1. 🌍 The problem
+
+Djoudj National Bird Park sits in the Senegal River delta. It is a Ramsar wetland and a UNESCO World Heritage site, and each winter it holds very large gatherings of migratory waterbirds. Every January its teams count them for the **International Waterbird Census (IWC)**, the long-running survey coordinated by Wetlands International that conservation bodies use to estimate flyway populations and to judge which wetlands are internationally important.
+
+**How the count works today**
+- Sector teams go out by boat, vehicle and on foot with binoculars and a telescope.
+- Each team has a counter, a recorder and an observer of the habitat. Numbers go into a notebook.
+- At the office, sector notebooks are combined and typed into the IWC Excel form.
+
+**Why that is hard to trust**
+
+| Field reality | What it does to the number |
+|---|---|
+| Flocks of thousands packed edge to edge (photo above) | Estimated in blocks; the error is unknown |
+| Boat-level side views, birds behind birds, birds in trees | Systematic undercount |
+| Hard midday light and backlit silhouettes | Species confused |
+| Sector boundaries and routes drawn from memory | Same birds counted twice, or water nobody covers |
+| Notebook, then addition, then typing | Transcription and arithmetic errors, no audit trail |
+
+| <img src="docs/img/field_pelicans_boat.jpg" width="100%"> | <img src="docs/img/field_ducks_backlit.jpg" width="100%"> | <img src="docs/img/field_backlit_colony.jpg" width="100%"> |
+|---|---|---|
+| Side view from a boat: birds near and far differ in size | Backlit ducks and waders: shape only, no colour | Against the light, a colony becomes a dark band |
 
 ---
 
-## 1. For bird counters: use it today
+## 2. 🔍 Assessing the problem
 
-No account, no install from a store, no cost.
+The work started with the people who count, not with the technology: an email thread with Wetlands International Afrique from 30 November 2026, a demo at the park service's office on 23 December, a planning meeting on 26 December and a day in the field at Djoudj on 27 December.
 
-1. **Open the link on your phone** and add it to the home screen (Chrome: menu, *Add to home screen*; iPhone Safari: share, *Add to Home Screen*). From then on it opens without signal.
-2. **Do a guided example.** Pelicans (about two minutes) uses a real drone photo of 36 white pelicans: you dot them, remove one dot, use the magnifier where birds touch, and at the end the app rings every bird you missed. Several species (about five minutes) uses a drone photo looking straight down: count first, name three birds of each species, then sort.
-3. **In the field:** photograph each flock. Write your eye count in the notebook as usual.
-4. **Back at base:** *Pointer une photo*, then follow the steps on screen: species, box one bird, how many, dot each bird on its head, tick that the area is complete, save.
-   - Big flocks: draw an outline, dot only the yellow squares (15% of the outline); the app multiplies up and marks the count as extrapolated.
-   - No photo: *Compter à la main* is a +1 counter.
-5. **Send:** with signal, everything goes by itself. Without an inbox, *Envoyer* shares the official IWC Excel sheet by WhatsApp or e-mail.
+### Who needs what
 
-Languages: French, English, Wolof (switch on the home screen). Every screen has a help button.
-
-## 2. For a project lead: set up your own copy in 30 minutes
-
-You need a free GitHub account and a free Cloudflare account. No credit card anywhere: on these free plans, a request over a limit is refused, never billed.
-
-**Step 1. Your copy of the app (GitHub, 5 minutes)**
-1. Press **Fork** at the top of this page.
-2. In your fork: *Settings > Pages > Source: GitHub Actions*.
-3. *Actions > publish-app > Run workflow*. Your app is now at `https://<your-name>.github.io/comptage-oiseaux/`.
-4. Optional: edit `species.json` or the frequent-species list (`DJOUDJ` in `src/app.html`) for your region; the build runs by itself on every change.
-
-**Step 2. Your server (Cloudflare, 15 minutes, all in the dashboard)**
-1. *Storage & databases > Workers KV > Create*: name it `comptage-inbox` (photos).
-2. *Storage & databases > D1 > Create*: name it `comptage-db` (accounts and results). In its *Console*, run [`backend/cloudflare/schema.sql`](backend/cloudflare/schema.sql) (paste it as one line).
-3. *Workers & Pages > Create > Start with Hello World*: name it `comptage-inbox`, *Deploy*.
-4. *Settings > Bindings*: add a KV namespace binding `INBOX` to `comptage-inbox`, and a D1 database binding `DB` to `comptage-db`.
-5. *Edit code*: replace everything with [`backend/cloudflare/worker.js`](backend/cloudflare/worker.js), *Deploy*.
-6. Right away, open `https://comptage-inbox.<your-subdomain>.workers.dev/setup-admin` once. It creates the first administrator, `ADM-01`, and shows its temporary passcode, one time only. Sign in with it in the app and choose your own passcode. Then create the other accounts from the app (*Équipe > Personnes*).
-7. Open `…/setup` once. It shows a **read key** for the learning run, one time only.
-
-**Step 3. Connect them (5 minutes)**
-1. In your fork: *Settings > Secrets and variables > Actions > New secret*, name `INBOX_READ_KEY`, paste the key.
-2. Edit `config.json`: `{"upload_url": "https://comptage-inbox.<your-subdomain>.workers.dev"}`, then commit. The app rebuilds and phones pick up the address.
-3. *Actions > weekly-learning > Run workflow* once. It should end green.
-
-**Step 4. Phones**
-Open your app link on each phone, add it to the home screen, do the guided example, sign in with the code and temporary passcode you created, and check one save in airplane mode: the *Envoyer* screen shows it waiting, then sent when signal returns. Without an account the app runs in try mode: everything works on the phone and nothing is sent. The field manual for Djoudj (French) walks through every step.
-
-What it costs and where the limits are:
-
-| Piece | Free allowance | What happens at the limit |
+| Stakeholder | What they need | What would make them reject the tool |
 |---|---|---|
-| GitHub Pages (the app) | public repositories | none in practice |
-| GitHub Actions (weekly learning) | unlimited minutes on public repositories | none in practice |
-| Cloudflare Worker (inbox) | 100,000 requests a day | refused; phones retry later |
-| Workers KV (inbox storage) | 1 GB, 1,000 writes a day (about 500 photos a day) | refused; phones keep the item and retry the next day |
+| 🧑‍🌾 Eco guards and park agents | Something that works on a boat with no signal, in French or Wolof, learnable in minutes | Extra work on census morning; a phone that dies |
+| 🧭 Sector captains | To know who covers which water, and to check each photo quickly | Reviewing hundreds of photos blind |
+| 🎖️ Park colonel | One park-wide sheet, double counts resolved, a clean hand-off | Numbers that change after submission |
+| 🌐 Wetlands International | Data that drops straight into the official form, and more confidence in it | Any change to the official columns; hand counts replaced before they are proven |
 
-When the inbox passes 750 MB, the weekly run removes the oldest photos it has already copied, back to 600 MB. Dots, promises and counts are never removed. The *Envoyer* screen shows how full the inbox is and how many old photos were moved out.
+### What was measured before anything was decided
 
-## 3. How it works
+Every design choice below came from a test, not a preference. The full log of 23 iterations is in [`AGENTS.md`](AGENTS.md).
+
+| Question | Evidence | Decision |
+|---|---|---|
+| Can a classic brightness detector count real flocks? | On textured ground 82 % to 99 % of its dots were wrong; each pelican split into about 10 dots | Kept only as a helper |
+| Does a generic neural network help? | A pretrained detector (COCO-SSD) found **1 of 36** pelicans and **0 of 54** birds on drone photos | Train on the park's own photos instead |
+| Do dots on one photo teach the next one? | 1 % to 2 % of dots correct on another photo | People dot everything in season one; the detector learns in the cloud |
+| Should people correct machine dots or start from scratch? | Correcting took more taps for flocks under 50 birds (28 against 16), and anchors the counter | No machine dots while the model is learning |
+| How do you count a flock of 10,000? | On 25,259 real bird positions: one block covering 10 % missed by a median 73 %; 64 squares covering 15 % missed by 9 % to 14 % | A systematic grid of squares, with an interval |
+| Touching birds | A dot between two pelicans erased its neighbour | A press-and-hold magnifier and a "dot on the head" rule: heads at risk fell from 6 of 31 to 2 of 31 |
+
+### Design principles that followed
+1. 📴 **Offline first.** Nothing in the field may need signal.
+2. 📓 **The notebook stays official** until the tool proves itself, sector by sector, against explicit gates.
+3. 🧮 **Every number carries its uncertainty**, and every human decision leaves a trace.
+4. 🧑‍🏫 **Teach in the app**: guided examples, role tours, help on every screen, three languages.
+5. 💸 **Zero running cost**, and nothing that depends on one person's laptop or account.
+
+---
+
+## 3. 🛠️ The solution
+
+Three layers, each usable on its own.
+
+### 📱 Layer 1: capture and count (the phone)
+
+Photograph in the boat, dot at base. The app walks through one step at a time: species, the size of one bird, the area counted, dot every bird, check, save. Then:
+
+- **🤖 Automatic count.** After the person taps *J'ai fini*, the tool learns what a bird looks like from the first birds they dotted and searches the whole photo on its own. Birds it found that the person missed appear as pink rings to confirm. Treating person and tool as two independent observers gives an estimate, with a 95 % interval, of the birds that both missed.
+- **🔢 Big flocks**: dot only a systematic grid of squares; the app extrapolates and flags the row as extrapolated.
+- **📸 Wide flocks** photographed as a series: the shared part between photos is found from pixels and from the compass, so nothing is counted twice.
+- **🌤️ Each photo's context** read on the phone: time, place, direction, drone height, and the sun's position, which produces warnings such as "backlit" or "long shadows".
+- **🐦 Several species per photo**, with species suggestions that only ever rename dots a person placed.
+
+| <img src="docs/img/auto_rings_phone.jpg" width="230"> | <img src="docs/img/auto_check_phone.jpg" width="230"> | <img src="docs/img/ranger_map_phone.jpg" width="230"> |
+|---|---|---|
+| Pink rings: birds only the tool found | The tool's count beside the person's | An eco guard's own route and rules |
+
+### 🧭 Layer 2: the team workflow (coverage, validation, hand-off)
+
+- **Who counts where.** The colonel draws the seven sectors on a satellite image. Captains give each eco guard a route, a fixed post or a zone, and the map checks live for overlaps (in hectares), water nobody covers, and routes leaving their sector.
+- **Every photo checked against its author's route**, using the photo's position, compass direction and lens.
+- **Captain validation**: photos with warnings come first; each is validated, returned to the agent with a reason, or refused.
+- **🔔 What's new**: each person sees what concerns them ("DJ-03 sent 4 photos, 212 birds", "your photo was returned: birds missed").
+- **📤 Hand-off**: a checklist (photos still waiting, double counts not decided, sectors with no data), a choice per sector between notebook and dots as the official figure, then the IWC sheet, written into Wetlands International's own template with the columns unchanged, and recorded with a fingerprint.
+
+<img src="docs/img/captain_lines_laptop.jpg" width="100%" alt="A captain's routes with an overlap flagged">
+
+| <img src="docs/img/feed_captain_phone.jpg" width="230"> | <img src="docs/img/handoff_checklist_phone.jpg" width="230"> |
+|---|---|
+| A captain's *What's new* | The colonel's hand-off checklist |
+
+### ☁️ Layer 3: the learning loop (the cloud)
+
+Phones send photos and dots to a free Cloudflare server when they find signal. Twice a week a scheduled GitHub workflow downloads them, checks their quality, and, once there is enough data, fine-tunes a bird detector. A new model replaces the old one only if it does better on the same frozen test. Putting any model in front of rangers stays a human decision.
 
 ```
- PHONE (offline web app)                 CLOUDFLARE (free)              GITHUB (free)
- photo ─▶ species ─▶ box one bird        Worker: checks shape and size   Mon + Thu 03:17 UTC: learn.yml
-       ─▶ dot every bird ─▶ promise      KV: <day>/session_<id>.jpg      fetch ─▶ prune old photos
-       ─▶ save ─▶ IWC sheet              KV: <day>/session_<id>.json     merge ─▶ agree ─▶ freeze split
- send queue ── signal ──▶ /photo + JSON ─┘                               gate ─▶ (train ─▶ score ─▶ promote)
- Send screen ◀──────────── status.json on GitHub Pages ◀───────────────── commit status + state
+PHONE (offline)                     CLOUDFLARE (free)                  GITHUB (free)
+photo > dots > check > save         Worker: accounts, roles, review    Mon + Thu: fetch > merge > agree
+send queue waits for signal  ───▶   D1: sessions, lines, events        freeze split > gate > train > score
+What's new, Mon poste   ◀───────    KV: photos                         promote only if better on the test
 ```
 
-- **The phone app** is one self-contained HTML file (fonts, Excel writer, species list, the IWC template and the example photo are all inlined), cached by a service worker. Photos live in IndexedDB, records in localStorage. It never needs the network except to send.
-- **The official sheet** is written into Wetlands International's own January 2026 template: Counts sheet only, 18 columns A to R in their order, one row per site, date and species, the least certain QUALITY kept.
-- **The learning period.** For the first season nobody sees machine dots: rangers dot every bird themselves and tick which area they dotted completely. Those areas are the only pixels used to train and to score. A detector earns the right to suggest dots only by passing measured gates, and two decisions stay human: ending the learning period, and putting a model in the app.
+---
 
-## 4. Engineering notes
+## 4. 📐 Technical lenses
 
-**Every design decision came from a measurement, not a guess.** The full log is in [`AGENTS.md`](AGENTS.md); the decisive ones:
+<details open>
+<summary><b>📊 Statistics and estimation</b></summary>
 
-| Question | What we measured | Decision |
+- **Capture-recapture (Chapman)**: the person and the automatic counter act as two observers of one photo; the estimate and its log-normal 95 % interval give the birds both missed. On simulated flocks with known truth the interval covered 93.3 %.
+- **Systematic grid sampling** for large flocks, with its error modelled as CV² = a × ((1 − f)/f)^c × N^(−b), fitted on the Gamma deviance.
+- **Reconciling three counts**: eye, dots and model each get a measured bias and spread against photos dotted by two people, and are combined by inverse variance with a 90 % range. A log-log fit links decades of eye-count history to photo counts.
+- **Second views** of a hidden group keep the larger view, never the sum; the gap measures the hidden share.
+- Every estimator exists in both JavaScript (phone) and Python (pipeline) and the two agree on shared fixtures. See [`docs/statistics.md`](docs/statistics.md).
+</details>
+
+<details open>
+<summary><b>🧪 Experimental design and model evaluation</b></summary>
+
+- Train, validation and test split by **site and day, never by photo**, frozen in version control so a test day can never leak into training.
+- Model dots matched to human dots with the **Hungarian algorithm** within half a bird.
+- The bar is not a fixed accuracy but the **measured gap between two people** dotting the same photo (one photo in ten is dotted twice).
+- **Champion and challenger**: a new model wins only on the same frozen test, with a bootstrap interval over site-days.
+- **Gates**: a data gate (1,000 dots, 30 photos, 5 site-days, 3 sites), a model gate (median error within the two-person gap, bias within ±5 %), and a stop rule when birds are too small to learn from.
+- Switching a sector from notebook to tool needs three monthly counts in a row with 80 % of rows agreeing within 10 %, and then a human decision.
+</details>
+
+<details open>
+<summary><b>⚙️ Optimisation</b></summary>
+
+- **How much of a flock to dot**: a Lagrangian allocation minimises the error of a day's total under a time budget. Finding: a different share per flock size cut that error by only 1.8 %, so the plan keeps one share and shows the real trade-off instead (10 %: 64 min and 18.9 % error per site-day; 15 %: 89 min and 15.0 %; 30 %: 164 min and 9.7 %).
+- **Which photos a second person dots**: a 0-1 integer programme (SciPy `milp`) maximises coverage of sites, people and densities under a weekly minutes budget; on a 14-photo case it matched the best of all 16,384 subsets.
+- **The detector's score cut-off** is tuned on validation site-days only: 2.1 % median error against 8.0 % for a single cut-off and 10.4 % for the usual best-F1 choice, in a test with truly different densities.
+- **Why not reinforcement learning yet**: there is no sequential decision with a reward; a bandit choosing which photos get model dots would make scored photos easier than the real mix. The conditions for trying one later are written down. See [`docs/optimization.md`](docs/optimization.md).
+</details>
+
+<details open>
+<summary><b>👁️ Computer vision</b></summary>
+
+- **Few-shot counter**, fully on the phone: difference-of-Gaussians blobs at the bird's size, rotation-invariant colour-ring descriptors, and a ratio test against background samples. 29 found for 36 pelicans (83 % real birds) and 52 for 54 birds of three species (88 %), in under 0.2 s.
+- **Species suggestions** from each bird's colour, brightness and shape, with a confidence margin: on side views, sizing birds by their height in the photo brought wrong suggestions from 36 % to 11 %, and to 1.8 % above the margin.
+- **Series overlap** by phase correlation, fused with the compass angle (field of view 2 × atan(36 / 2f₃₅)); a warning when the two disagree.
+- **EXIF and XMP** read offline, plus the sun's height and bearing for a light verdict per photo. See [`docs/auto-count.md`](docs/auto-count.md) and [`docs/capture-protocol.md`](docs/capture-protocol.md).
+</details>
+
+<details open>
+<summary><b>🗺️ Geospatial</b></summary>
+
+- Routes modelled as strips (a path with a side and a reach), fixed posts as fans, zones as polygons; overlaps and uncovered water computed on a 25 m raster in hectares against OpenStreetMap water.
+- Each photo's ground footprint as a wedge from position, compass and lens, used to flag photos taken off-route and double counts between neighbouring routes.
+- Sentinel-2 satellite imagery as a background, aligned with the park's lakes and boundary and kept on the phone for the field.
+</details>
+
+<details open>
+<summary><b>🏗️ Systems and security</b></summary>
+
+- One self-contained HTML file (fonts, spreadsheet writer, species list, official template and examples inlined) cached by a service worker; photos in IndexedDB.
+- A send queue that deletes nothing until the server answers `ok`; retries on signal.
+- Cloudflare Worker with D1 and KV on the free plan; photos streamed as raw bytes to stay within 10 ms of CPU per request; the schema upgrades itself, so deploying is a paste.
+- Four roles with scoped reads and writes; PBKDF2-SHA256 passcodes, lockout after 5 tries, hashed 30-day tokens; every decision logged.
+</details>
+
+<details open>
+<summary><b>🤝 Product and change management</b></summary>
+
+- A learning period that keeps the hand count official while the data builds up, and a per-sector transition panel for the colonel.
+- Guided examples on real photos, a walk-through of what happens after dotting (send, captain, colonel, IWC file), and a tour for each role.
+- Accessibility for sun and boats: Atkinson Hyperlegible type, 17 px body text, 56 px buttons, one primary action per screen; French, English and Wolof.
+- A written census plan, role by role, from two weeks before to the monthly counts after: [`docs/census-workflow.md`](docs/census-workflow.md).
+</details>
+
+---
+
+## 5. 🧪 Evidence and honest limits
+
+**On real Djoudj photos** (December 2026, the photos in this README):
+
+| Photo | Tool | What happened |
 |---|---|---|
-| Can a brightness detector count real flocks? | On textured ground 82% to 99% of its dots were wrong; it split each pelican into about 10 dots | Kept only as an assist |
-| Do dots on one photo teach the next photo? | 1% to 2% of dots correct on another photo; 40% even on the other half of the same photo | Rangers dot everything in season one; a real detector learns in the cloud |
-| Correct machine dots or dot from scratch? | Correcting took more taps for flocks under 50 (28 vs 16) and anchors the counter | No machine dots during the learning period |
-| How to sample big flocks? | On 25,259 real bird positions: one block covering 10% missed by a median 73%; 64 squares covering 15% missed by 9% to 14% | Systematic grid of 64 squares |
-| Touching birds | A dot between two pelicans erased the neighbour | Press-and-hold magnifier, remove radius capped at half a bird, dot rule "on the head": heads at risk fell from 6 of 31 to 2 of 31 |
+| Pelicans from a boat | 6 examples | 8 found, all 8 real, of about 14 visible: it misses the far, smaller birds |
+| Backlit ducks and waders | 7 examples | 61 found of roughly 250, and about 18 false finds on wet mud |
+| Same photo | 18 examples, counting area limited to the water | About 180 found |
 
-**Learning loop, built like a clinical trial.** Train, validation and test are split by site and day, never by photo, and the split is frozen in `backend/state/splits.json` so a test day can never leak into training. Model dots are matched to human dots with the Hungarian algorithm within half a bird. The bar a model must clear is not a fixed accuracy but the measured gap between two people dotting the same photo (one photo in ten is dotted twice). A challenger replaces the champion only if it wins on the same frozen test, with a bootstrap interval over site-days.
+<img src="docs/img/auto_real_pelicans.jpg" width="49%"> <img src="docs/img/auto_real_ducks.jpg" width="49%">
 
-**Reconciling three counts.** The eye count, the dots and the model each get a measured bias and spread against double-dotted photos, are combined by inverse variance with a 90% range, and a log-log fit converts decades of eye-count history to photo-count terms.
+What these tell us, and what changed:
+- **Side views are much harder than drone views.** This confirms why people dot every bird in the first season and the tool only suggests. Drawing the counting area and boxing a near and a far bird help the tool.
+- **Photos sent over WhatsApp lose their time, place and compass direction.** The park's photos must travel as original files (or be dotted on the phone that took them), or route checks and light warnings cannot work.
+- **Backlight turns birds into silhouettes.** The app warns about it from the sun's position, and species are judged by shape and size rather than colour.
 
-**Optimisation layer** ([`backend/optimize.py`](backend/optimize.py), [`docs/optimization.md`](docs/optimization.md)): three decisions the pipeline now solves rather than guesses, each fitted on the project's own data and each tested on simulated data with planted answers.
-- *How big a share of a flock to dot.* The grid estimate's error is fitted as a function of share and flock size (CV² = a·((1 − f)/f)^c·N^(−b), fitted on the Gamma deviance), dotting speed is fitted from tap times, and a Lagrange allocation minimises the error of a day's total under a time budget. Finding: a different share per flock size cut that error by only 1.8%, so the plan keeps one share and instead shows the project lead the real trade-off (10%: 64 min per site-day and 18.9% error; 15%: 89 min and 15.0%; 30%: 164 min and 9.7%). The app is told to change only when the data shows at least a 5% gain in 90% of bootstrap re-fits.
-- *Which photos a second person should dot.* A 0-1 integer programme (scipy `milp`) maximises coverage of unseen sites, labellers and density bands under a weekly minutes budget. On a 14-photo case it matched the best of all 16,384 subsets.
-- *The detector's score cut-off.* Chosen to minimise median count error with a bias penalty on validation site-days only, with a per-density cut-off kept only if it wins on held-out site-days. In the test with truly different densities: 2.1% median error against 8.0% for one cut-off and 10.4% for the usual best-F1 choice.
-- *Why not reinforcement learning (yet).* There is no sequential decision with a reward to learn from; a bandit choosing which photos get model dots would make the scored photos easier than the real mix and flatter the model. Supervised retraining in champion-challenger rounds stays the core; the conditions for trying a bandit later are written down.
+**Automated tests**: more than 20 suites, all passing before each merge, including a ranger's whole session through the real server code, every role's tour, the IWC sheet's 18 columns, and the statistics' interval coverage.
 
-**Constraints that shaped the code.**
-- Works offline on mid-range Android phones in sunlight: Atkinson Hyperlegible type (designed by the Braille Institute), 17 px body text, contrast about 6:1, 56 px buttons, one primary action per screen.
-- Zero running cost and no card: the Worker streams photos as raw bytes, so it never decodes anything and stays inside the free plan's 10 ms of CPU per request.
-- Nobody's laptop in the loop: phones queue and retry, the inbox validates, a scheduled workflow does the rest and reports back through a static `status.json`.
+**Not yet tested**: training the detector on real data (there is none yet; it starts with the 15 January census), and the Wolof words, a draft waiting for a native speaker.
 
-## 5. Repository map
+---
+
+## 6. 🛣️ Roadmap
+
+1. **15 January 2027 census**: first real season; notebook official, photos dotted and compared.
+2. **Monthly counts**: each month adds one point per sector to the transition panel.
+3. **First detector round** once the data gate passes: fine-tuned on promised areas only, scored on frozen site-days.
+4. **Model in the app** only after the model gate and a human decision, shown on half of new photos so the other half keeps scoring it honestly.
+
+---
+
+## 7. 🚀 Use it or set up your own copy
+
+**Try it now**: open the [app](https://jainamtjain.github.io/comptage-oiseaux/), add it to the home screen, and play the guided example *Plusieurs espèces*. Without an account it runs in try mode: everything works and nothing is sent.
+
+<details>
+<summary><b>Set up your own copy for your park (about 30 minutes, free, no card)</b></summary>
+
+**GitHub (the app)**
+1. Fork this repository. In the fork: *Settings > Pages > Source: GitHub Actions*.
+2. *Actions > publish-app > Run workflow*. The app is at `https://<you>.github.io/comptage-oiseaux/`.
+
+**Cloudflare (the team server)**
+1. Create a KV namespace `comptage-inbox` and a D1 database `comptage-db`.
+2. Create a Worker `comptage-inbox`; bind KV as `INBOX` and D1 as `DB`; paste [`backend/cloudflare/worker.js`](backend/cloudflare/worker.js) and deploy. The Worker creates its own tables.
+3. Open `<worker address>/setup-admin` once: it creates `ADM-01` and shows a temporary passcode one time. Then `<worker address>/setup` once for the learning run's read key.
+
+**Connect them**
+1. In the fork, add the secret `INBOX_READ_KEY`.
+2. Put the Worker address in `config.json` and commit. Phones pick it up on their next open.
+3. Create the colonel, captains and eco guards from the app (*Équipe > Personnes*).
+
+| Piece | Free allowance | At the limit |
+|---|---|---|
+| GitHub Pages and Actions | public repositories | none in practice |
+| Cloudflare Worker | 100,000 requests a day | refused; phones retry later |
+| Workers KV | 1 GB, 1,000 writes a day (about 500 photos) | refused; phones keep the item |
+| Satellite tiles (EOX) | free | kept on the phone after one download |
+
+When storage passes 750 MB, the weekly run removes the oldest photos it has already copied. Dots and counts are never removed.
+</details>
+
+<details>
+<summary><b>Repository map and tests</b></summary>
 
 | Path | What it is |
 |---|---|
-| `src/app.html`, `src/style.css` | Screens, words (FR, EN, WO), touch handling, guided steps, send queue, files |
-| `src/engine.js` | Counting maths and the IWC sheet writer |
-| `src/assets/` | The guided example's real photo, its 36 hand-placed bird positions, and how they were made |
-| `i18n/` | The word tables as JSON, with notes on the Wolof translation |
-| `build.py` | Builds `dist/` (one HTML file, service worker, manifest, icons) |
-| `config.json` | The inbox address, built into the app |
-| `backend/cloudflare/worker.js` | The inbox |
-| `backend/fetch_inbox.py` | Weekly download and photo pruning |
-| `backend/ramp.py` | Back office: merge, agree, split, evaluate, reconcile, gate, status |
-| `backend/optimize.py` | Sample share, double-dotting plan, detector cut-off |
-| `backend/train_detector.py` | DeepForest fine-tuning on promised areas |
-| `.github/workflows/` | `learn.yml` (twice weekly), `pages.yml` (publishes the app) |
-| `test/` | Browser tests (Playwright), the inbox tests, the pruning test |
-| `AGENTS.md` | Full context for anyone changing the code: history, decisions, data formats, rules |
-
-Build and test locally:
+| `src/app.html`, `src/style.css` | Screens, words (FR, EN, WO), touch handling, the photo flow, send queue |
+| `src/engine.js` | Counting maths, automatic count, species suggestions, the IWC sheet writer |
+| `src/estimate.js` | Estimators with uncertainty (same numbers as `backend/estimate.py`) |
+| `src/geo.js`, `src/sectors.js` | Routes, posts, zones, overlaps, coverage, the map and satellite |
+| `src/team.js` | Accounts, roles, validation, What's new, hand-off, tours |
+| `backend/cloudflare/worker.js` | The team server |
+| `backend/ramp.py`, `optimize.py`, `train_detector.py` | Back office, optimisation, detector training |
+| `.github/workflows/` | The twice-weekly learning run and the app's publication |
+| `docs/` | Census workflow, field methods, capture protocol, statistics, optimisation, automatic count |
+| `AGENTS.md` | Everything a new developer (human or AI) needs: history, decisions, formats, rules |
 
 ```bash
-python3 build.py                                   # src/ -> dist/
+python3 build.py                          # src/ -> dist/ (one HTML file, service worker, manifest)
 pip install playwright openpyxl numpy pandas scipy && playwright install chromium
-npm i -g wrangler                                  # runs the real inbox on your computer, no account needed
-python3 test/ui_walk.py        # a new ranger's whole session; phone -> local inbox -> weekly download; 0 page errors
-python3 test/desktop_shots.py  # laptop layout, tooltips, no page errors
-python3 test/prune_test.py     # old photos pruned, dots never
-python3 test/iwc_check.py      # the official sheet: 5 tabs, 18 columns, rows summed
-python3 test/clump_test.py     # touching birds: every head lands at auto zoom
-python3 test/loupe_test.py     # the magnifier places a dot and does not pan
-(cd backend && python3 test_ramp.py)   # back office recovers planted error rates
-python3 backend/test_optimize.py
+npm i -g wrangler                         # runs the real server code locally, no account needed
+python3 test/ui_walk.py                   # a ranger's whole session, phone -> local server -> weekly download
+node test/auto_count_test.js              # the automatic count on the example photos
+python3 test/team_test.py                 # roles, passcodes, scopes, events, submissions
+# the full list of suites is in AGENTS.md, section 10
 ```
+</details>
 
-## 6. What is tested, what is not
+---
 
-Tested: everything listed above passes, including the full path phone, inbox (the real Worker code under Cloudflare's own runtime) and weekly download, and the live inbox answering from the app's address.
+## 🙏 Credits and licence
 
-Not yet tested: Djoudj photos from the ground at count distance; the detector training (`train_detector.py` is written against DeepForest's documented interface but has not run on real data, because there is none yet); the Wolof words, which are a cross-checked draft waiting for a native speaker's review (`i18n/wo_notes.md`).
+- **Partners**: Wetlands International Afrique and the Direction des Parcs Nationaux du Sénégal (DPN), whose teams shaped every screen.
+- **Field photos**: Djoudj National Bird Park, December 2026.
+- **Guided examples**: *AWPE Pigeon Lake 2020* from [DeepForest](https://github.com/weecology/DeepForest) (Weecology, MIT); EverWatch benchmark (Garner, Weinstein et al., CC0, Zenodo [11165946](https://zenodo.org/records/11165946)).
+- **Maps**: © OpenStreetMap contributors (ODbL); Sentinel-2 cloudless 2016 by EOX (CC BY 4.0, contains modified Copernicus Sentinel data).
+- **IWC Count results data Form**: Wetlands International. **Fonts**: Atkinson Hyperlegible Next, Archivo (SIL Open Font Licence). **Spreadsheet writing**: JSZip (MIT).
 
-## 7. Credits and licence
+Code under the MIT licence, so any census team can use and adapt it.
 
-- Guided example and banner photo: *AWPE Pigeon Lake 2020*, a drone image of American white pelicans distributed with [DeepForest](https://github.com/weecology/DeepForest) (Weecology, MIT licence).
-- Second guided example: Photo : EverWatch benchmark (Garner, Weinstein et al.), CC0. Zenodo record [11165946](https://zenodo.org/records/11165946).
-- IWC Count results data Form: Wetlands International.
-- Fonts: Fraunces, Atkinson Hyperlegible Next and JetBrains Mono, all SIL Open Font Licence. Excel writing: JSZip (MIT).
-
-Code: MIT licence (see `LICENSE`), so any census team can use and adapt it.
-
-Built by [Jainam Jain](https://github.com/JainamTJain) ([LinkedIn](https://linkedin.com/in/jainamtjain)), with Wetlands International Afrique and the DPN.
+Built by [Jainam Jain](https://github.com/JainamTJain) ([LinkedIn](https://linkedin.com/in/jainamtjain)) with Wetlands International Afrique and the DPN.

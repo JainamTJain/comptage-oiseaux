@@ -35,6 +35,16 @@ With the person dotting 85 % of the birds and then checking the rings: estimate 
 
 A generic pretrained detector (COCO-SSD, MobileNet v2, the "bird" class) was run on the same two photos, whole and in tiles of 320 and 200 px upscaled: it found **1 of 36** pelicans and **0 of 54** birds. Such networks learned birds from ground photos; drone and boat views of dense flocks are a different problem. The right network is one trained on aerial bird photos (DeepForest's bird model, MIT licence), fine-tuned on Djoudj photos dotted during the learning period: that is `backend/train_detector.py` and the gates in AGENTS.md. It is about 100 MB, too heavy for an offline phone app as it is; once it passes the model gate it would be shrunk and exported to ONNX.
 
+## On real Djoudj photos (December 2026, sent over WhatsApp)
+
+| Photo | Examples given | Result |
+|---|---|---|
+| Pelicans from a boat, side view | 6 | 8 found, all real, of about 14 visible; the far, smaller birds are missed (one bird size for the whole photo) |
+| Backlit ducks and waders | 7 | 61 found of roughly 250 (by eye, not yet dotted), about 18 of them false finds on wet mud |
+| Same photo | 18, counting area limited to the water | about 180 found |
+
+Side views are much harder than drone views. What helps: drawing the counting area (Contour), boxing a near and a far bird, and more examples. The photos had lost their time, position and compass direction on the way through WhatsApp: the park's photos must travel as original files.
+
 ## Limits
 
 - Not yet tested on Djoudj photos. Side views from boats, with birds overlapping and of different sizes by distance, will be harder than these drone photos.

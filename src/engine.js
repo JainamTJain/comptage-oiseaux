@@ -635,9 +635,63 @@ function autoCompare(person, auto, seeds, R, chap, o = {}){
   const used = new Set(); let m = 0;
   for (const a of A1){ let bj = -1, bd = R2; A2.forEach((b, j) => { if (used.has(j)) return; const d = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2; if (d < bd){ bd = d; bj = j; } }); if (bj >= 0){ used.add(bj); m++; } }
   const onlyAuto = A2.filter((b, j) => !used.has(j));
+  // a sample of the rings was checked (many rings): the real birds among all rings are estimated by stratum
+  if (o.sample && o.sample.picked && o.sample.picked.length){
+    const S = ringEstimate(onlyAuto, o.sample.picked, o.sample.real || []);
+    const e = A1.length ? chapmanPlug(A1.length, m, S.total, S.var) : null;
+    return { self:A1.length + k, auto:A2.length + k, both:m + k, onlyAuto, confirmed:(o.sample.real || []).length, reviewed:true, sampled:S,
+      est:e ? Math.round(e.N + k) : null, lo:e ? Math.floor(e.lo + k) : null, hi:e ? Math.ceil(e.hi + k) : null, seeds:k };
+  }
   const reviewed = Array.isArray(o.confirmed), conf = reviewed ? o.confirmed.length : 0;
   const e = reviewed && chap && A1.length ? chap(A1.length, m + conf, m) : null;
   return { self:A1.length + k, auto:A2.length + k, both:m + k, onlyAuto, confirmed:conf, reviewed,
     est:e ? Math.round(e.N + k) : null, lo:e ? Math.floor(e.low95 + k) : null, hi:e ? Math.ceil(e.high95 + k) : null, seeds:k };
 }
-if (typeof module !== "undefined") Object.assign(module.exports || (module.exports = {}), { readExif, sunPosition, exifDate, photoContext, mergeViews, autoBirds, autoBirdsBanded, autoCompare });
+/* When the tool finds many birds the person missed, checking every ring takes too long. Instead a random sample is
+   checked, stratified by the tool's confidence (its distance ratio, stored as the point's 4th value): rings the tool
+   is sure of are mostly birds, doubtful ones less so, so each stratum gets its own share of real birds.
+   Sample sizes follow Neyman allocation with a guess of p(1 - p) per stratum, at least 3 per stratum.
+   Returns indices into `rings`. Deterministic for a given seed. */
+function sampleRings(rings, n, seed = 7){
+  const cuts = [0.6, 0.85], strat = [[], [], []];
+  rings.forEach((r, i) => { const q = r[3] == null ? 0.7 : r[3]; strat[q < cuts[0] ? 0 : q < cuts[1] ? 1 : 2].push(i); });
+  const guess = [0.9, 0.7, 0.45], w = strat.map((S, h) => S.length * Math.sqrt(guess[h] * (1 - guess[h]))), W = w.reduce((a, b) => a + b, 0) || 1;
+  let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const out = [];
+  strat.forEach((S, h) => {
+    const nh = Math.min(S.length, Math.max(S.length ? Math.min(3, S.length) : 0, Math.round(n * w[h] / W)));
+    const pool = S.slice(); for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    out.push(...pool.slice(0, nh));
+  });
+  return out.sort((a, b) => a - b);
+}
+/* stratified estimate of the real birds among all rings, from the checked sample:
+   total = sum_h N_h * p_h, variance = sum_h N_h^2 (1 - n_h/N_h) p_h (1 - p_h) / (n_h - 1)  (finite population correction);
+   p_h is shrunk slightly towards 1/2 (Laplace) so a stratum where all 3 checked rings were birds is not certain. */
+function ringEstimate(rings, picked, real){
+  const cuts = [0.6, 0.85], H = [[], [], []], isReal = new Set(real);
+  rings.forEach((r, i) => { const q = r[3] == null ? 0.7 : r[3]; H[q < cuts[0] ? 0 : q < cuts[1] ? 1 : 2].push(i); });
+  let total = 0, v = 0; const strata = [];
+  H.forEach(S => {
+    const N = S.length; if (!N) return;
+    const chk = S.filter(i => picked.includes(i)), n = chk.length, y = chk.filter(i => isReal.has(i)).length;
+    const p = n ? (y + 0.5) / (n + 1) : 0.5, f = n / N;
+    total += N * p; v += n > 1 ? N * N * (1 - f) * p * (1 - p) / (n - 1) : N * N * 0.25;
+    strata.push({ N, n, real:y, p:+p.toFixed(3) });
+  });
+  return { total, var:v, sd:Math.sqrt(v), strata };
+}
+/* Chapman with a second observer whose count is itself estimated (n2 = both + estimated real rings):
+   the variance adds the sampling variance through the delta method, dN/dn2 = (n1 + 1) / (m + 1). */
+function chapmanPlug(n1, m, extra, extraVar){
+  const n2 = m + extra, N = (n1 + 1) * (n2 + 1) / (m + 1) - 1;
+  const vC = (n1 + 1) * (n2 + 1) * Math.max(0, n1 - m) * Math.max(0, n2 - m) / ((m + 1) * (m + 1) * (m + 2));
+  const v = vC + ((n1 + 1) / (m + 1)) ** 2 * extraVar, nObs = n1 + extra, f0 = Math.max(0, N - nObs);
+  // two independent parts: the birds nobody saw (log-normal, as in Chapman) and the sampling of the rings (normal);
+  // their half-widths are combined in quadrature on each side
+  const hs = 1.96 * ((n1 + 1) / (m + 1)) * Math.sqrt(extraVar);
+  if (f0 <= 0 || vC <= 0) return { N, lo:Math.max(n1, N - hs), hi:N + hs, var:v };
+  const C = Math.exp(1.96 * Math.sqrt(Math.log(1 + vC / (f0 * f0)))), dLo = f0 - f0 / C, dHi = f0 * C - f0;
+  return { N, lo:Math.max(n1, N - Math.hypot(dLo, hs)), hi:N + Math.hypot(dHi, hs), var:v };
+}
+if (typeof module !== "undefined") Object.assign(module.exports || (module.exports = {}), { readExif, sunPosition, exifDate, photoContext, mergeViews, autoBirds, autoBirdsBanded, autoCompare, sampleRings, ringEstimate, chapmanPlug });

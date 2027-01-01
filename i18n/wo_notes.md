@@ -183,3 +183,4 @@ These strings fall back to French in Wolof until a native speaker drafts them. `
 
 - Ranger: `usageNote` (draft in wo.json: usage of the tool, never photo content or typed text, sent with the work for signed-in accounts).
 - Admin tab and screen: `tabUsage`, `usStuck`, `usPeople`, `usFunnel`, `usErrors`, `usHelp`, `usVersions`, `usDaily`, `usActiveToday`, `usActiveRange`, `usSaved`, `usAbandoned`, `usErrN`, `usOld`, `usEmpty`, `usEmptyPeople`, `usEmptyFind`, `usEmptyErr`, `usEmptyHelp`, `usTap`, `usBack`, `usLast`, `usDays`, `usTime`, `usStart`, `usLeft`, `usMed`, `usMed100`, `usUndo`, `usLoupe`, `usAuto`, `usConfirm`, `usHelpN`, `usFail`, `usVer`, `usTut`, `usTutYes`, `usTutNo`, `usReturned`, `usReach`, `usLeftN`, `usMedStep`, `usFindLeft`, `usFindHelp`, `usFindErr`, `usFindTut`, `usFindBack`, `usFindOld`, `usStep_*`, `usKind_*`, `usSec`, `usMin`.
+- auSam, auSamD, auSamDone (stratified sample of the automatic count's rings)

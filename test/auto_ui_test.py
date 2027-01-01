@@ -55,6 +55,26 @@ async def main():
         n = await pg.evaluate("__app.V.pts.length")
         check("assist mode: the tool adds birds after a few dots", 20 <= n <= 50, f"{n} dots for 36 pelicans")
         await pg.screenshot(path=str(OUT / "04_assist.png"))
+        # many rings: a stratified sample of 30 is offered and gives an estimate with its margin
+        await pg.evaluate("""(async () => { const A = __app; A.PREFS.lab = true; await A.loadImage(A.TUT2.url, 0); })()""")
+        await pg.wait_for_timeout(400)
+        await pg.evaluate("""(() => { const A = __app, T = A.TUT2, sc = A.V.W / T.w; A.V.species = ['EUDAL']; A.setStep('dot');
+          T.pos.forEach((q, i) => { if (i % 4 === 0) A.V.pts.push([q[0]*sc, q[1]*sc, 'EUDAL']); }); A.V.birdArea = Math.PI * (T.birdR*sc) ** 2; A.setStep('dot'); })()""")
+        await pg.click("#stDone"); await pg.wait_for_selector("#autoBox", timeout=8000)
+        nr = await pg.evaluate("__app.AUTO.cmp.onlyAuto.length")
+        if nr > 30:
+            check("many rings: a sample is offered", await pg.locator("#stAuSam").count() == 1, f"{nr} rings")
+            await pg.click("#stAuSam"); await pg.wait_for_timeout(300)
+            shown = await pg.evaluate("__app.V.autoRings ? __app.V.autoRings.length : 0")
+            check("only the sampled rings are shown", 25 <= shown <= 33, f"{shown} of {nr}")
+            await pg.evaluate("""(() => { const A = __app, T = A.TUT2, sc = A.V.W / T.w, R = T.birdR * sc;
+              for (const q of A.V.autoRings) if (T.pos.some(t => Math.hypot(t[0]*sc - q[0], t[1]*sc - q[1]) < R * 1.2)) A.V.pts.push([q[0], q[1], 'EUDAL']); })()""")
+            await pg.click("#stDone"); await pg.wait_for_selector("#autoBox .auest", timeout=8000)
+            c = await pg.evaluate("__app.AUTO.cmp")
+            check("sampled review gives an estimate whose range holds the truth (54)", c["lo"] <= 54 <= c["hi"], f"estimate {c['est']} [{c['lo']}, {c['hi']}]")
+            await pg.screenshot(path=str(OUT / "05_sampled.png"))
+        else:
+            check("many rings: a sample is offered", False, f"only {nr} rings, test photo too easy")
         check("no page errors", not errs, str(errs))
         await b.close()
     print("ALL PASSED" if not FAILS else f"{len(FAILS)} FAILED")

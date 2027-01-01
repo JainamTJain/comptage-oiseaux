@@ -20,6 +20,7 @@ ok(GEO.inStrip(P(1000, -150), { ...east, side:"both" }), "both sides covers the 
 const post = { id:"M", path:[P(0, 0)], fan:[90, 180], reach:500 };
 ok(GEO.inStrip(P(200, -200), post) && !GEO.inStrip(P(-200, 200), post) && !GEO.inStrip(P(600, -10), post), "a mirador facing east to south covers the south-east only, up to its reach");
 const wrap = { id:"W", path:[P(0, 0)], fan:[300, 60], reach:500 };
+ok(GEO.inStrip(P(0, -300), { ...post, fan:[0, 360] }) && GEO.inStrip(P(-300, 0), { ...post, fan:[0, 360] }), "a post set to all around (0 to 360) covers every direction");
 ok(GEO.inStrip(P(0, 300), wrap) && GEO.inStrip(P(-100, 300), wrap) && !GEO.inStrip(P(0, -300), wrap), "a fan crossing north (300° to 60°) works");
 
 // overlaps between lines

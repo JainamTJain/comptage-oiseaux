@@ -361,9 +361,32 @@ function makeDemo(o = {}){   // o.small: one flock of about 25 birds, for the gu
    EXPORT: rows in the exact order of the IWC Counts sheet
    ========================================================= */
 const HEAD = ["SITECODE**","SITENAME**","DAY*","MONTH*","YEAR*","SPECIESCODE**","SPECIESNAME**","COUNT*","COUNTTYPE","COVERAGE","QUALITY","METHOD","WATER","ICE","TIDAL","WEATHER","DISTURBED","PARTICIPANTS"];
+/* several views of one group (the same birds photographed from two points, to see those hidden behind others or in
+   trees): records of the later views carry v.grp = the first photo's id. For each group and species only the view with
+   the largest count is kept, so the views are never added together. Works on the phone's records (photoId) and the
+   server's (photo_id). */
+function mergeViews(recs){
+  const grpOf = r => (r.v && r.v.grp) || (r.visit && r.visit.grp) || null, pid = r => r.photoId || r.photo_id || r.id;
+  const roots = new Set(recs.map(grpOf).filter(Boolean));
+  if (!roots.size) return recs;
+  const out = [], groups = new Map();
+  for (const r of recs){
+    const g = grpOf(r) || (roots.has(pid(r)) ? pid(r) : null);
+    if (!g){ out.push(r); continue; }
+    const k = g + "|" + r.sp, views = groups.get(k) || groups.set(k, new Map()).get(k);
+    (views.get(pid(r)) || views.set(pid(r), []).get(pid(r))).push(r);
+  }
+  for (const views of groups.values()){
+    let best = null, top = -1;
+    for (const rs of views.values()){ const n = rs.reduce((a, r) => a + r.count, 0); if (n > top){ top = n; best = rs; } }
+    out.push(...best);
+  }
+  return out;
+}
 function countRows(recs = RECORDS){
   // one row per site + date + species (IWC expects a single total per species per visit)
   const g = new Map();
+  recs = mergeViews(recs);
   for (const r of recs){
     const k = `${r.v.site}|${r.v.code}|${r.v.date}|${r.sp}`;
     const e = g.get(k) || { r, count:0, q:0 };
@@ -512,4 +535,4 @@ function photoContext(x, fallback){
   }
   return c;
 }
-if (typeof module !== "undefined") Object.assign(module.exports || (module.exports = {}), { readExif, sunPosition, exifDate, photoContext });
+if (typeof module !== "undefined") Object.assign(module.exports || (module.exports = {}), { readExif, sunPosition, exifDate, photoContext, mergeViews });

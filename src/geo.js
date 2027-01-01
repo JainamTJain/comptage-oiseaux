@@ -54,6 +54,7 @@ const GEO = (() => {
       if (d > reach) return false;
       if (!line.fan) return true;
       const b = bearing(o, p), [f, t] = line.fan;
+      if (Math.abs(t - f) >= 360) return true;                  // all around
       return norm(b - f) <= norm(t - f);                        // clockwise from `from` to `to`
     }
     const n = nearXY(xy(p), line.path.map(xy));

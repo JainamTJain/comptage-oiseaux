@@ -5,6 +5,7 @@
    this file only shows what the signed-in person may do.
    ========================================================= */
 const TEAM = (() => {
+  let DEMO = null, TOUR = null, SNAP = null;      // guided-tour state; declared first because a signed-in phone loads sectors at start
   const L = {
     fr: {
       tabReview:"À valider", rvWait:"{n} photos attendent votre décision", rvWait1:"1 photo attend votre décision", rvNone:"Aucune photo à valider sur cette période.",
@@ -24,6 +25,8 @@ const TEAM = (() => {
       tmTryShort:"Rien n'est envoyé sans compte.", tmOthersShort:"{n} en attente pour un autre compte", tmOthers:"{n} en attente pour {c} : ce compte doit se connecter sur ce téléphone pour les envoyer.",
       tmCmpH:"Carnet et outil", tmCmpD:"Pour chaque espèce et chaque secteur, le chiffre du carnet comparé aux points, sur les photos où le chiffre du carnet a été saisi. Concordant : écart de 5 oiseaux au plus sous 50 oiseaux, 10 % au plus au-delà, 15 % pour les carrés.",
       tmCmpNone:"Aucune photo de cette période n'a de chiffre du carnet. Saisissez-le à l'étape Vérifiez et enregistrez.", tmCmpSum:"Lignes concordantes : {a} sur {b}", tmCmpBig:"Lignes de 50 oiseaux ou plus concordantes : {a} sur {b} ({p} %). La porte C demande 80 % sur trois comptages mensuels de suite.",
+      phH:"Passage progressif, par secteur", phD:"Par mois, la part des lignes de 50 oiseaux ou plus où le carnet et les points concordent à 10 % près. La porte C demande 80 % trois mois de suite, avec au moins 5 lignes chaque mois. La passer ne change rien tout seul : le colonel et Wetlands International décident.",
+      phNone:"Aucune ligne avec le chiffre du carnet sur cette période.", phRows:"Lignes avec carnet", phLast:"Trois derniers mois", phStep:"Étape", phStep1:"Apprentissage", phStep2:"Comparaison", phStep3:"Porte C atteinte : décision à prendre", phAll:"Pour voir les mois précédents, choisissez « Tout » en haut.",
       tmCmpCarnet:"Carnet", tmCmpPhoto1:"1 photo", tmCmpPhotos:"{n} photos", tmCmpTool:"Outil", tmCmpGap:"Écart", tmCmpOk:"Concordant", tmCmpLook:"À examiner", tmCmpCsv:"Carnet et outil", tmCmpCsvD:"Le tableau de comparaison, prêt à transmettre",
       tmReady:"{n} comptes : {a} prêts, {b} doivent encore choisir leur code, {c} bloqués, {d} désactivés.",
       tmSignIn:"Se connecter", tmSignOut:"Se déconnecter", tmCode:"Votre code", tmCodeD:"Donné par votre capitaine ou le colonel, par exemple DJ-07.",
@@ -84,6 +87,8 @@ const TEAM = (() => {
       tmTryShort:"Nothing is sent without an account.", tmOthersShort:"{n} waiting for another account", tmOthers:"{n} waiting for {c}: that account must sign in on this phone to send them.",
       tmCmpH:"Notebook and tool", tmCmpD:"For each species and sector, the notebook count against the dots, on photos where the notebook count was entered. In agreement: within 5 birds under 50 birds, within 10 % above, 15 % for squares.",
       tmCmpNone:"No photo in this period has a notebook count. Enter it at the Check and save step.", tmCmpSum:"Rows in agreement: {a} of {b}", tmCmpBig:"Rows of 50 birds or more in agreement: {a} of {b} ({p} %). Gate C asks for 80 % over three monthly counts in a row.",
+      phH:"Moving to the tool, by sector", phD:"For each month, the share of rows of 50 birds or more where the notebook and the dots agree within 10 %. Gate C asks for 80 % three months in a row, with at least 5 rows each month. Passing it changes nothing by itself: the colonel and Wetlands International decide.",
+      phNone:"No row with a notebook count in this period.", phRows:"Rows with notebook", phLast:"Last three months", phStep:"Step", phStep1:"Learning", phStep2:"Comparison", phStep3:"Gate C reached: a decision to take", phAll:"To see earlier months, choose \"All\" at the top.",
       tmCmpCarnet:"Notebook", tmCmpPhoto1:"1 photo", tmCmpPhotos:"{n} photos", tmCmpTool:"Tool", tmCmpGap:"Gap", tmCmpOk:"In agreement", tmCmpLook:"To examine", tmCmpCsv:"Notebook and tool", tmCmpCsvD:"The comparison table, ready to pass on",
       tmReady:"{n} accounts: {a} ready, {b} still to choose their passcode, {c} locked, {d} disabled.",
       tmSignIn:"Sign in", tmSignOut:"Sign out", tmCode:"Your code", tmCodeD:"Given by your captain or the colonel, for example DJ-07.",
@@ -194,7 +199,7 @@ const TEAM = (() => {
   <div class="sheet" id="authSheet"><div class="sh"><h3 id="authH"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer">${X}</button></div><div class="sb" id="authBody"></div></div>
   <div class="sheet" id="passSheet"><div class="sh"><h3 data-t="tmTempH"></h3></div><div class="sb" id="passBody"></div></div>
   <div class="sheet" id="viewSheet"><div class="sh"><h3 id="viewH"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer">${X}</button></div><div class="sb" id="viewBody"></div></div>`);
-  $(".tiles .tile.wide").insertAdjacentHTML("beforebegin", `<button class="tile" id="teamTile"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.8" cy="9.5" r="2.6"/><path d="M15.5 14.2c2.6-.3 4.6 1.3 5 4.3"/></svg></span><span class="t"><b id="teamTileH"></b><span id="teamTileD"></span></span></button>`);
+  // the team button is the tab bar's #teamTile (app.html): "Équipe" for managers, "Mon travail" for rangers, hidden in try mode
   $("#s-settings .scroll").insertAdjacentHTML("afterbegin", `<div class="card tm-acct" id="acctCard"></div>`);
   $("#vDate").closest(".field").insertAdjacentHTML("afterend", `<label class="field" id="vSectorF"><span data-t="tmSector"></span><select id="vSector"></select><small data-t="tmSectorD"></small></label>`);
 
@@ -236,7 +241,7 @@ const TEAM = (() => {
     AUTH.user = j.user; save(); AUTHSTEP.temp = ""; toast(t("tmChanged"));
     if (AUTHSTEP.step === "first") afterSignIn(); else closeSheets();
   }
-  function afterSignIn(){ closeSheets(); toast(t("tmWelcome", { c:AUTH.user.code })); loadSectors(); if (!VISIT.sector && AUTH.user.sector){ VISIT.sector = AUTH.user.sector; persist(); } paintAll(); sendQueue(); if (!PREFS.tourSeen) offerTour(); }
+  function afterSignIn(){ closeSheets(); toast(t("tmWelcome", { c:AUTH.user.code })); loadSectors(); if (window.SECT) SECT.afterSignIn(); if (!VISIT.sector && AUTH.user.sector){ VISIT.sector = AUTH.user.sector; persist(); } paintAll(); sendQueue(); if (!PREFS.tourSeen) offerTour(); }
   async function signOut(){
     if (!confirmOut()) return;
     await api("POST", "/auth/logout"); AUTH = null; save(); paintAll(); if (SCREEN === "team") go("home");
@@ -258,7 +263,6 @@ const TEAM = (() => {
     const u = me(), tile = $("#teamTile"), on = !!(u && !u.must_change);
     $("#tryBar").style.display = on ? "none" : "";
     tile.style.display = on ? "" : "none";
-    $(".tiles .tile[data-go='send']").classList.toggle("wide", !on);
     if (u && !u.must_change){
       $("#hello").textContent = t("hello", { n:u.code });
       const ranger = u.role === "ranger";
@@ -357,7 +361,7 @@ const TEAM = (() => {
   const when = s => s ? new Date(s).toLocaleString(LANG === "en" ? "en-GB" : "fr-FR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) : "";
   function sessionList(sessions, extra){
     if (!sessions.length) return `<p class="note tm-pad">${t("tmNothing")}</p>`;
-    return `<div class="list tm-ses">${sessions.map(s => `<button class="dl" data-ses="${esc(s.id)}"><span class="t"><b>${s.species.map((c, i) => `<i class="tm-sw" style="background:${PAL[i % PAL.length]}"></i>${esc(spLabel(c))} <span class="num">${fmt(s.counts[c] || 0)}</span>`).join(" ")}</b><span>${esc(s.code)}, ${esc(secName(s.sector))}, ${when(s.at || s.received) || esc(s.day)}${s.photo_pruned ? ", " + t("tmPhotoGone") : ""}</span>${extra ? extra(s) : ""}</span><span class="x">${stTag(s.review)}${t("tmSee")}</span></button>`).join("")}</div>`;
+    return `<div class="list tm-ses">${sessions.map(s => `<button class="dl" data-ses="${esc(s.id)}"><span class="t"><b>${s.species.map((c, i) => `<span class="sp1"><i class="tm-sw" style="background:${PAL[i % PAL.length]}"></i>${esc(spLabel(c))}<span class="num">${fmt(s.counts[c] || 0)}</span></span>`).join("")}</b><span>${esc(s.code)}, ${esc(secName(s.sector))}, ${when(s.at || s.received) || esc(s.day)}${s.photo_pruned ? ", " + t("tmPhotoGone") : ""}</span>${extra ? extra(s) : ""}</span><span class="x">${stTag(s.review)}${t("tmSee")}</span></button>`).join("")}</div>`;
   }
   const stTag = r => `<span class="tm-tag rv-${r || "wait"}">${t("rvSt_" + (r || ""))}</span>`;
   function bindSessions(ctx){ $("#tmBody").querySelectorAll("[data-ses]").forEach(b => b.onclick = () => viewSession(b.dataset.ses, ctx)); }
@@ -387,6 +391,7 @@ const TEAM = (() => {
     }
     if (s.mode === "label" && s.dots_n >= 30 && s.secs > 0 && s.secs / s.dots_n < 0.5) w.push(t("rvFlagFast"));
     if (s.mode === "label" && !s.complete) w.push(t("rvFlagArea"));
+    if (window.SECT) w.push(...SECT.flags(s));          // taken far from the author's line, or looking into another line
     return w;
   }
   const canJudge = s => { const u = me(); return s.code !== u.code && (rank(u.role) >= rank("colonel") || (u.role === "captain" && s.sector === u.sector)); };
@@ -433,14 +438,18 @@ const TEAM = (() => {
   /* results: species by sector, possible double counts, sheets */
   /* possible double counts: entries of the same species, sector and day, from different people, within 60 minutes of
      each other. Overlapping pairs are joined into one group, so a busy sector gives a few groups, not hundreds of pairs. */
-  function doubles(records){
+  function doubles(records, sessions){
     const groups = new Map(), parent = {}, find = x => parent[x] === x ? x : (parent[x] = find(parent[x]));
-    for (const r of records) { const k = `${r.sector}|${r.sp}|${r.day}`; (groups.get(k) || groups.set(k, []).get(k)).push(r); }
+    const ses = {}; for (const x of sessions || (S.data && S.data.sessions) || []) ses[x.id] = x;
+    const ground = (a, b) => window.SECT && a.photo_id && b.photo_id ? SECT.sameGround(ses[a.photo_id], ses[b.photo_id]) : null;
+    for (const r of records) { const k = `${r.sp}|${r.day}`; (groups.get(k) || groups.set(k, []).get(k)).push(r); }
     const byId = {};
     for (const list of groups.values()) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++){
       const a = list[i], b = list[j];
       if (a.code === b.code) continue;
       if (Math.abs(Date.parse(a.at || a.received) - Date.parse(b.at || b.received)) > 60 * 60000) continue;
+      // two sectors: only when both photos show the same ground (at the boundary between the two)
+      if (a.sector !== b.sector){ const g = ground(a, b); if (!(g > 0.1)) continue; }
       for (const r of [a, b]) if (!(r.id in parent)) { parent[r.id] = r.id; byId[r.id] = r; }
       parent[find(a.id)] = find(b.id);
     }
@@ -468,7 +477,8 @@ const TEAM = (() => {
     const kept = j.records.filter(r => !r.excluded && !(photoRow(r) && r.review === "no") && !(S.okOnly && photoRow(r) && r.review !== "ok"));
     const nWait = j.records.filter(r => !r.excluded && photoRow(r) && !r.review).length, nNo = j.records.filter(r => !r.excluded && photoRow(r) && r.review === "no").length;
     const secs = [...new Set(kept.map(r => r.sector))].sort(), sps = [...new Set(kept.map(r => r.sp))];
-    const cell = {}; for (const r of kept){ const k = r.sp + "|" + r.sector; cell[k] = (cell[k] || 0) + r.count; }
+    // a group seen from two points counts once: the larger view (mergeViews, engine.js)
+    const cell = {}; for (const r of mergeViews(kept)){ const k = r.sp + "|" + r.sector; cell[k] = (cell[k] || 0) + r.count; }
     const tot = sp => secs.reduce((a, s) => a + (cell[sp + "|" + s] || 0), 0);
     sps.sort((a, b) => tot(b) - tot(a));
     const dbl = doubles(j.records), nEx = j.records.filter(r => r.excluded).length, cmp = compare(kept);
@@ -480,8 +490,9 @@ const TEAM = (() => {
       ${nWait ? `<p class="note tm-pad">${t("tmPending", { n:fmt(nWait) })}</p>` : ""}
       <label class="rv-okonly"><input type="checkbox" id="tmOkOnly"${S.okOnly ? " checked" : ""}><span><b>${t("tmOkOnly")}</b><small>${t("tmOkOnlyD")}</small></span></label>
       <div class="sec">${t("tmDoubles")}</div><p class="note">${t("tmDoublesD")}</p>
-      ${dbl.length ? dbl.map(g => `<div class="card tm-dbl"><b>${esc(spLabel(g[0].sp))}, ${esc(secName(g[0].sector))}, ${esc(dmy(g[0].day))}</b>${g.map(recRow).join("")}</div>`).join("") : `<p class="note tm-pad">${t("tmNoDoubles")}</p>`}
+      ${dbl.length ? dbl.map(g => `<div class="card tm-dbl"><b>${esc(spLabel(g[0].sp))}, ${[...new Set(g.map(r => secName(r.sector)))].map(esc).join(" / ")}, ${esc(dmy(g[0].day))}</b>${geoTag(g)}${g.map(recRow).join("")}</div>`).join("") : `<p class="note tm-pad">${t("tmNoDoubles")}</p>`}
       ${cmpHtml(cmp)}
+      ${rank(me().role) >= rank("colonel") ? phaseHtml(kept) : ""}
       <div class="sec">${t("files")}</div>
       <div class="list">
         <button class="dl" id="xSecSheet"><span class="t"><b>${t("tmSheetSector")}</b><span>${t("tmSheetSectorD")}</span></span><span class="x">XLSX</span></button>
@@ -505,6 +516,16 @@ const TEAM = (() => {
     $("#xCheck").onclick = () => deliver(csvBlob(checkRows(dbl)), `verifier_${stem}.csv`);
     $("#xCmp").onclick = () => deliver(csvBlob([["sector", "species_code", "species", "photos", "notebook", "tool", "gap_pct", "in_agreement"], ...cmp.rows.map(r => [secName(r.sector), r.sp, spLabel(r.sp), r.n, r.carnet, r.tool, r.gap == null ? "" : r.gap.toFixed(1), r.ok ? "yes" : "no"])]), `carnet_outil_${stem}.csv`);
     $("#xMatrix").onclick = () => deliver(csvBlob([[t("tmSpecies"), "code", ...secs.map(secName), t("tmTotal")], ...sps.map(sp => [spLabel(sp), sp, ...secs.map(s => cell[sp + "|" + s] || 0), tot(sp)])]), `especes_par_secteur_${stem}.csv`);
+  }
+  /* what the photos' positions say about a group of possible double counts */
+  function geoTag(g){
+    if (!window.SECT) return "";
+    const ses = {}; for (const x of S.data.sessions) ses[x.id] = x;
+    let best = null;
+    for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++){ if (g[i].code === g[j].code) continue; const v = g[i].photo_id && g[j].photo_id ? SECT.sameGround(ses[g[i].photo_id], ses[g[j].photo_id]) : null; if (v != null) best = Math.max(best ?? 0, v); }
+    if (best == null) return "";
+    const cross = new Set(g.map(r => r.sector)).size > 1;
+    return `<p class="tm-geo ${best > 0.1 ? "same" : "diff"}">${best > 0.1 ? (cross ? t("geoCross") : t("geoSame", { p:Math.round(best * 100) })) : t("geoDiff")}</p>`;
   }
   /* notebook against tool: only photo records whose notebook count was entered; thresholds as in the field manual */
   function compare(recs){
@@ -531,6 +552,37 @@ const TEAM = (() => {
       <div class="tm-table"><table><tr><th>${t("tmSpecies")}</th><th>${t("tmSector")}</th><th class="r">${t("tmCmpCarnet")}</th><th class="r">${t("tmCmpTool")}</th><th class="r">${t("tmCmpGap")}</th><th></th></tr>
       ${c.rows.map(r => `<tr><td><b>${esc(spLabel(r.sp))}</b><br><small>${t(r.n === 1 ? "tmCmpPhoto1" : "tmCmpPhotos", { n:fmt(r.n) })}</small></td><td>${esc(secName(r.sector))}</td><td class="r num">${fmt(r.carnet)}</td><td class="r num">${fmt(r.tool)}</td><td class="r num">${gapTxt(r)}</td><td><span class="tm-tag ${r.ok ? "ok" : "look"}">${t(r.ok ? "tmCmpOk" : "tmCmpLook")}</span></td></tr>`).join("")}</table></div></div>`;
   }
+  /* the gradual move to the tool, sector by sector (guide "Passer peu à peu à l'outil"): for each month, the share of
+     rows of 50 birds or more where the notebook and the dots agree within 10 % (15 % for squares). Gate C: three monthly
+     counts in a row at 80 % or more, with at least 5 such rows each. Passing it never switches anything: a person decides. */
+  function phases(recs){
+    const by = {};
+    for (const r of recs){
+      if (r.eye == null || r.source === "tally") continue;
+      const m = (r.day || "").slice(0, 7), k = r.sector || "", x = (by[k] || (by[k] = { rows:0, months:{} }));
+      x.rows++;
+      if (r.eye < 50) continue;
+      const mm = x.months[m] || (x.months[m] = { n:0, ok:0 }), gap = Math.abs(r.count - r.eye) / r.eye;
+      mm.n++; if (gap <= (r.source === "block" ? 0.15 : 0.10)) mm.ok++;
+    }
+    return Object.entries(by).map(([sector, x]) => {
+      const months = Object.keys(x.months).sort(), last = months.slice(-3).map(m => ({ m, ...x.months[m], p:x.months[m].n ? x.months[m].ok / x.months[m].n : 0 }));
+      const consecutive = last.length === 3 && last.every((v, i) => !i || monthAfter(last[i - 1].m) === v.m);
+      const gate = consecutive && last.every(v => v.n >= 5 && v.p >= 0.8);
+      const step = x.rows < 10 ? 1 : gate ? 3 : 2;
+      return { sector, rows:x.rows, last, step, gate };
+    }).sort((a, b) => b.step - a.step || a.sector.localeCompare(b.sector));
+  }
+  const monthAfter = m => { const [y, mo] = m.split("-").map(Number); return mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, "0")}`; };
+  function phaseHtml(recs){
+    const ph = phases(recs);
+    const head = `<div class="sec">${t("phH")}</div><p class="note">${t("phD")}</p>`;
+    if (!ph.length) return head + `<p class="note tm-pad">${t("phNone")}</p>`;
+    const mName = m => { const [y, mo] = m.split("-"); return new Date(+y, +mo - 1, 1).toLocaleDateString(LANG === "en" ? "en-GB" : "fr-FR", { month:"short", year:"2-digit" }); };
+    return head + `<div class="tm-table"><table><tr><th>${t("tmSector")}</th><th class="r">${t("phRows")}</th><th>${t("phLast")}</th><th>${t("phStep")}</th></tr>
+      ${ph.map(x => `<tr><td><b>${esc(secName(x.sector))}</b></td><td class="r num">${fmt(x.rows)}</td><td>${x.last.length ? x.last.map(v => `<span class="ph-m${v.p >= 0.8 && v.n >= 5 ? " ok" : ""}">${esc(mName(v.m))} <b class="num">${Math.round(v.p * 100)} %</b> <small>(${fmt(v.ok)}/${fmt(v.n)})</small></span>`).join("") : "-"}</td>
+        <td><span class="tm-tag ${x.gate ? "ok" : x.step === 2 ? "rv-wait" : "look"}">${t("phStep" + x.step)}</span></td></tr>`).join("")}</table></div><p class="note tm-pad">${t("phAll")}</p>`;
+  }
   /* server rows -> the app's record shape, so the existing IWC writer fills the official template */
   function appRecords(recs, mode){
     const common = k => { const c = {}; for (const r of recs){ const v = (r.visit || {})[k] || ""; c[v] = (c[v] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || ""; };
@@ -540,7 +592,7 @@ const TEAM = (() => {
       // a sector with no IWC site code yet is listed on the Sites sheet as a new site, so it can be registered
       if (mode === "sector"){ const s = SECTORS.find(x => x.id === r.sector); v.site = `${parkSite} - ${s ? s.name : r.sector || t("tmNoSector")}`; v.code = (s && s.site_code) || ""; v.isNew = !(s && s.site_code); }
       else { v.site = parkSite; v.code = parkCode; v.isNew = recs.some(x => (x.visit || {}).isNew && (x.visit || {}).site === parkSite); }
-      return { sp:r.sp, count:r.count, quality:r.quality, v };
+      return { sp:r.sp, count:r.count, quality:r.quality, v, photoId:r.photo_id || null };
     });
   }
   function checkRows(dbl){
@@ -576,9 +628,10 @@ const TEAM = (() => {
     const ses = (S.data && S.data.sessions || []).find(s => s.id === id) || { id, code:d.code, sector:d.sector };
     const recs = (S.data && S.data.records || []).filter(r => r.photo_id === id && r.eye != null);
     const judge = ctx === "review" && canJudge(ses);
+    const geoFacts = window.SECT ? SECT.facts(ses) : [];
     $("#viewBody").innerHTML = `<div class="tm-legend">${d.species.map(c => `<span><i class="tm-sw" style="background:${col(c)}"></i>${esc(spLabel(c))} <b class="num">${fmt(d.counts[c] || 0)}</b></span>`).join("")}</div>
-      <p class="note rv-facts">${[recs.length ? t("rvCarnet", { a:fmt(recs.reduce((a, r) => a + r.eye, 0)), b:fmt(recs.reduce((a, r) => a + r.count, 0)) }) : "", d.secs ? t("rvSecs", { m:fmt(Math.max(1, Math.round(d.secs / 60))) }) : "", ...photoFacts(d.photo)].filter(Boolean).join(", ")}</p>
-      ${gone ? `<p class="note">${t("tmPhotoGone")}</p>` : ""}<canvas id="viewCv" class="tm-view"></canvas>
+      <p class="note rv-facts">${[recs.length ? t("rvCarnet", { a:fmt(recs.reduce((a, r) => a + r.eye, 0)), b:fmt(recs.reduce((a, r) => a + r.count, 0)) }) : "", d.secs ? t("rvSecs", { m:fmt(Math.max(1, Math.round(d.secs / 60))) }) : "", ...photoFacts(d.photo), ...geoFacts].filter(Boolean).join(", ")}</p>
+      ${gone ? `<p class="note">${t("tmPhotoGone")}</p>` : ""}<canvas id="viewCv" class="tm-view"></canvas><div class="rv-map" id="rvMap"></div>
       <div id="rvPanel"></div>`;
     const panel = () => {
       const box = $("#rvPanel"); if (!box) return;
@@ -605,6 +658,7 @@ const TEAM = (() => {
       on("#rvOk", () => send("ok")); on("#rvBack", () => why("back")); on("#rvNo", () => why("no")); on("#rvUndo", () => send(""));
     };
     panel();
+    if (window.SECT) requestAnimationFrame(() => { const el = $("#rvMap"); if (el) SECT.miniMap(el, Object.assign({}, ses, { photo:ses.photo || d.photo, line:ses.line || "" })); });
     const cv = $("#viewCv"), x = cv.getContext("2d"), W = d.w || 1000, H = d.h || 800;
     const draw = img => { cv.width = W; cv.height = H; if (img) x.drawImage(img, 0, 0, W, H); else { x.fillStyle = "#e2e9eb"; x.fillRect(0, 0, W, H); }
       const r = Math.max(3, Math.min(W, H) / 160);
@@ -689,12 +743,19 @@ const TEAM = (() => {
   paintSettings(); paintVisitSector();
   if (AUTH && !AUTH.user.must_change) loadSectors();
   /* ---------- guided tours: demo data, no server, real screens ---------- */
-  let DEMO = null, TOUR = null, SNAP = null;
   const demoJpeg = () => { const raw = atob("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wgARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAGcP//EABQQAQAAAAAAAAAAAAAAAAAAAVP/2gAIAQEAAQUAn//aAAgBAgEBPxD/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoP/2gAIAQIDAT/AAD/2gAIAQEDAT/AAD/2gAIAQEDAT/AAwDAQACEQMRAxEAPwA//9k="); const a = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i); return new Blob([a], { type:"image/jpeg" }); };
   function demoPark(role, meCode, meSector){
     const day = new Date().toISOString().slice(0, 10);
     const t0 = day + "T08:10:00.000Z", t1 = day + "T08:40:00.000Z", t2 = day + "T10:30:00.000Z";
-    const sectors = [{ id:"S1", name:"Grand Lac", site_code:"SN001", active:true }, { id:"S2", name:"Gainthe", site_code:"SN002", active:true }];
+    const sectors = [{ id:"S1", name:"Grand Lac", site_code:"SN001", active:true, geo:{ area:[[-16.215, 16.372], [-16.178, 16.372], [-16.178, 16.425], [-16.215, 16.425], [-16.215, 16.372]] } },
+      { id:"S2", name:"Gainthe", site_code:"SN002", active:true, geo:{ area:[[-16.275, 16.365], [-16.215, 16.365], [-16.215, 16.395], [-16.275, 16.395], [-16.275, 16.365]] } }];
+    // lines of sight: the west shore of Grand Lac by boat, the Petit mirador as a fixed post, the Marigot de Khar by boat
+    const lines = [
+      { id:"S1-L1", sector:"S1", name:"Grand Lac, rive ouest", path:[[-16.2068, 16.381], [-16.2064, 16.392], [-16.2066, 16.405], [-16.2054, 16.416]], side:"right", reach:450, fan:null, notes:"" },
+      { id:"S1-P1", sector:"S1", name:"Petit mirador", path:[[-16.20126, 16.37927]], side:"both", reach:700, fan:[0, 120], notes:"" },
+      { id:"S2-L1", sector:"S2", name:"Marigot de Khar", path:[[-16.2143, 16.3862], [-16.221, 16.3778], [-16.2324, 16.377], [-16.2446, 16.3786], [-16.2457, 16.3881], [-16.2569, 16.3813], [-16.2733, 16.3764]], side:"both", reach:250, fan:null, notes:"" }];
+    const assign = { "DJ-01":"S1-L1", "DJ-02":"S1-P1", "DJ-03":"S2-L1" };
+    const at = (lon, lat, dir) => ({ lat, lon, dir, f35:26, view:"side" });
     const people = [
       { code:"CAP-N", name:"Capitaine Nord", role:"captain", sector:"S1", active:true, must_change:false, locked:false, created_by:"COL-01" },
       { code:"CAP-S", name:"Capitaine Sud", role:"captain", sector:"S2", active:true, must_change:false, locked:false, created_by:"COL-01" },
@@ -711,12 +772,12 @@ const TEAM = (() => {
       has_photo:true, photo_pruned:false, review:"", review_by:"", review_at:"", review_reason:"", review_note:""
     }, extra || {});
     const sessions = [
-      ses("d1", "DJ-01", "S1", { PELON:36 }, { eye:36, review:"ok", review_by:"CAP-N", at:day + "T07:00:00.000Z", received:day + "T07:00:00.000Z" }),
+      ses("d1", "DJ-01", "S1", { PELON:36 }, { photo:at(-16.2066, 16.395, 90), line:"S1-L1", eye:36, review:"ok", review_by:"CAP-N", at:day + "T07:00:00.000Z", received:day + "T07:00:00.000Z" }),
       ses("d2", "DJ-01", "S1", { PELON:22 }, { review:"back", review_by:"CAP-N", review_reason:"missed", review_note:"Le groupe à gauche n'est pas pointé.", at:t1, received:t1 }),
-      ses("d3", "DJ-02", "S1", { EUDAL:42, EGRAL:8, AJAAJ:4 }, { eye:40, at:t1, received:t1 }),
-      ses("d4", "DJ-02", "S1", { PELON:40 }, { secs:12, at:t2, received:t2 }),
-      ses("d5", "DJ-03", "S2", { PHORU:18 }, { complete:null }),
-      ses("d6", "DJ-01", "S1", { PELON:14 }, { at:t2, received:t2 }),
+      ses("d3", "DJ-02", "S1", { EUDAL:42, EGRAL:8, AJAAJ:4 }, { photo:at(-16.2012, 16.3795, 40), line:"S1-P1", eye:40, at:t1, received:t1 }),
+      ses("d4", "DJ-02", "S1", { PELON:40 }, { photo:at(-16.1985, 16.4005, 270), line:"S1-P1", secs:12, at:t2, received:t2 }),
+      ses("d5", "DJ-03", "S2", { PHORU:18 }, { photo:at(-16.2350, 16.3776, 0), line:"S2-L1", complete:null }),
+      ses("d6", "DJ-01", "S1", { PELON:14 }, { photo:at(-16.2064, 16.400, 85), line:"S1-L1", at:t2, received:t2 }),
       ses("d7", "DJ-04", "S2", { EGRAL:15 }, { at:day + "T09:20:00.000Z", received:day + "T09:20:00.000Z" }),
       ses("d8", "DJ-02", "S1", { PELON:9 }, { review:"no", review_by:"CAP-N", review_reason:"double", at:day + "T12:10:00.000Z", received:day + "T12:10:00.000Z" }),
       ses("d9", "CAP-N", "S1", { PELON:11 }, { at:day + "T11:40:00.000Z", received:day + "T11:40:00.000Z" }),
@@ -754,12 +815,13 @@ const TEAM = (() => {
       real("d2", TUT.url, minX.slice(14).slice(0, 22));
       real("d3", TUT2.url, TUT2.pos.map(p => [p[0], p[1], p[2]]));
     } catch(e){}
-    const park = { role, meCode, meSector, sectors, people, sessions, records, dots, audit:[{ at:t0, actor:"ADM-01", action:"create", target:"CAP-N", detail:"captain S1" }], storage:{ used_bytes:120e6, limit_bytes:1e9, pruned_photos:0 } };
+    const park = { role, meCode, meSector, sectors, lines, assign, people, sessions, records, dots, audit:[{ at:t0, actor:"ADM-01", action:"create", target:"CAP-N", detail:"captain S1" }], storage:{ used_bytes:120e6, limit_bytes:1e9, pruned_photos:0 } };
     const swap = (from, to) => {
       if (!to || from === to) return;
       for (const list of [park.people, park.sessions, park.records]) for (const x of list) if (x.code === from) x.code = to;
       for (const s of park.sessions) if (s.review_by === from) s.review_by = to;
       for (const row of Object.values(park.dots)) if (row.code === from) row.code = to;
+      if (park.assign[from]){ park.assign[to] = park.assign[from]; delete park.assign[from]; }
       if (!park.people.some(p => p.code === to)) park.people.push({ code:to, name:"", role, sector:meSector || "", active:true, must_change:false, locked:false, created_by:"COL-01" });
     };
     if (role === "ranger"){
@@ -768,7 +830,7 @@ const TEAM = (() => {
     }
     if (role === "captain"){
       swap("CAP-N", meCode);
-      if (meSector){ for (const s of park.sessions) if (s.sector === "S1") s.sector = meSector; for (const r of park.records) if (r.sector === "S1") r.sector = meSector; for (const p of park.people) if (p.sector === "S1") p.sector = meSector; park.sectors[0].id = meSector; }
+      if (meSector){ for (const s of park.sessions) if (s.sector === "S1") s.sector = meSector; for (const r of park.records) if (r.sector === "S1") r.sector = meSector; for (const p of park.people) if (p.sector === "S1") p.sector = meSector; park.sectors[0].id = meSector; for (const l of park.lines) if (l.sector === "S1"){ l.sector = meSector; } }
     }
     if (role === "colonel") swap("COL-01", meCode);
     if (role === "admin") swap("ADM-01", meCode);
@@ -822,6 +884,10 @@ const TEAM = (() => {
     if (p === "/records/exclude"){ const r = d.records.find(x => x.id === body.id); if (r) r.excluded = !!body.excluded; return { ok:true, status:200 }; }
     if (p === "/storage") return { ok:true, used_bytes:d.storage.used_bytes, limit_bytes:d.storage.limit_bytes, pruned_photos:d.storage.pruned_photos, sessions:d.sessions.length, status:200 };
     if (p === "/audit") return { ok:true, audit:d.audit, status:200 };
+    if (p === "/lines" && method === "GET"){ const a = {}; for (const c in d.assign){ const x = d.people.find(z => z.code === c); if (u.role === "admin" || u.role === "colonel" || (u.role === "captain" && x && x.sector === u.sector) || c === u.code) a[c] = d.assign[c]; } return { ok:true, lines:JSON.parse(JSON.stringify(d.lines)), assign:a, status:200 }; }
+    if (p === "/lines" && method === "POST"){ const sec = u.role === "captain" ? u.sector : body.sector; d.lines = d.lines.filter(l => l.sector !== sec).concat((body.lines || []).map(l => Object.assign({}, l, { sector:sec }))); return demoApi("GET", "/lines"); }
+    if (p === "/assign"){ if (body.line) d.assign[body.code] = body.line; else delete d.assign[body.code]; return { ok:true, status:200 }; }
+    if (p === "/sectors/geo"){ const s = d.sectors.find(x => x.id === body.id); if (s) s.geo = body.area ? { area:body.area } : null; return { ok:true, sectors:d.sectors, status:200 }; }
     if (p === "/auth/logout") return { ok:true, status:200 };
     return { ok:true, status:200 };
   }
@@ -958,6 +1024,7 @@ const TEAM = (() => {
     SECTORS = DEMO.sectors.slice();
     S.from = S.to = new Date().toISOString().slice(0, 10); S.sector = ""; S.data = null;
     closeSheets(); closePhoto(); go("home"); paintAll();
+    if (window.SECT) SECT.load();
     TOUR = { i:0, steps:tourSteps(role) };
     ensureTourDom(); tourGo(0);
   }
@@ -965,12 +1032,15 @@ const TEAM = (() => {
     TOUR = null; DEMO = null; window.__tourDemo = false;
     const root = $("#tourRoot"); if (root) root.hidden = true;
     const off = $("#tourOffer"); if (off) off.remove();
-    closeSheets(); restore(); PREFS.tourSeen = true; persist(); paintAll(); go("home");
+    closeSheets(); restore(); PREFS.tourSeen = true; persist();
+    if (window.SECT) SECT.setLocal(JSON.parse(ls("flock.lines") || "[]"), JSON.parse(ls("flock.assign") || "{}"));
+    paintAll(); go("home");
   }
   document.addEventListener("keydown", e => { if (e.key === "Escape" && (TOUR || $("#tourOffer"))){ e.preventDefault(); if (TOUR) endTour(); else $("#tourOffer").remove(); } }, true);
   addEventListener("resize", () => { if (TOUR) placeTour(); });
   window.TEAM_TOUR = { start:startTour, end:endTour, on:() => !!DEMO, helpButton(){ const b = document.createElement("button"); b.className = "btn line"; b.id = "helpTour"; b.textContent = t("tourHelp"); b.style.marginTop = "12px"; b.onclick = () => { closeSheets(); startTour(); }; $("#helpBody").appendChild(b); } };
 
   window.__tour = window.TEAM_TOUR;
-  return { openAuth, render, api, doubles, appRecords, sectors:() => SECTORS, startTour, endTour };
+  function setSectors(list){ SECTORS = list; if (!DEMO) ls("flock.sectors", JSON.stringify(SECTORS)); paintVisitSector(); }
+  return { openAuth, render, api, doubles, appRecords, sectors:() => SECTORS, setSectors, viewSession, me, startTour, endTour };
 })();

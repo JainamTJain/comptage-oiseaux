@@ -361,9 +361,32 @@ function makeDemo(o = {}){   // o.small: one flock of about 25 birds, for the gu
    EXPORT: rows in the exact order of the IWC Counts sheet
    ========================================================= */
 const HEAD = ["SITECODE**","SITENAME**","DAY*","MONTH*","YEAR*","SPECIESCODE**","SPECIESNAME**","COUNT*","COUNTTYPE","COVERAGE","QUALITY","METHOD","WATER","ICE","TIDAL","WEATHER","DISTURBED","PARTICIPANTS"];
+/* several views of one group (the same birds photographed from two points, to see those hidden behind others or in
+   trees): records of the later views carry v.grp = the first photo's id. For each group and species only the view with
+   the largest count is kept, so the views are never added together. Works on the phone's records (photoId) and the
+   server's (photo_id). */
+function mergeViews(recs){
+  const grpOf = r => (r.v && r.v.grp) || (r.visit && r.visit.grp) || null, pid = r => r.photoId || r.photo_id || r.id;
+  const roots = new Set(recs.map(grpOf).filter(Boolean));
+  if (!roots.size) return recs;
+  const out = [], groups = new Map();
+  for (const r of recs){
+    const g = grpOf(r) || (roots.has(pid(r)) ? pid(r) : null);
+    if (!g){ out.push(r); continue; }
+    const k = g + "|" + r.sp, views = groups.get(k) || groups.set(k, new Map()).get(k);
+    (views.get(pid(r)) || views.set(pid(r), []).get(pid(r))).push(r);
+  }
+  for (const views of groups.values()){
+    let best = null, top = -1;
+    for (const rs of views.values()){ const n = rs.reduce((a, r) => a + r.count, 0); if (n > top){ top = n; best = rs; } }
+    out.push(...best);
+  }
+  return out;
+}
 function countRows(recs = RECORDS){
   // one row per site + date + species (IWC expects a single total per species per visit)
   const g = new Map();
+  recs = mergeViews(recs);
   for (const r of recs){
     const k = `${r.v.site}|${r.v.code}|${r.v.date}|${r.sp}`;
     const e = g.get(k) || { r, count:0, q:0 };
@@ -512,4 +535,109 @@ function photoContext(x, fallback){
   }
   return c;
 }
-if (typeof module !== "undefined") Object.assign(module.exports || (module.exports = {}), { readExif, sunPosition, exifDate, photoContext });
+
+/* =========================================================
+   AUTOMATIC COUNT (autoBirds): learns what a bird looks like from a few birds the person dotted,
+   then finds the others. Runs on the phone, offline, no download.
+   1 candidates: blobs at the bird's size, light and dark (difference of Gaussians on a reduced copy)
+   2 each candidate is described by rings of colour around its centre (turning the bird changes nothing)
+   3 kept when it looks more like a dotted bird than like the background (ratio of distances)
+   4 species: the species of the nearest dotted example
+   Tested on the two example photos: 33 found for 36 pelicans, 57 for 54 birds of 3 species.
+   A generic neural detector (COCO-SSD) found 1 of 36 and 0 of 54 on the same photos: drone views of
+   dense flocks are not what such networks were trained on. See docs/auto-count.md.
+   ========================================================= */
+function autoBirds(img, W, H, o){
+  const R = Math.max(3, o.R || 8), seeds = (o.seeds || []).filter(s => s[0] >= 0 && s[1] >= 0 && s[0] < W && s[1] < H);
+  if (seeds.length < 2) return { pts:[], ready:false, need:2 - seeds.length };
+  const known = o.known || seeds, q = o.q || 1.0;
+  // 1. reduced grey copy where a bird is about 7 px across its radius
+  const f = Math.min(1, 7 / R), w = Math.max(8, Math.round(W * f)), h = Math.max(8, Math.round(H * f)), n = w * h;
+  const g = new Float32Array(n);
+  for (let y = 0; y < h; y++){ const sy = Math.min(H - 1, Math.floor(y / f)); for (let x = 0; x < w; x++){ const sx = Math.min(W - 1, Math.floor(x / f)), j = (sy * W + sx) * 4; g[y * w + x] = 0.299 * img[j] + 0.587 * img[j + 1] + 0.114 * img[j + 2]; } }
+  const boxBlur = (a, r) => { r = Math.max(1, Math.round(r)); const t = new Float32Array(n), o2 = new Float32Array(n);
+    for (let y = 0; y < h; y++){ let acc = 0; const row = y * w; for (let x = -r; x <= r; x++) acc += a[row + Math.min(w - 1, Math.max(0, x))];
+      for (let x = 0; x < w; x++){ t[row + x] = acc / (2 * r + 1); acc += a[row + Math.min(w - 1, x + r + 1)] - a[row + Math.max(0, x - r)]; } }
+    for (let x = 0; x < w; x++){ let acc = 0; for (let y = -r; y <= r; y++) acc += t[Math.min(h - 1, Math.max(0, y)) * w + x];
+      for (let y = 0; y < h; y++){ o2[y * w + x] = acc / (2 * r + 1); acc += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x]; } }
+    return o2; };
+  const gauss = (a, s) => { const r = Math.max(1, Math.round(s * 0.9)); return boxBlur(boxBlur(boxBlur(a, r), r), r); };
+  const Rs = R * f, s1 = Rs / 1.5, A = gauss(g, s1), B = gauss(g, s1 * 1.6), D = new Float32Array(n);
+  for (let i = 0; i < n; i++) D[i] = A[i] - B[i];
+  // 2. local maxima of each polarity above its own 90th percentile
+  const win = Math.max(1, Math.round(Rs * 0.65)), cand = [];
+  for (const sg of [1, -1]){
+    const samp = []; for (let i = 0; i < n; i += Math.max(1, n >> 14)) samp.push(sg * D[i]); samp.sort((a, b) => a - b);
+    const thr = samp[Math.floor(samp.length * 0.9)];
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++){
+      const v = sg * D[y * w + x]; if (v <= thr) continue;
+      let top = true;
+      for (let dy = -win; dy <= win && top; dy++){ const yy = y + dy; if (yy < 0 || yy >= h) continue; for (let dx = -win; dx <= win; dx++){ const xx = x + dx; if (xx < 0 || xx >= w || (!dx && !dy)) continue; if (sg * D[yy * w + xx] > v){ top = false; break; } } }
+      if (top) cand.push([(x + 0.5) / f, (y + 0.5) / f]);
+    }
+  }
+  const cell = R * 0.6, grid = new Map(), C = [];
+  for (const c of cand){ const kx = Math.floor(c[0] / cell), ky = Math.floor(c[1] / cell); let dup = false;
+    for (let a = -1; a <= 1 && !dup; a++) for (let b = -1; b <= 1; b++){ const L = grid.get((kx + a) + "," + (ky + b)); if (L && L.some(p => (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 < cell * cell)){ dup = true; break; } }
+    if (!dup){ const k = kx + "," + ky; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c); C.push(c); } }
+  // 3. ring features on the full image
+  const step = Math.max(1, Math.ceil(R / 10)), bands = [0, 0.35, 0.7, 1.0, 1.6], rr = Math.ceil(R * 1.6);
+  const feat = (cx, cy) => { const S = new Float64Array(24), Q = new Float64Array(24), N = [0, 0, 0, 0];
+    for (let dy = -rr; dy <= rr; dy += step){ const y = Math.round(cy + dy); if (y < 0 || y >= H) continue;
+      for (let dx = -rr; dx <= rr; dx += step){ const x = Math.round(cx + dx); if (x < 0 || x >= W) continue;
+        const d = Math.sqrt(dx * dx + dy * dy) / R; let b = -1; for (let k = 0; k < 4; k++) if (d >= bands[k] && d < bands[k + 1]){ b = k; break; } if (b < 0) continue;
+        const j = (y * W + x) * 4; N[b]++; for (let c = 0; c < 3; c++){ const v = img[j + c] / 255; S[b * 6 + c] += v; Q[b * 6 + c] += v * v; } } }
+    const out = new Float64Array(24); for (let b = 0; b < 4; b++) for (let c = 0; c < 3; c++){ const m = N[b] ? S[b * 6 + c] / N[b] : 0; out[b * 6 + c] = m; out[b * 6 + 3 + c] = N[b] ? Math.sqrt(Math.max(0, Q[b * 6 + c] / N[b] - m * m)) : 0; }
+    return out; };
+  let seedR = 7; const rng = () => { seedR = (seedR * 16807) % 2147483647; return seedR / 2147483647; };
+  const P = seeds.map(s => ({ f:feat(s[0], s[1]), c:s[2] }));
+  const Nf = []; let tries = 0;
+  while (Nf.length < 200 && tries++ < 6000){ const x = rng() * W, y = rng() * H; if (known.every(s => (s[0] - x) ** 2 + (s[1] - y) ** 2 > 2.25 * R * R)) Nf.push(feat(x, y)); }
+  const all = P.map(p => p.f).concat(Nf), sd = new Float64Array(24);
+  for (let k = 0; k < 24; k++){ let m = 0; for (const v of all) m += v[k]; m /= all.length; let s2 = 0; for (const v of all) s2 += (v[k] - m) ** 2; sd[k] = Math.sqrt(s2 / all.length) + 1e-3; }
+  const dist = (a, b) => { let s = 0; for (let k = 0; k < 24; k++){ const z = (a[k] - b[k]) / sd[k]; s += z * z; } return Math.sqrt(s); };
+  const pts = [];
+  for (const c of C){ const fc = feat(c[0], c[1]); let dp = Infinity, sp = null;
+    for (const p of P){ const d = dist(fc, p.f); if (d < dp){ dp = d; sp = p.c; } }
+    const dn = Nf.map(v => dist(fc, v)).sort((a, b) => a - b).slice(0, 3); const mn = dn.length ? dn.reduce((a, b) => a + b, 0) / dn.length : Infinity;
+    if (dp / (mn + 1e-6) < q) pts.push([c[0], c[1], sp, +(dp / (mn + 1e-6)).toFixed(3)]); }
+  return { pts, ready:true, candidates:C.length, R };
+}
+/* side views: birds shrink with distance, so one bird size does not fit the whole photo. With a near and a far
+   size box, the photo is cut into horizontal bands where the size changes by at most a quarter, and each band is
+   searched with its own size. On a Djoudj boat photo of about 14 pelicans: 8 found with one size, 11 with bands, all real. */
+function autoBirdsBanded(img, W, H, o){
+  const Rat = o.Rat; if (!Rat) return autoBirds(img, W, H, o);
+  const y0 = Math.max(0, Math.min(H, o.yNear != null ? o.yNear : H)), y1 = Math.max(0, Math.min(H, o.yFar != null ? o.yFar : 0));
+  const lo = Math.min(y0, y1), hi = Math.max(y0, y1), rA = Rat(lo), rB = Rat(hi);
+  const nb = Math.max(1, Math.min(6, Math.ceil(Math.log(Math.max(rA, rB) / Math.max(1, Math.min(rA, rB))) / Math.log(1.25))));
+  if (nb <= 1) return autoBirds(img, W, H, Object.assign({}, o, { R:Rat((lo + hi) / 2) }));
+  const cuts = [0]; for (let i = 1; i < nb; i++) cuts.push(lo + (hi - lo) * i / nb); cuts.push(H);
+  let pts = [], cands = 0, ready = true;
+  for (let i = 0; i < nb; i++){
+    const a = cuts[i], b = cuts[i + 1], mid = Math.max(lo, Math.min(hi, (a + b) / 2));
+    const r = autoBirds(img, W, H, Object.assign({}, o, { R:Rat(mid) }));
+    if (!r.ready){ ready = false; break; }
+    cands += r.candidates; pts = pts.concat(r.pts.filter(p => p[1] >= a && p[1] < b));
+  }
+  return ready ? { pts, ready:true, candidates:cands, bands:nb } : autoBirds(img, W, H, o);
+}
+/* the person and the counter as two observers of the same photo.
+   The example birds given to the counter are found by both by construction, so they are set aside.
+   The counter also finds things that are not birds, so the estimate waits for the person's review of
+   the birds only the counter found: with those false finds removed, Chapman's estimate (person = first
+   observer, counter = second) gives the birds both missed. Species are not separated: the counter's
+   species guess is not reliable enough, the person's sorting stays the reference. */
+function autoCompare(person, auto, seeds, R, chap, o = {}){
+  R = R * 1.2; const R2 = R * R, near = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 < R2;
+  const k = seeds.length;
+  const A1 = person.filter(p => !seeds.some(s => near(s, p))), A2 = auto.filter(p => !seeds.some(s => near(s, p)));
+  const used = new Set(); let m = 0;
+  for (const a of A1){ let bj = -1, bd = R2; A2.forEach((b, j) => { if (used.has(j)) return; const d = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2; if (d < bd){ bd = d; bj = j; } }); if (bj >= 0){ used.add(bj); m++; } }
+  const onlyAuto = A2.filter((b, j) => !used.has(j));
+  const reviewed = Array.isArray(o.confirmed), conf = reviewed ? o.confirmed.length : 0;
+  const e = reviewed && chap && A1.length ? chap(A1.length, m + conf, m) : null;
+  return { self:A1.length + k, auto:A2.length + k, both:m + k, onlyAuto, confirmed:conf, reviewed,
+    est:e ? Math.round(e.N + k) : null, lo:e ? Math.floor(e.low95 + k) : null, hi:e ? Math.ceil(e.high95 + k) : null, seeds:k };
+}
+if (typeof module !== "undefined") Object.assign(module.exports || (module.exports = {}), { readExif, sunPosition, exifDate, photoContext, mergeViews, autoBirds, autoBirdsBanded, autoCompare });

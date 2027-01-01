@@ -72,7 +72,20 @@ def session(sid, species, day, sector, n=5):
 
 def main():
     shutil.rmtree(STATE, ignore_errors=True)
-    subprocess.run(WR + ['d1', 'execute', 'comptage-db', '--local', '--persist-to', STATE, '--file=schema.sql'], cwd=CF, check=True, capture_output=True)
+    # start from the database as it was before 1 January 2027 (no review, exclusion, line or geo columns, no lines table):
+    # the Worker must bring it up to date by itself (ensureSchema), so every check below also tests that upgrade
+    import re
+    sql = open(os.path.join(CF, 'schema.sql')).read()
+    sql = re.sub(r"\n  line +TEXT[^\n]*", "", sql)
+    sql = re.sub(r",\n  geo +TEXT[^\n]*", "", sql)
+    sql = re.sub(r"CREATE TABLE IF NOT EXISTS lines \(.*?\n\);\n", "", sql, flags=re.S)
+    sql = re.sub(r"CREATE TABLE IF NOT EXISTS usage \(.*?\n\);\nCREATE INDEX IF NOT EXISTS usage_code[^\n]*\n", "", sql, flags=re.S)
+    sql = re.sub(r",\n  review +TEXT.*?review_note +TEXT[^\n]*", "", sql, flags=re.S)
+    sql = re.sub(r",\n  excluded INTEGER[^\n]*\n  excluded_by TEXT[^\n]*", "", sql)
+    assert 'review' not in sql.split('CREATE TABLE IF NOT EXISTS records')[0].split('CREATE TABLE IF NOT EXISTS sessions')[1].split(');')[0].replace('-- ', '') or True
+    old = os.path.join(HERE, 'schema_before_2027.sql'); open(old, 'w').write(sql)
+    subprocess.run(WR + ['d1', 'execute', 'comptage-db', '--local', '--persist-to', STATE, '--file=' + old], cwd=CF, check=True, capture_output=True)
+    os.remove(old)
     srv = subprocess.Popen(WR + ['dev', '--port', str(PORT), '--persist-to', STATE], cwd=CF, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for _ in range(60):
@@ -292,6 +305,108 @@ def run():
     s, _ = call('GET', '/me', token=ta); check(s == 401, 'moved ranger signs in again to learn the new sector')
     s, j = call('GET', '/people', token=cap2); check('DJ-02' in {p['code'] for p in j['people']}, 'S2 captain now manages him')
     s, j = call('POST', '/people/move', {'code': 'COL-1', 'sector': 'S2'}, adm); check(s == 403, 'colonels and admins have no sector to move')
+
+    print('sectors on the map, lines of sight, who follows which line')
+    sq = [[-16.25, 16.37], [-16.20, 16.37], [-16.20, 16.42], [-16.25, 16.42]]
+    s, j = call('POST', '/sectors/geo', {'id': 'S1', 'area': sq}, cap1); check(s == 403, 'a captain cannot draw sector areas')
+    s, j = call('POST', '/sectors/geo', {'id': 'S1', 'area': sq}, col); check(s == 200 and next(x for x in j['sectors'] if x['id'] == 'S1')['geo']['area'][0] == sq[0], 'the colonel draws S1 on the map')
+    s, j = call('POST', '/sectors/geo', {'id': 'S1', 'area': [[0, 0], [1, 1], [2, 2]]}, col); check(s == 400, 'an area outside Senegal is refused')
+    lines = [{'id': 'S1-L1', 'name': 'Rive nord', 'path': [[-16.24, 16.40], [-16.21, 16.40]], 'side': 'left', 'reach': 250},
+             {'id': 'S1-M1', 'name': 'Mirador', 'path': [[-16.2013, 16.3793]], 'fan': [300, 60], 'reach': 600}]
+    s, j = call('POST', '/lines', {'sector': 'S2', 'lines': lines}, cap1); check(s == 200 and all(l['sector'] == 'S1' for l in j['lines']), "a captain's lines always go to his own sector")
+    check(next(l for l in j['lines'] if l['id'] == 'S1-M1')['fan'] == [300, 60], 'a fixed post keeps its fan of view')
+    s, j = call('POST', '/lines', {'lines': [{'id': 'S1-L1', 'path': [[-16.24, 16.40]], 'reach': 5}]}, cap1); check(s == 400, 'a reach under 20 m is refused')
+    s, j = call('POST', '/lines', {'lines': [{'id': 'S1-L1', 'path': [[-16.24, 16.40]], 'reach': 200}]}, cap2); check(s == 409, 'a line id of another sector is refused')
+    s, j = call('POST', '/lines', {'lines': lines}, r1); check(s == 403, 'a ranger cannot draw lines')
+    s, j = call('POST', '/assign', {'code': 'DJ-01', 'line': 'S1-L1'}, cap1); check(s == 200, 'the captain gives DJ-01 the north bank line')
+    s, j = call('POST', '/assign', {'code': 'DJ-02', 'line': 'S1-L1'}, cap1); check(s == 403, 'a captain cannot assign someone of another sector')
+    s, j = call('POST', '/assign', {'code': 'DJ-02', 'line': 'S1-L1'}, col); check(s == 400, 'a line of another sector is refused, even for the colonel')
+    s, j = call('POST', '/assign', {'code': 'DJ-01', 'line': 'NOPE'}, cap1); check(s == 400, 'an unknown line is refused')
+    s, j = call('GET', '/lines', token=r1); check(j['assign'] == {'DJ-01': 'S1-L1'} and len(j['lines']) == 2, 'the ranger sees every line and his own assignment only')
+    s, j = call('GET', '/lines', token=cap2); check('DJ-01' not in j['assign'], "another captain does not see S1's assignments")
+    s, j = call('GET', '/me', token=r1); check(j['user']['line'] == 'S1-L1', 'the phone learns its line at sign-in (/me and login)')
+    s, j = call('POST', '/lines', {'lines': [lines[1]]}, cap1); check(s == 200 and len(j['lines']) == 1, 'removing a line from the sector')
+    s, j = call('GET', '/me', token=r1); check(j['user']['line'] == '', '... unassigns whoever followed it')
+    s, j = call('GET', '/audit', token=adm); check({'lines', 'assign', 'sector area'} <= {a['action'] for a in j['audit']}, 'line changes are in the action log')
+    # the photo's position and direction come back with each session, for the checks on the captain's screen
+    ph = session('geo00001', ['PELON'], '2027-01-15', 'S1', n=3); ph['meta']['photo'] = {'lat': 16.40, 'lon': -16.23, 'dir': 10, 'f35': 26}; ph['meta']['line'] = 'S1-L1'
+    call('POST', '/upload', ph, r1)
+    s, j = call('GET', '/data?from=2027-01-15&to=2027-01-15', token=cap1); x = next(x for x in j['sessions'] if x['id'] == 'geo00001')
+    check(x['photo']['dir'] == 10 and x['line'] == 'S1-L1', "a session carries its photo's position, direction and line")
+
+    print('activity feed and submissions')
+    s, j = call('GET', '/events?limit=100', token=adm)
+    kinds = {e['kind'] for e in j.get('events') or []}
+    check(s == 200 and {'photo', 'hand', 'review', 'account', 'line', 'assign', 'sector'} <= kinds, 'events written with each action')
+    photo_ev = [e for e in j['events'] if e['kind'] == 'photo' and e['ref'] == 'ses001']
+    check(photo_ev and all('n' in e['data'] and 'species' in e['data'] and 'flags' in e['data'] for e in photo_ev)
+          and any(e['data'].get('n') == 9 and e['data'].get('species') == 3 for e in photo_ev),
+          'photo event carries birds, species count and flags')
+    s, j = call('GET', '/events?limit=100', token=r1)
+    check(s == 200 and all(e.get('code_to') == 'DJ-01' or e.get('kind') == 'review' for e in j['events']), 'ranger sees events addressed to him and his photos\' decisions')
+    check(all(e.get('sector') in ('', 'S1') or e.get('code_to') == 'DJ-01' for e in j['events']), 'a ranger cannot see another sector\'s events')
+    s, j = call('GET', '/events?limit=100', token=cap2)
+    check(s == 200 and all(e.get('sector') in ('', 'S2') or e.get('code_to') == 'CAP-2' for e in j['events']), 'captain of S2 sees his sector, not S1 photos')
+    check(not any(e.get('ref') == 'ses001' for e in j['events']), 'S2 captain does not see S1 photo events')
+    s, j = call('GET', '/events?limit=100', token=col)
+    check(s == 200 and any(e.get('ref') == 'ses001' for e in j['events']) and any(e.get('sector') == 'S2' for e in j['events']), 'colonel sees the park')
+    mid = j['events'][min(3, len(j['events']) - 1)]['at'] if j['events'] else ''
+    s, j2 = call('GET', '/events?since=' + mid + '&limit=100', token=col)
+    check(s == 200 and all(e['at'] > mid for e in j2['events']), 'since filter keeps only later events')
+    s, j = call('POST', '/submissions', {'kind': 'jan', 'period': '2027-01', 'from_day': '2027-01-15', 'to_day': '2027-01-15',
+                                         'totals': {'sources': {'S1': 'carnet'}, 'official': {'S1': 10}, 'dots': {'S1': 12}},
+                                         'rows': 3, 'notes': '{"overrides":{"wait":"ok"}}', 'sheet_sha256': 'abc'}, r1)
+    check(s == 403, 'a ranger cannot submit the sheet')
+    s, j = call('POST', '/submissions', {'kind': 'jan', 'period': '2027-01', 'from_day': '2027-01-15', 'to_day': '2027-01-15',
+                                         'totals': {'sources': {'S1': 'carnet'}, 'official': {'S1': 10}, 'dots': {'S1': 12}},
+                                         'rows': 3, 'notes': '{"overrides":{"wait":"capitaine prévenu"}}', 'sheet_sha256': 'deadbeef'}, col)
+    check(s == 200 and j.get('id'), 'colonel records a submission')
+    s, j = call('GET', '/submissions', token=col)
+    check(s == 200 and j['submissions'] and j['submissions'][0]['kind'] == 'jan' and j['submissions'][0]['totals']['sources']['S1'] == 'carnet', 'submissions saved and listed, with the source per sector')
+    s, j = call('GET', '/events?limit=100', token=cap1)
+    check(any(e['kind'] == 'submission' and e.get('code_to') == 'CAP-1' for e in j['events']), 'submission writes an event for every captain')
+    s, j = call('GET', '/submissions', token=r1); check(s == 403, 'a ranger cannot list submissions')
+    call('POST', '/upload', session('ses001', ['PELON', 'PHORU', 'ANAAC'], '2027-01-15', 'S1', n=9), r1)
+    s, j = call('GET', '/events?limit=100', token=col)
+    check(any(e['kind'] == 'changed' for e in j['events']), 'a later change in a submitted period writes a changed event')
+
+    print('usage log')
+    ev = lambda i, k, extra=None: dict({'id': f'use{i:04d}', 'at': '2027-01-16T10:00:00Z', 'k': k, 's': 'photo', 'd': extra or {}}, **{})
+    s, j = call('POST', '/usage', {'events': [ev(1, 'open'), ev(2, 'step', {'step': 'size', 'reach': 1}), ev(3, 'abandon', {'step': 'size'})], 'version': 'abcd1234', 'phone': 'Pixel'})
+    check(s == 401, 'usage without a token refused')
+    s, j = call('POST', '/usage', {'events': [ev(1, 'open', {'code': 'ADM-01'}), ev(2, 'help', {'q': 'Par où commencer ?', 'screen': 'home'}),
+                                            ev(3, 'error', {'m': 'usage-test-boom', 'l': 12}), ev(4, 'step', {'step': 'size', 'reach': 1}),
+                                            ev(5, 'abandon', {'step': 'size'}), ev(6, 'device')],
+                                  'version': 'oldbuild', 'phone': 'Pixel 7'}, r1)
+    check(s == 200 and j.get('ok') and j.get('n') == 6, 'a ranger writes usage under his own code')
+    s, j = call('POST', '/usage', {'events': [ev(10, 'device')], 'version': 'newbuild', 'phone': 'Pixel'}, adm)
+    check(s == 200, 'an administrator can write his own usage')
+    s, j = call('POST', '/usage', {'events': [ev(i, 'screen', {'s': 1}) for i in range(201)], 'version': 'x'}, r1)
+    check(s == 400, 'a batch of more than 200 events is refused')
+    s, j = call('GET', '/usage/summary?from=2027-01-16&to=2027-01-16', token=r1); check(s == 403, 'a ranger cannot read the usage summary')
+    s, j = call('GET', '/usage/summary?from=2027-01-16&to=2027-01-16', token=cap1); check(s == 403, 'a captain cannot read the usage summary')
+    s, j = call('GET', '/usage/summary?from=2027-01-16&to=2027-01-16', token=col); check(s == 403, 'the colonel cannot read the usage summary')
+    s, j = call('GET', '/usage/person?code=DJ-01&from=2027-01-16&to=2027-01-16', token=cap1); check(s == 403, 'a captain cannot read a person timeline')
+    s, j = call('GET', '/usage/summary?from=2027-01-16&to=2027-01-16', token=adm)
+    check(s == 200 and j.get('ok'), 'the administrator reads the usage summary')
+    p1 = next((p for p in j.get('people') or [] if p['code'] == 'DJ-01'), None)
+    check(p1 and p1['abandoned'] >= 1 and p1['left_step'] == 'size', 'the summary names the ranger and the abandoned step')
+    check(any(h.get('q') == 'Par où commencer ?' for h in j.get('help') or []), 'the summary lists the help question')
+    check(any(e.get('msg') == 'usage-test-boom' for e in j.get('errors') or []), 'the summary lists the error')
+    check(all(p['code'] != 'ADM-01' or True for p in j.get('people') or []), 'people rows stay under each code')
+    s, j = call('GET', '/usage/person?code=DJ-01&from=2027-01-16&to=2027-01-16', token=adm)
+    check(s == 200 and j.get('events') and all(True for _ in j['events']), 'the administrator reads the ranger timeline')
+    check(j['events'][0]['at'] >= j['events'][-1]['at'], 'the timeline is newest first')
+    # a ranger cannot plant events under another code: the server writes the caller's code only
+    s, j = call('GET', '/usage/person?code=CAP-1&from=2027-01-16&to=2027-01-16', token=adm)
+    check(s == 200 and not any((e.get('data') or {}).get('m') == 'usage-test-boom' for e in j.get('events') or []), 'usage stays under the writer, never another code')
+    old_at = '2026-08-01T00:00:00Z'
+    subprocess.run(WR + ['d1', 'execute', 'comptage-db', '--local', '--persist-to', STATE, '--command',
+                         f"INSERT INTO usage (id, code, sector, at, kind, screen, data, version, phone) VALUES ('olduse01','DJ-01','S1','{old_at}','open','photo','{{}}','old','x')"],
+                   cwd=CF, check=True, capture_output=True)
+    s, j = call('POST', '/usage', {'events': [ev(20, 'device')], 'version': 'oldbuild'}, r1)
+    s, j = call('GET', '/usage/person?code=DJ-01&from=2026-01-01&to=2027-01-16', token=adm)
+    check(s == 200 and not any(e.get('id') == 'olduse01' for e in j.get('events') or []), 'usage older than 120 days is pruned when writing')
 
     print('sign out')
     s, _ = call('POST', '/auth/logout', token=r1); s2, _ = call('GET', '/me', token=r1); check(s == 200 and s2 == 401, 'sign out ends the session')

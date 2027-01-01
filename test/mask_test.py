@@ -61,6 +61,50 @@ async def main():
         check("session keeps the grey part and the reduced area", len(sess['masks']) == 1 and sess['n'] == 28 and len(sess['complete']['rects']) >= 1, str(sess)[:200])
         # undo brings the dots back in a fresh case
         check("no page errors", not errs, str(errs))
+
+        # January 2027: the tool can no longer be left on by surprise; parts snap to the edge, adjust and come off one by one
+        pg = await b.new_page(viewport={"width": 390, "height": 844}); errs2 = []; pg.on("pageerror", lambda e: errs2.append(str(e)))
+        pg.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
+        await pg.goto(APP_URL); await pg.wait_for_timeout(300)
+        await pg.evaluate("""(async () => { document.querySelector('#intro').classList.remove('on'); __app.PREFS.onboarded = true; __app.PREFS.name = 'Test'; __app.PREFS.lab = true;
+          const v = __app.VISIT(); v.site = 'Djoudj'; v.date = '2027-01-15'; const d = __app.makeDemo(); __app.go('photo'); await __app.loadImage(d.url, d.n); })()""")
+        await pg.wait_for_timeout(600)
+        await pg.click("#stSp"); await pg.wait_for_timeout(150); await pg.click('[data-code="PELON"]'); await pg.wait_for_timeout(150)
+        await pg.click("#stNext"); await pg.wait_for_timeout(150); await pg.click("#stSkip"); await pg.wait_for_timeout(150); await pg.click("#stFew"); await pg.wait_for_timeout(300)
+        await pg.evaluate("""(() => { const V = __app.V; for (let i = 0; i < 40; i++){ const x = (i % 10 + .5) * V.W / 10, y = (Math.floor(i / 10) + .5) * V.H / 4; V.pts.push([x, y, 'PELON']); V.labels.push({x, y, c:'PELON', pos:true, t:i}); } __app.setStep('dot'); })()""")
+        await pg.wait_for_timeout(200)
+        box = await pg.locator('#cv').bounding_box()
+        S = "(() => { const V = __app.V; return [V.s, V.tx, V.ty, V.W, V.H]; })()"
+        async def at(fx, fy):
+            s_, tx_, ty_, W_, H_ = await pg.evaluate(S); return box['x'] + fx * W_ * s_ + tx_, box['y'] + fy * H_ * s_ + ty_
+        await pg.click("#moreBtn"); await pg.wait_for_timeout(250); await pg.click("#tMask"); await pg.wait_for_timeout(250)
+        check("a bar over the photo says the tool is on", await pg.is_visible("#maskBar"))
+        x, y = await at(.5, .5); await pg.mouse.click(x, y); await pg.wait_for_timeout(200)
+        check("a tap instead of a drag keeps the tool on, with the bar still visible", await pg.evaluate("__app.V.mode") == "mask" and await pg.is_visible("#maskBar"))
+        await pg.click("#maskCancel"); await pg.wait_for_timeout(150)
+        check("Annuler leaves the tool: back to dotting", await pg.evaluate("__app.V.mode") == "edit" and not await pg.is_visible("#maskBar"))
+        await pg.mouse.click(x + 7, y + 31); await pg.wait_for_timeout(200)
+        check("... and a tap places a dot again", await pg.evaluate("__app.V.pts.length") == 41)
+        await pg.click("#undoBtn"); await pg.wait_for_timeout(150)
+        # draw a strip that stops 2 % short of the right edge and of the top and bottom: it snaps to the edges
+        await pg.click("#moreBtn"); await pg.wait_for_timeout(250); await pg.click("#tMask"); await pg.wait_for_timeout(250)
+        x0, y0 = await at(.72, .03); x1, y1 = await at(.98, .97)
+        await pg.mouse.move(x0, y0); await pg.mouse.down(); await pg.mouse.move(x1, y1, steps=8); await pg.mouse.up(); await pg.wait_for_timeout(250)
+        m = (await pg.evaluate("__app.V.masks"))[0]; W, H = (await pg.evaluate(S))[3:]
+        check("a strip ending near the edge snaps to it", abs(m['x'] + m['w'] - W) < 1 and m['y'] == 0 and abs(m['h'] - H) < 1, str(m))
+        check("the tool turns itself off after drawing", await pg.evaluate("__app.V.mode") == "edit")
+        n0 = await pg.evaluate("__app.V.pts.length")
+        # drag the inner edge's handle from 72 % to 45 %: the part grows and the dots it now covers go
+        hx, hy = await at(m['x'] / W, .5); tx, _ = await at(.45, .5)
+        await pg.mouse.move(hx, hy); await pg.mouse.down(); await pg.mouse.move(tx, hy, steps=8); await pg.mouse.up(); await pg.wait_for_timeout(250)
+        m2 = (await pg.evaluate("__app.V.masks"))[0]
+        check("dragging the handle moves the edge", abs(m2['x'] / W - .45) < .03, f"{m['x'] / W:.2f} -> {m2['x'] / W:.2f}")
+        check("dots under the moved edge are removed", await pg.evaluate("__app.V.pts.length") < n0)
+        check("one undo puts the edge back", (await pg.evaluate("(__app.undo(), __app.V.masks[0].x)")) == m['x'])
+        # a tap inside the part asks, then removes that part only
+        cx, cy = await at(.9, .5); await pg.mouse.click(cx, cy); await pg.wait_for_timeout(250)
+        check("tapping a grey part removes it after a question", (await pg.evaluate("(__app.V.masks || []).length")) == 0)
+        check("no page errors (tool behaviour)", not errs2, str(errs2))
         await b.close()
     print("ALL PASSED" if not FAILS else f"{len(FAILS)} FAILED: {FAILS}")
 

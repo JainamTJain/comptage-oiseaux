@@ -23,16 +23,18 @@ out = (src.replace('{{STYLE}}', (R/'src/style.css').read_text())
           .replace('{{SPECIES}}', (R/'species.json').read_text())
           .replace('{{JSZIP}}', (R/'vendor/jszip/dist/jszip.min.js').read_text())
           .replace('{{CONFIG}}', json.dumps({'upload_url': cfg.get('upload_url', '')}))
-          .replace('{{ENGINE}}', (R/'src/engine.js').read_text() + '\n' + (R/'src/estimate.js').read_text())
-          .replace('{{TEAMJS}}', (R/'src/team.js').read_text()))
+          .replace('{{BUILD}}', hashlib.sha1(src.encode()).hexdigest()[:8])
+          .replace('{{ENGINE}}', (R/'src/engine.js').read_text() + '\n' + (R/'src/estimate.js').read_text() + '\n' + (R/'src/geo.js').read_text())
+          .replace('{{TEAMJS}}', (R/'src/team.js').read_text())
+          .replace('{{SECTORSJS}}', (R/'src/sectors.js').read_text().replace('{{DJMAP}}', (R/'src/assets/djoudj_map.json').read_text().strip())))
 d = R/'dist'; d.mkdir(exist_ok=True)
 (d/'index.html').write_text(out)
 if not (d/'status.json').exists(): (d/'status.json').write_text(json.dumps({'dots': 0}))
 ver = hashlib.sha1(out.encode()).hexdigest()[:8]
 (d/'sw.js').write_text(f"""const C='flock-{ver}';
 self.addEventListener('install',e=>{{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json','icon-192.png','icon-512.png'])));self.skipWaiting();}});
-self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();}});
-self.addEventListener('fetch',e=>{{if(e.request.method!=='GET')return;if(new URL(e.request.url).origin!==location.origin)return;if(e.request.url.includes('status.json')){{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));return;}}e.respondWith(caches.match(e.request,{{ignoreSearch:true}}).then(r=>r||fetch(e.request).then(n=>{{const cp=n.clone();caches.open(C).then(c=>c.put(e.request,cp));return n;}}).catch(()=>caches.match('index.html'))));}});
+self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&!x.startsWith('sat-')).map(x=>caches.delete(x)))));self.clients.claim();}});
+self.addEventListener('fetch',e=>{{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.hostname==='tiles.maps.eox.at'){{e.respondWith(caches.open('sat-1').then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(n=>{{c.put(e.request,n.clone());return n;}}))));return;}}if(u.origin!==location.origin)return;if(e.request.url.includes('status.json')){{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));return;}}e.respondWith(caches.match(e.request,{{ignoreSearch:true}}).then(r=>r||fetch(e.request).then(n=>{{const cp=n.clone();caches.open(C).then(c=>c.put(e.request,cp));return n;}}).catch(()=>caches.match('index.html'))));}});
 """)
 (d/'manifest.json').write_text(json.dumps({"name":"Comptage oiseaux d'eau","short_name":"Comptage","start_url":"./index.html","display":"standalone","background_color":"#edf1f2","theme_color":"#0b3c5d","lang":"fr","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}, ensure_ascii=False))
 for s in (192, 512):

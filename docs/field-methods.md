@@ -16,11 +16,18 @@ Senegal's census covers 37 sites split into about 219 counting sectors (Ministry
 **What the app stores** (D1, `backend/cloudflare/schema.sql`):
 - `sectors.geo`: `{area: [[lon, lat], ...]}`, drawn by the colonel or an administrator (`POST /sectors/geo`).
 - `lines`: one row per line of sight: `path` (the points followed, by boat or on foot; one point for a fixed post),
-  `side` (`both`, `left` or `right` of the direction of travel), `reach` (metres counted from the path), `fan`
+  `side` (`both`, `left` or `right` of the direction of travel, or `area` for a zone), `reach` (metres counted from the path), `fan`
   (fixed post only: `[from, to]` bearings, clockwise from north). A captain saves his sector's lines in one call
-  (`POST /lines`); colonels and administrators may save any sector's.
-- `users.line`: the line an eco guard follows (`POST /assign`). Moving someone to another sector clears it; removing a
-  line unassigns whoever followed it.
+  (`POST /lines` with the sector's `version`); colonels and administrators may save any sector's. If the version is
+  stale, the Worker answers 409 with the current lines. Each save keeps the previous lines in `lines_history`.
+- `users.line`: the line an eco guard follows (`POST /assign`). Moving someone to another sector, or disabling the
+  account, clears it; removing a line unassigns whoever followed it. A person follows at most one line: assigning
+  moves them.
+- **Drawing from the office.** A captain or the colonel often draws far from the park. Adding a line, post, zone or
+  sector area scrolls the map into view and asks for taps on the map. Precise mode places a point under a fixed
+  crosshair. "Ajouter ma position" is for the field, and says when location cannot be used. Coordinates can be
+  pasted; a GPX, KML or GeoJSON file can be imported. "Partager l'eau du secteur" splits the water into zones that
+  do not overlap. Without signal, edits stay as a local draft until they can be sent.
 - Every record (`v.line`) and photo session (`meta.line`) keeps the line its author followed that day.
 
 The Worker adds these columns and the table itself when it starts (`ensureSchema`), so pasting the new `worker.js`

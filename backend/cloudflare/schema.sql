@@ -44,7 +44,8 @@ CREATE TABLE IF NOT EXISTS sectors (
   notes     TEXT NOT NULL DEFAULT '',
   active    INTEGER NOT NULL DEFAULT 1,
   sort      INTEGER NOT NULL DEFAULT 0,
-  geo       TEXT NOT NULL DEFAULT ''       -- JSON {area: [[lon, lat], ...]}, drawn by the colonel or an administrator
+  geo       TEXT NOT NULL DEFAULT '',      -- JSON {area: [[lon, lat], ...]}, drawn by the colonel or an administrator
+  lines_ver INTEGER NOT NULL DEFAULT 0     -- incremented on every save of this sector's lines (two managers, 409)
 );
 
 CREATE TABLE IF NOT EXISTS lines (         -- lines of sight: what one eco guard covers (src/geo.js)
@@ -61,6 +62,16 @@ CREATE TABLE IF NOT EXISTS lines (         -- lines of sight: what one eco guard
   updated_by TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL DEFAULT ''
 );
+
+CREATE TABLE IF NOT EXISTS lines_history ( -- previous versions of a sector's lines, kept on every save
+  id      TEXT PRIMARY KEY,
+  sector  TEXT NOT NULL,
+  at      TEXT NOT NULL,
+  by      TEXT NOT NULL,                  -- who saved the version that replaced this one
+  version INTEGER NOT NULL,               -- the version being replaced
+  lines   TEXT NOT NULL DEFAULT '[]'      -- JSON of the lines as they were
+);
+CREATE INDEX IF NOT EXISTS lines_history_sec ON lines_history(sector, at);
 
 CREATE TABLE IF NOT EXISTS sessions (      -- one dotted photo (one or more species)
   id           TEXT PRIMARY KEY,

@@ -534,6 +534,10 @@ const SECT = (() => {
   if (me()) afterSignIn();
   paintPost();
   window.SAT = SAT;
-  return { _m:M, SAT, load, afterSignIn, flags, facts, miniMap, sameGround, lineById, myLine, describe, MapView, lines:() => LINES, setLocal(lines, assign){ LINES = lines; ASSIGN = assign; paintPost(); } };
+  function showLine(id){
+    const l = lineById(id); if (l){ M.sector = l.sector; const i = LINES.filter(x => x.sector === l.sector).findIndex(x => x.id === id); M.sel = i; }
+    go("map");
+  }
+  return { _m:M, SAT, load, afterSignIn, flags, facts, miniMap, sameGround, lineById, myLine, describe, MapView, lines:() => LINES, showLine, setLocal(lines, assign){ LINES = lines; ASSIGN = assign; paintPost(); } };
 })();
 window.SECT = SECT;     // team.js checks window.SECT (a top-level const is not a window property)

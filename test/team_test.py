@@ -333,6 +333,42 @@ def run():
     s, j = call('GET', '/data?from=2027-01-15&to=2027-01-15', token=cap1); x = next(x for x in j['sessions'] if x['id'] == 'geo00001')
     check(x['photo']['dir'] == 10 and x['line'] == 'S1-L1', "a session carries its photo's position, direction and line")
 
+    print('activity feed and submissions')
+    s, j = call('GET', '/events?limit=100', token=adm)
+    kinds = {e['kind'] for e in j.get('events') or []}
+    check(s == 200 and {'photo', 'hand', 'review', 'account', 'line', 'assign', 'sector'} <= kinds, 'events written with each action')
+    photo_ev = [e for e in j['events'] if e['kind'] == 'photo' and e['ref'] == 'ses001']
+    check(photo_ev and all('n' in e['data'] and 'species' in e['data'] and 'flags' in e['data'] for e in photo_ev)
+          and any(e['data'].get('n') == 9 and e['data'].get('species') == 3 for e in photo_ev),
+          'photo event carries birds, species count and flags')
+    s, j = call('GET', '/events?limit=100', token=r1)
+    check(s == 200 and all(e.get('code_to') == 'DJ-01' or e.get('kind') == 'review' for e in j['events']), 'ranger sees events addressed to him and his photos\' decisions')
+    check(all(e.get('sector') in ('', 'S1') or e.get('code_to') == 'DJ-01' for e in j['events']), 'a ranger cannot see another sector\'s events')
+    s, j = call('GET', '/events?limit=100', token=cap2)
+    check(s == 200 and all(e.get('sector') in ('', 'S2') or e.get('code_to') == 'CAP-2' for e in j['events']), 'captain of S2 sees his sector, not S1 photos')
+    check(not any(e.get('ref') == 'ses001' for e in j['events']), 'S2 captain does not see S1 photo events')
+    s, j = call('GET', '/events?limit=100', token=col)
+    check(s == 200 and any(e.get('ref') == 'ses001' for e in j['events']) and any(e.get('sector') == 'S2' for e in j['events']), 'colonel sees the park')
+    mid = j['events'][min(3, len(j['events']) - 1)]['at'] if j['events'] else ''
+    s, j2 = call('GET', '/events?since=' + mid + '&limit=100', token=col)
+    check(s == 200 and all(e['at'] > mid for e in j2['events']), 'since filter keeps only later events')
+    s, j = call('POST', '/submissions', {'kind': 'jan', 'period': '2027-01', 'from_day': '2027-01-15', 'to_day': '2027-01-15',
+                                         'totals': {'sources': {'S1': 'carnet'}, 'official': {'S1': 10}, 'dots': {'S1': 12}},
+                                         'rows': 3, 'notes': '{"overrides":{"wait":"ok"}}', 'sheet_sha256': 'abc'}, r1)
+    check(s == 403, 'a ranger cannot submit the sheet')
+    s, j = call('POST', '/submissions', {'kind': 'jan', 'period': '2027-01', 'from_day': '2027-01-15', 'to_day': '2027-01-15',
+                                         'totals': {'sources': {'S1': 'carnet'}, 'official': {'S1': 10}, 'dots': {'S1': 12}},
+                                         'rows': 3, 'notes': '{"overrides":{"wait":"capitaine prévenu"}}', 'sheet_sha256': 'deadbeef'}, col)
+    check(s == 200 and j.get('id'), 'colonel records a submission')
+    s, j = call('GET', '/submissions', token=col)
+    check(s == 200 and j['submissions'] and j['submissions'][0]['kind'] == 'jan' and j['submissions'][0]['totals']['sources']['S1'] == 'carnet', 'submissions saved and listed, with the source per sector')
+    s, j = call('GET', '/events?limit=100', token=cap1)
+    check(any(e['kind'] == 'submission' and e.get('code_to') == 'CAP-1' for e in j['events']), 'submission writes an event for every captain')
+    s, j = call('GET', '/submissions', token=r1); check(s == 403, 'a ranger cannot list submissions')
+    call('POST', '/upload', session('ses001', ['PELON', 'PHORU', 'ANAAC'], '2027-01-15', 'S1', n=9), r1)
+    s, j = call('GET', '/events?limit=100', token=col)
+    check(any(e['kind'] == 'changed' for e in j['events']), 'a later change in a submitted period writes a changed event')
+
     print('sign out')
     s, _ = call('POST', '/auth/logout', token=r1); s2, _ = call('GET', '/me', token=r1); check(s == 200 and s2 == 401, 'sign out ends the session')
 

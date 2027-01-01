@@ -75,6 +75,9 @@ export default {
         case "POST /records/exclude": return exclude(me, await body(req), env);
         case "POST /people/move": return peopleMove(me, await body(req), env);
         case "POST /review": return review(me, await body(req), env);
+        case "GET /events": return eventsList(me, url, env);
+        case "POST /submissions": return submissionSave(me, await body(req), env);
+        case "GET /submissions": return submissionsList(me, env);
       }
       return fail("not found", 404);
     } catch (e) {
@@ -115,7 +118,7 @@ async function ensureSchema(env) {
   for (const c of ["review", "review_by", "review_at", "review_reason", "review_note"]) if (!s.has(c)) q.push(`ALTER TABLE sessions ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`);
   if (!r.has("excluded")) q.push("ALTER TABLE records ADD COLUMN excluded INTEGER NOT NULL DEFAULT 0");
   if (!r.has("excluded_by")) q.push("ALTER TABLE records ADD COLUMN excluded_by TEXT NOT NULL DEFAULT ''");
-  q.push(LINES_SQL);
+  q.push(LINES_SQL, EVENTS_SQL, EVENTS_AT, EVENTS_SEC, EVENTS_TO, SUBS_SQL, SUBS_AT);
   for (const x of q) await env.DB.prepare(x).run();
   SCHEMA_OK = true;
 }
@@ -123,6 +126,35 @@ const LINES_SQL = `CREATE TABLE IF NOT EXISTS lines (
   id TEXT PRIMARY KEY, sector TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', path TEXT NOT NULL DEFAULT '[]',
   side TEXT NOT NULL DEFAULT 'both', reach INTEGER NOT NULL DEFAULT 200, fan TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '',
   active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0, updated_by TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT '')`;
+const EVENTS_SQL = `CREATE TABLE IF NOT EXISTS events (
+  id TEXT PRIMARY KEY, at TEXT NOT NULL, sector TEXT NOT NULL DEFAULT '', code_from TEXT NOT NULL DEFAULT '',
+  code_to TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL, ref TEXT NOT NULL DEFAULT '', data TEXT NOT NULL DEFAULT '{}')`;
+const EVENTS_AT = `CREATE INDEX IF NOT EXISTS events_at ON events(at)`;
+const EVENTS_SEC = `CREATE INDEX IF NOT EXISTS events_sector ON events(sector, at)`;
+const EVENTS_TO = `CREATE INDEX IF NOT EXISTS events_to ON events(code_to, at)`;
+const SUBS_SQL = `CREATE TABLE IF NOT EXISTS submissions (
+  id TEXT PRIMARY KEY, kind TEXT NOT NULL, period TEXT NOT NULL, from_day TEXT NOT NULL, to_day TEXT NOT NULL,
+  by TEXT NOT NULL, at TEXT NOT NULL, totals TEXT NOT NULL DEFAULT '{}', rows INTEGER NOT NULL DEFAULT 0,
+  notes TEXT NOT NULL DEFAULT '', sheet_sha256 TEXT NOT NULL DEFAULT '')`;
+const SUBS_AT = `CREATE INDEX IF NOT EXISTS submissions_at ON submissions(at)`;
+const evStmt = (env, at, sector, from, to, kind, ref, data) => env.DB.prepare(
+  "INSERT INTO events (id, at, sector, code_from, code_to, kind, ref, data) VALUES (?,?,?,?,?,?,?,?)"
+).bind(randHex(8), at, sector || "", from || "", to || "", kind, ref || "", JSON.stringify(data || {}));
+function photoFlags(m, total, recs) {
+  let n = 0;
+  const eyes = (recs || []).filter(r => r && Number.isFinite(r.eye));
+  if (eyes.length) {
+    const eye = eyes.reduce((a, r) => a + r.eye, 0), d = total - eye;
+    if (eye < 50 ? Math.abs(d) > 5 : Math.abs(d / eye) > 0.10) n++;
+  }
+  const secs = Math.max(0, Math.round(+((m && m.secs) || 0))), dots = Array.isArray(m && m.pts) ? m.pts.length : 0;
+  if ((m && m.mode) === "label" && dots >= 30 && secs > 0 && secs / dots < 0.5) n++;
+  if ((m && m.mode) === "label" && !(m && m.complete)) n++;
+  return n;
+}
+async function submittedCover(env, day) {
+  return env.DB.prepare("SELECT id, at, kind, period FROM submissions WHERE from_day <= ? AND to_day >= ? ORDER BY at DESC LIMIT 1").bind(day, day).first();
+}
 async function log(env, actor, action, target = "", detail = "") {
   await env.DB.prepare("INSERT INTO audit (at, actor, action, target, detail) VALUES (?,?,?,?,?)").bind(iso(), actor, action, target, detail).run();
 }
@@ -261,6 +293,7 @@ async function upload(me, d, env) {
     if (taken) return fail("id taken", 409);
   }
   const stmts = [];
+  const when = iso();
   const recStmt = r => {
     if (!r || !ID_RE.test(String(r.id || "")) || typeof r.count !== "number" || !SP_RE.test(String(r.sp || ""))) throw new Error("bad record");
     // a photo record must belong to the session it came with; a hand count has no photo
@@ -279,11 +312,21 @@ async function upload(me, d, env) {
       const r = await env.DB.prepare("SELECT code FROM records WHERE id = ?").bind(String(d.id)).first();
       if (!r) return out({ ok: true, gone: true });
       if (r.code !== me.code) return fail("id taken", 409);
-      await env.DB.prepare("UPDATE records SET excluded = 1, excluded_by = ? WHERE id = ?").bind(me.code, String(d.id)).run();
+      const rec = await env.DB.prepare("SELECT sector, day FROM records WHERE id = ?").bind(String(d.id)).first();
+      const batch = [env.DB.prepare("UPDATE records SET excluded = 1, excluded_by = ? WHERE id = ?").bind(me.code, String(d.id))];
+      const sub = rec && (await submittedCover(env, rec.day));
+      if (sub) batch.push(evStmt(env, iso(), rec.sector, me.code, "", "changed", String(d.id), { submission: sub.id, period: sub.period }));
+      await env.DB.batch(batch);
       await log(env, me.code, "delete", String(d.id));
       return out({ ok: true });
     }
-    if (d.kind === "record") stmts.push(recStmt(d.record));
+    if (d.kind === "record") {
+      stmts.push(recStmt(d.record));
+      const rec = d.record;
+      stmts.push(evStmt(env, when, sector, me.code, "", "hand", rec.id, { n: Math.max(0, Math.round(rec.count)), sp: rec.sp }));
+      const sub = await submittedCover(env, dayOf((rec.v && rec.v.date) || day));
+      if (sub) stmts.push(evStmt(env, when, sector, me.code, "", "changed", rec.id, { submission: sub.id, period: sub.period }));
+    }
     else if (d.kind === "session") {
       const m = d.meta || {};
       if (!ID_RE.test(String(d.id || "")) || !Array.isArray(m.pts)) return fail("bad session");
@@ -317,6 +360,10 @@ async function upload(me, d, env) {
               Math.max(0, Math.round(+m.secs || 0)), String(m.mode || ""), Number.isFinite(m.eye) ? m.eye : null,
               JSON.stringify(complete || null), JSON.stringify(pts), JSON.stringify({ ...rest, labels_n: (labels || []).length, version: d.version || 3, phone: d.phone || "" })));
       for (const r of d.records || []) stmts.push(recStmt(r));
+      const flags = photoFlags(m, total, d.records);
+      stmts.push(evStmt(env, when, sector, me.code, "", "photo", d.id, { n: total, species: species.length, flags }));
+      const sub = await submittedCover(env, day);
+      if (sub) stmts.push(evStmt(env, when, sector, me.code, "", "changed", d.id, { submission: sub.id, period: sub.period }));
     } else return fail("unknown kind");
   } catch (e) { return fail(String(e.message || e)); }
   await env.DB.batch(stmts);
@@ -358,7 +405,11 @@ async function sectorGeo(me, d, env) {
   if (!(await sectorExists(env, id))) return fail("choose a sector");
   if (area !== null && (!Array.isArray(area) || area.length < 3 || area.length > 400 || !area.every(okLonLat))) return fail("bad area");
   const geo = area ? JSON.stringify({ area: area.map(p => [r5(p[0]), r5(p[1])]) }) : "";
-  await env.DB.prepare("UPDATE sectors SET geo = ? WHERE id = ?").bind(geo, id).run();
+  const at = iso();
+  await env.DB.batch([
+    env.DB.prepare("UPDATE sectors SET geo = ? WHERE id = ?").bind(geo, id),
+    evStmt(env, at, id, me.code, "", "sector", id, { points: area ? area.length : 0, removed: !area })
+  ]);
   await log(env, me.code, "sector area", id, area ? `${area.length} points` : "removed");
   return sectorsList(env);
 }
@@ -398,6 +449,7 @@ async function linesSave(me, d, env) {
     .bind(x.id, sector, x.name, JSON.stringify(x.path), x.side, x.reach, x.fan ? JSON.stringify(x.fan) : "", x.notes, i + 1, me.code, t)));
   // an eco guard whose line was removed no longer follows a line
   stmts.push(env.DB.prepare("UPDATE users SET line = '' WHERE sector = ? AND line <> '' AND line NOT IN (SELECT id FROM lines WHERE active = 1)").bind(sector));
+  stmts.push(evStmt(env, t, sector, me.code, "", "line", sector, { n: clean.length, ids: clean.map(x => x.id) }));
   await env.DB.batch(stmts);
   await log(env, me.code, "lines", sector, clean.map(x => x.id).join(","));
   return linesList(me, env);
@@ -412,7 +464,11 @@ async function assign(me, d, env) {
     if (!l) return fail("unknown line");
     if (l.sector !== u.sector) return fail("this line is in another sector");
   }
-  await env.DB.prepare("UPDATE users SET line = ?, updated_at = ? WHERE code = ?").bind(line, iso(), code).run();
+  const at = iso();
+  await env.DB.batch([
+    env.DB.prepare("UPDATE users SET line = ?, updated_at = ? WHERE code = ?").bind(line, at, code),
+    evStmt(env, at, u.sector, me.code, code, "assign", line, { line, code })
+  ]);
   await log(env, me.code, "assign", code, line || "none");
   return out({ ok: true, code, line });
 }
@@ -438,8 +494,12 @@ async function peopleCreate(me, d, env) {
   if ((role === "captain" || role === "ranger") && !(await sectorExists(env, sector))) return fail("choose a sector");
   if (await user(env, code)) return fail("this code already exists");
   const pass = tempPass(), salt = randHex(16), t = iso();
-  await env.DB.prepare("INSERT INTO users (code, name, role, sector, pass_hash, salt, must_change, active, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,1,1,?,?,?)")
-    .bind(code, name, role, role === "captain" || role === "ranger" ? sector : "", await hashPass(pass, salt), salt, me.code, t, t).run();
+  const sec = role === "captain" || role === "ranger" ? sector : "";
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO users (code, name, role, sector, pass_hash, salt, must_change, active, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,1,1,?,?,?)")
+      .bind(code, name, role, sec, await hashPass(pass, salt), salt, me.code, t, t),
+    evStmt(env, t, sec, me.code, code, "account", code, { action: "create", role, by: me.code })
+  ]);
   await log(env, me.code, "create", code, `${role} ${sector}`.trim());
   return out({ ok: true, code, temporary_passcode: pass });
 }
@@ -448,10 +508,11 @@ async function peopleReset(me, d, env) {
   if (!u) return fail("unknown code", 404);
   if (u.code === me.code) return fail("use Change my passcode");
   if (!canManage(me, u, "reset")) return fail("not allowed", 403);
-  const pass = tempPass(), salt = randHex(16);
+  const pass = tempPass(), salt = randHex(16), at = iso();
   await env.DB.batch([
-    env.DB.prepare("UPDATE users SET pass_hash = ?, salt = ?, must_change = 1, fail_count = 0, locked_until = 0, updated_at = ? WHERE code = ?").bind(await hashPass(pass, salt), salt, iso(), code),
-    env.DB.prepare("DELETE FROM tokens WHERE code = ?").bind(code)
+    env.DB.prepare("UPDATE users SET pass_hash = ?, salt = ?, must_change = 1, fail_count = 0, locked_until = 0, updated_at = ? WHERE code = ?").bind(await hashPass(pass, salt), salt, at, code),
+    env.DB.prepare("DELETE FROM tokens WHERE code = ?").bind(code),
+    evStmt(env, at, u.sector, me.code, code, "account", code, { action: "reset", by: me.code })
   ]);
   await log(env, me.code, "reset", code);
   return out({ ok: true, code, temporary_passcode: pass });
@@ -474,7 +535,12 @@ async function exclude(me, d, env) {
   const id = String(d && d.id || ""), on = !!(d && d.excluded), s = scope(me);
   const r = await env.DB.prepare(`SELECT id FROM records WHERE id = ? AND ${s.sql}`).bind(id, ...s.args).first();
   if (!r) return fail("not found", 404);
-  await env.DB.prepare("UPDATE records SET excluded = ?, excluded_by = ? WHERE id = ?").bind(on ? 1 : 0, on ? me.code : "", id).run();
+  const rec = await env.DB.prepare("SELECT sector, day FROM records WHERE id = ?").bind(id).first();
+  const at = iso();
+  const batch = [env.DB.prepare("UPDATE records SET excluded = ?, excluded_by = ? WHERE id = ?").bind(on ? 1 : 0, on ? me.code : "", id)];
+  const sub = rec && (await submittedCover(env, rec.day));
+  if (sub) batch.push(evStmt(env, at, rec.sector, me.code, "", "changed", id, { submission: sub.id, period: sub.period, excluded: on }));
+  await env.DB.batch(batch);
   await log(env, me.code, on ? "exclude" : "include", id);
   return out({ ok: true });
 }
@@ -491,8 +557,15 @@ async function review(me, d, env) {
   const s = await sessionInScope(me, id, env);
   if (!s) return fail("not found", 404);
   if (s.code === me.code) return fail("you cannot judge your own photo", 403);
-  await env.DB.prepare("UPDATE sessions SET review = ?, review_by = ?, review_at = ?, review_reason = ?, review_note = ? WHERE id = ?")
-    .bind(decision, decision ? me.code : "", decision ? iso() : "", decision ? reason : "", decision ? note : "", id).run();
+  const at = iso();
+  const batch = [
+    env.DB.prepare("UPDATE sessions SET review = ?, review_by = ?, review_at = ?, review_reason = ?, review_note = ? WHERE id = ?")
+      .bind(decision, decision ? me.code : "", decision ? at : "", decision ? reason : "", decision ? note : "", id),
+    evStmt(env, at, s.sector, me.code, s.code, "review", id, { decision, reason, note, to: s.code })
+  ];
+  const sub = await submittedCover(env, s.day);
+  if (sub) batch.push(evStmt(env, at, s.sector, me.code, s.code, "changed", id, { submission: sub.id, period: sub.period, review: decision }));
+  await env.DB.batch(batch);
   await log(env, me.code, "review", id, [decision || "undo", reason, note].filter(Boolean).join(" "));
   return out({ ok: true });
 }
@@ -581,6 +654,47 @@ async function audit(me, env) {
   if (me.role !== "admin") return fail("administrators only", 403);
   const r = await env.DB.prepare("SELECT at, actor, action, target, detail FROM audit ORDER BY id DESC LIMIT 500").all();
   return out({ ok: true, audit: r.results });
+}
+
+/* ---------- activity feed and the hand-off to Wetlands ---------- */
+function eventScope(me) {
+  if (me.role === "ranger") return { sql: "(code_to = ? OR (kind = 'review' AND ref IN (SELECT id FROM sessions WHERE code = ?)) OR (kind IN ('account','assign') AND code_to = ?))", args: [me.code, me.code, me.code] };
+  if (me.role === "captain") return { sql: "(sector = ? OR code_to = ?)", args: [me.sector, me.code] };
+  return { sql: "1 = 1", args: [] };
+}
+async function eventsList(me, url, env) {
+  const since = String(url.searchParams.get("since") || "");
+  const limit = Math.min(100, Math.max(1, +url.searchParams.get("limit") || 100));
+  const s = eventScope(me);
+  const extra = since && !Number.isNaN(Date.parse(since)) ? " AND at > ?" : "";
+  const args = extra ? [...s.args, since, limit] : [...s.args, limit];
+  const r = await env.DB.prepare(`SELECT id, at, sector, code_from, code_to, kind, ref, data FROM events WHERE ${s.sql}${extra} ORDER BY at DESC LIMIT ?`).bind(...args).all();
+  return out({ ok: true, events: r.results.map(x => ({ ...x, data: JSON.parse(x.data || "{}") })) });
+}
+async function submissionsList(me, env) {
+  if (RANK[me.role] < RANK.captain) return fail("not allowed", 403);
+  const r = await env.DB.prepare("SELECT id, kind, period, from_day, to_day, by, at, totals, rows, notes, sheet_sha256 FROM submissions ORDER BY at DESC LIMIT 50").all();
+  return out({ ok: true, submissions: r.results.map(x => ({ ...x, totals: JSON.parse(x.totals || "{}") })) });
+}
+async function submissionSave(me, d, env) {
+  if (RANK[me.role] < RANK.colonel) return fail("not allowed", 403);
+  const kind = String(d && d.kind || ""), period = String(d && d.period || "").slice(0, 16);
+  const from_day = dayOf(d && d.from_day), to_day = dayOf(d && d.to_day);
+  if (kind !== "jan" && kind !== "month") return fail("bad kind");
+  if (!/^\d{4}-\d{2}$/.test(period)) return fail("bad period");
+  if (to_day < from_day) return fail("bad dates");
+  const totals = d && d.totals && typeof d.totals === "object" ? d.totals : {};
+  const notes = typeof (d && d.notes) === "string" ? d.notes.slice(0, 2000) : JSON.stringify(d && d.notes || {}).slice(0, 2000);
+  const rows = Math.max(0, Math.round(+((d && d.rows) || 0)));
+  const sha = String(d && d.sheet_sha256 || "").slice(0, 64);
+  const id = randHex(8), at = iso();
+  const caps = await env.DB.prepare("SELECT code, sector FROM users WHERE role = 'captain' AND active = 1").all();
+  const stmts = [env.DB.prepare("INSERT INTO submissions (id, kind, period, from_day, to_day, by, at, totals, rows, notes, sheet_sha256) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+    .bind(id, kind, period, from_day, to_day, me.code, at, JSON.stringify(totals), rows, notes, sha)];
+  for (const c of caps.results) stmts.push(evStmt(env, at, c.sector, me.code, c.code, "submission", id, { kind, period, from_day, to_day, by: me.code }));
+  await env.DB.batch(stmts);
+  await log(env, me.code, "submission", id, `${kind} ${period}`);
+  return out({ ok: true, id, at, kind, period, from_day, to_day });
 }
 
 /* ---------- machine access for the learning run (read key) ---------- */

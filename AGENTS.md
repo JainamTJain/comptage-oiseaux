@@ -77,6 +77,7 @@ Gabin's meeting on 26 December 2026 asked for: more confidence in results, sever
 - **A resend without dots** (photo unreadable on the phone) never erases dots already stored; the phone keeps the item and retries the photo up to 10 times.
 - **Cross-check:** Cursor reviewed the server and UI twice (5 must-fix, then 1 more); all fixed with tests.
 - **Sectors on the map and lines of sight (January 2027):** `GET /sectors` returns each sector's `geo`; `POST /sectors/geo {id, area}` (colonel, admin); `GET /lines` returns every active line and the assignments in the caller's scope; `POST /lines {sector, lines}` replaces a sector's lines (a captain always writes his own sector; ids are unique across sectors, 409 otherwise); `POST /assign {code, line}` (captain: rangers of his sector or himself; colonel, admin: anyone; the line must be in the person's sector). `/auth/login` and `/me` return the person's `line`; `/data` sessions carry `photo` (position, direction, lens) and `line`. See `docs/field-methods.md`.
+- **Activity feed and sheet hand-off (January 2027):** table `events` (id, at, sector, code_from, code_to, kind, ref, data), written in the same D1 batch as the action. `GET /events?since=&limit=100` is scoped: a ranger sees events addressed to him and decisions on his photos; a captain sees his sector; colonel and admin see the park. The phone groups consecutive photos from the same person within 30 minutes. Table `submissions` (id, kind jan|month, period, from_day, to_day, by, at, totals JSON, rows, notes, sheet_sha256). `POST /submissions` (colonel, admin) and `GET /submissions` (captain and above). During Learning and Comparison the notebook stays official (`docs/field-methods.md` section 5): the colonel chooses Carnet or Points per sector; with Carnet, photo rows use `eye` when it was entered.
 - **Field manual (French):** "Comptage Djoudj : guide de terrain et d'intégration", kept by the project leads, covering installation, accounts, each role's view, a census day minute by minute, error checks, cross-checking against hand counts, and the four-phase adoption plan with gates.
 
 ## 5. Decisions that are settled (change only with new evidence)
@@ -137,7 +138,7 @@ Send screen shows progress <---------------- status.json on GitHub Pages <-- gat
 | `backend/ramp.py` | Back office: `merge`, `agree`, `split`, `evaluate`, `reconcile`, `gate`, `status` | Yes |
 | `backend/fetch_inbox.py` | Downloads every upload through the inbox (`{action: list}`, then `{action: get}` which streams raw bytes, with the `INBOX_READ_KEY` secret), prunes old photos above `PRUNE_AT_MB` (750) down to `PRUNE_TO_MB` (600), writes `backend/state/pruned.json` and `storage.json`, and rebuilds the phone's export format | Yes |
 | `backend/train_detector.py` | DeepForest fine-tuning: crops of promised areas, dot to box by bird size, cut-off tuned on validation, test predictions, ONNX export attempt | Yes (**not yet run**) |
-| `backend/cloudflare/worker.js` | The inbox: `POST /photo?app&name&day` stores a JPEG (checked: size up to 12 MB, JPEG magic bytes); `POST /` stores a session's or record's JSON after a shape check; `GET /setup` makes the read key once; `{action: list, get, delete, key}` serves the learning run (delete accepts photos only). `wrangler.toml` is for local tests only; the live Worker is pasted in the dashboard | Yes |
+| `backend/cloudflare/worker.js` | The team server: accounts, uploads, validation, lines, `GET /events`, `GET/POST /submissions`. `ensureSchema` adds missing tables and columns when the file is pasted in the dashboard. `POST /photo` stores a JPEG; machine access uses the read key. `wrangler.toml` is for local tests only | Yes |
 | `backend/optimize.py` | Sample share by flock size, the double-dotting plan, the detector cut-off (see `docs/optimization.md`) | Yes |
 | `backend/estimate.py` | The same statistics functions as `src/estimate.js`, for the weekly pipeline | Yes |
 | `docs/statistics.md` | What each estimator answers, the formula, a worked example, and the tested coverage | Yes |
@@ -154,7 +155,7 @@ Send screen shows progress <---------------- status.json on GitHub Pages <-- gat
 
 ### Screens and navigation
 
-- `go(name)` shows one `<section class="screen" id="s-NAME">`: `home`, `photo`, `guide`, `tally`, `list`, `send`, `settings`, plus `team` (team.js) and `map` (sectors.js). The tab bar (`#tabbar`, first child of `.app`; `#teamTile` is its team button) shows on `TAB_SCREENS` and hides while working (`body.tabs-off`); on laptops it is the left rail. Rail-only buttons use `data-nav`, so `[data-go=…]` always finds a visible button first. Each push adds a history entry, so the phone's back button works. `[data-go]`, `[data-back]`, `[data-help]` and `[data-close]` are handled by one document click listener.
+- `go(name)` shows one `<section class="screen" id="s-NAME">`: `home`, `photo`, `guide`, `tally`, `list`, `send`, `settings`, plus `team` (team.js) and `map` (sectors.js). Home and the team screen show a **Nouveautés** card when signed in. Colonel and admin **Résultats** has **Transmettre la fiche**. The tab bar (`#tabbar`, first child of `.app`; `#teamTile` is its team button) shows on `TAB_SCREENS` and hides while working (`body.tabs-off`); on laptops it is the left rail. Rail-only buttons use `data-nav`, so `[data-go=…]` always finds a visible button first. Each push adds a history entry, so the phone's back button works. `[data-go]`, `[data-back]`, `[data-help]` and `[data-close]` are handled by one document click listener.
 - Sheets (bottom panels): `#spSheet` (species), `#visitSheet` (today's count), `#editSheet` (edit a record), `#toolsSheet` (photo tools), `#viewSheetP` (display: image adjustment, marks, sharp pixels, work grid, 100% zoom), `#helpSheet`. Use `openSheet(sel)` and `closeSheets()`.
 - First run: `#intro` overlay, four pages (`renderIntro`, `IP` index). It asks for the ranger's name, then offers the guided example chooser (`openTutChooser`). Several species is first and recommended; Pelicans stays the short option. It shows again from Settings.
 
@@ -230,6 +231,8 @@ Design system v3 (26 December 2026), "an instrument, not an app". The full ratio
 | `flock.status` | Last `status.json` |
 | `flock.lang` | Language |
 | `flock.dateKept` | Set when the visit date is deliberately kept off today |
+| `flock.feedSeen.<code>` | Last-seen time of the activity feed, per account |
+| `flock.alerts` | `1` when this phone may show a notification while the app is open |
 
 **Record:**
 `{id, at, sp, count, quality, source: photo|block|tally, photoId, eye, by, v: {site, code, date, parent, region, isNew, lat, lon, method, countType, coverage, water, ice, tidal, weather, disturbed, part}}`
@@ -311,12 +314,13 @@ python3 test/auto_ui_test.py   # in the app: nothing while dotting, count after 
 node test/geo_test.js          # lines of sight: sides, fixed posts, overlaps in ha, coverage, the real park map, photo wedges (30 checks)
 python3 test/sectors_test.py   # demo mode: captain draws an overlapping line and saves, photo flags and mini map, double counts by place,
                                # colonel draws a sector, eco guard's home and map, second view kept as the larger view, "in trees" saved
+python3 test/feed_ui_test.py   # What's new badge and card, tap opens the photo, mark read; colonel checklist, override, sheet download, submission listed
 # test/species_bench/ measures suggestSpecies on real birds of four studies (needs weecology/BirdDetector figures; see its README)
 # SHOT_LANG=en before ui_walk, team_ui_test, multispecies_test or mask_test writes English screenshots to ui_en/ and ui_team_en/
 # (used for the English copy of the field guide; team_ui_test then reports its French-wording checks as failures, which is expected)
 ```
 
-**Before any pull request:** rebuild, then run `team_test.py`, `team_ui_test.py`, `multispecies_test.py`, `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `species_suggest_test.py`, `photo_context_test.py`, `series_test.py`, `tutorial2_test.py`, `guided_chain_test.py`, `tour_test.py`, `sectors_test.py`, `test/geo_test.js`, `backend/test_ramp.py`, `backend/test_optimize.py`, `backend/test_species.py`, `test/estimate_test.js` and `backend/test_estimate.py`. All must pass with no page errors.
+**Before any pull request:** rebuild, then run `team_test.py`, `team_ui_test.py`, `multispecies_test.py`, `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `species_suggest_test.py`, `photo_context_test.py`, `series_test.py`, `tutorial2_test.py`, `guided_chain_test.py`, `tour_test.py`, `sectors_test.py`, `feed_ui_test.py`, `auto_ui_test.py`, `test/geo_test.js`, `backend/test_ramp.py`, `backend/test_optimize.py`, `backend/test_species.py`, `test/estimate_test.js` and `backend/test_estimate.py`. All must pass with no page errors.
 
 ## 11. Rules that must not be broken
 

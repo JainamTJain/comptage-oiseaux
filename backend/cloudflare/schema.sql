@@ -120,6 +120,35 @@ CREATE TABLE IF NOT EXISTS audit (
   detail TEXT NOT NULL DEFAULT ''
 );
 
+CREATE TABLE IF NOT EXISTS events (      -- what happened, for the phone's "Nouveautés" card
+  id        TEXT PRIMARY KEY,
+  at        TEXT NOT NULL,
+  sector    TEXT NOT NULL DEFAULT '',
+  code_from TEXT NOT NULL DEFAULT '',
+  code_to   TEXT NOT NULL DEFAULT '',     -- the person this event is addressed to, if any
+  kind      TEXT NOT NULL,                -- photo | hand | review | line | assign | account | sector | submission | changed
+  ref       TEXT NOT NULL DEFAULT '',     -- session id, record id, line id, account code, submission id
+  data      TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS events_at ON events(at);
+CREATE INDEX IF NOT EXISTS events_sector ON events(sector, at);
+CREATE INDEX IF NOT EXISTS events_to ON events(code_to, at);
+
+CREATE TABLE IF NOT EXISTS submissions ( -- a sheet handed to Wetlands (or DPN, for a monthly count)
+  id          TEXT PRIMARY KEY,
+  kind        TEXT NOT NULL,              -- jan | month
+  period      TEXT NOT NULL,              -- 2027-01 for the IWC, YYYY-MM for a monthly count
+  from_day    TEXT NOT NULL,
+  to_day      TEXT NOT NULL,
+  by          TEXT NOT NULL,
+  at          TEXT NOT NULL,
+  totals      TEXT NOT NULL DEFAULT '{}', -- official and dots totals, and the source used per sector
+  rows        INTEGER NOT NULL DEFAULT 0,
+  notes       TEXT NOT NULL DEFAULT '',
+  sheet_sha256 TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS submissions_at ON submissions(at);
+
 -- The 7 counting sectors, as placeholders until the DPN shares their official names and IWC site codes.
 INSERT OR IGNORE INTO sectors (id, name, sort) VALUES
   ('S1','Secteur 1',1),('S2','Secteur 2',2),('S3','Secteur 3',3),('S4','Secteur 4',4),

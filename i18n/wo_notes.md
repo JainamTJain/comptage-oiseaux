@@ -168,3 +168,10 @@ These strings fall back to French in Wolof until a native speaker drafts them. K
 
 - Chooser: `tutPickP`, `tut2D`, `tutRec`, `tutNext`.
 - After the example: `chainRecH`, `chainRecP`, `chainSite`, `chainTime`, `chainPlace`, `chainDir`, `chainPhoto`, `chainSendH`, `chainSendP`, `chainSendWait`, `chainCapH`, `chainCapP`, `chainPhotoH`, `chainPhotoP`, `chainMapH`, `chainMapP`, `chainFlagH`, `chainFlagP`, `chainJudgeH`, `chainJudgeP`, `chainColH`, `chainColP`, `chainDblH`, `chainDblP`, `chainPhH`, `chainPhP`, `chainXlsH`, `chainXlsP`, `chainEndH`, `chainEndP`, `chainEnd1` to `chainEnd5`, `chainHome`.
+
+## To translate (activity feed and sheet hand-off, January 2027)
+
+These strings fall back to French in Wolof until a native speaker drafts them. Keep IWC, Wetlands International, DPN and iwc.wetlands.org in French.
+
+- Feed: `fdH`, `fdEmpty`, `fdOpen`, `fdWait`, `fdWait1`, `fdPhoto`, `fdPhotos`, `fdHand`, `fdRevOk`, `fdRevBack`, `fdRevNo`, `fdRevOther`, `fdLine`, `fdAssign`, `fdAssignOff`, `fdAccNew`, `fdAccReset`, `fdAccNewOther`, `fdAccResetOther`, `fdSector`, `fdSub`, `fdChanged`, `fdFix`, `fdMineToday`, `fdMineMonth`, `fdStWait`, `fdStOk`, `fdStBack`, `fdStNo`, `fdAlert`, `fdAlertD`, `fdAlertOn`, `fdAlertOff`.
+- Hand-off: `sbH`, `sbD`, `sbJan`, `sbMonth`, `sbPeriod`, `sbGo`, `sbWait`, `sbBack`, `sbDbl`, `sbEmpty`, `sbNoline`, `sbNoeye`, `sbFix`, `sbOver`, `sbNote`, `sbNeedNote`, `sbSrc`, `sbCarnet`, `sbDots`, `sbAccept`, `sbSend`, `sbAfterH`, `sbAfterP`, `sbAfterM`, `sbDone`, `sbList`, `sbNone`, `sbSent`, `sbAfter`, `sbSrcTag`.

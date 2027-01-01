@@ -798,3 +798,13 @@ ul.chk li.good{border-color:#b9dcc8;background:var(--ok-soft);color:#0e5f3a}
 .mapv.sat .m-water, .mapv.sat .m-wetland{ fill-opacity:.12; stroke-opacity:.5; }
 .mapv.sat .m-strip{ fill-opacity:.32; }
 .mapv.sat .m-poit, .mapv.sat .m-lbl{ fill:#fff; stroke:#0b2a22; }
+.fd-card{margin:12px 0 14px;display:grid;gap:8px}
+.fd-card>b{font-family:var(--display);font-stretch:80%;font-size:22px}
+.fd-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--hair);padding:10px 0;min-height:48px;color:inherit}
+.fd-row .t{flex:1;min-width:0}
+.fd-row b{display:block;font:700 16px/1.35 var(--ui)}
+.fd-row small{display:block;color:var(--mute);font-size:15px;margin-top:2px}
+.fd-wait b{color:var(--flam)}
+.fd-check{border-top:1px solid var(--hair);padding:12px 0;display:grid;gap:8px}
+.fd-src{padding:10px 0;border-top:1px solid var(--hair)}
+.fd-src b{display:block;margin-bottom:6px}

@@ -1028,13 +1028,13 @@ function addRecord(code, count, quality, source, photoId, eye){
   RECENT = [code, ...RECENT.filter(c => c !== code)].slice(0, 8); persist(); return r;
 }
 /* a flock written in the notebook with no usable photo: the number is typed from the notebook, never counted again here */
-let TALLY = 0, EST = false;
+let TALLY = 0, estOn = false;   // estOn: the notebook "estimate" tick. EST is the statistics layer in estimate.js
 function setTally(n){ TALLY = Math.max(0, n | 0); $("#tallyIn").value = TALLY ? String(TALLY) : ""; }
 $("#tallyIn").oninput = e => { const d = e.target.value.replace(/\D/g, "").slice(0, 7); e.target.value = d; TALLY = +d || 0; };
-$("#estChk").onclick = () => { EST = !EST; $("#estChk").classList.toggle("on", EST); };
+$("#estChk").onclick = () => { estOn = !estOn; $("#estChk").classList.toggle("on", estOn); };
 $("#tallySave").onclick = () => {
   if (!TALLY){ toast(t("tallyNone")); $("#tallyIn").focus(); return; } if (!VISIT.site){ toast(t("noSite")); openVisit(); return; }
-  addRecord(ACTIVE, TALLY, EST ? -1 : 0, "tally"); toast(`${t("saved")} : ${fmt(TALLY)} ${spName(ACTIVE)}`); setTally(0); EST = false; $("#estChk").classList.remove("on"); sendQueue();
+  addRecord(ACTIVE, TALLY, estOn ? -1 : 0, "tally"); toast(`${t("saved")} : ${fmt(TALLY)} ${spName(ACTIVE)}`); setTally(0); estOn = false; $("#estChk").classList.remove("on"); sendQueue();
 };
 let EDIT = null;
 const QUAL = () => FRISH() ? [["0","0  Comptage"],["-1","-1  Estimation"],["-2","-2  Extrapolé (carrés)"],["-3","-3  Inconnu"]] : [["0","0  Count"],["-1","-1  Estimate"],["-2","-2  Extrapolated (squares)"],["-3","-3  Unknown"]];

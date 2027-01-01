@@ -425,7 +425,14 @@ function readExif(buf){
         if (tag === 0x010F) out.make = str(cnt, vo); else if (tag === 0x0110) out.model = str(cnt, vo);
         else if (tag === 0x8769) exifP = u32(vo); else if (tag === 0x8825) gpsP = u32(vo); else if (tag === 0x0132 && !out.taken) out.taken = str(cnt, vo);
       });
-      if (exifP) ifd(b + exifP, (tag, type, cnt, vo) => { if (tag === 0x9003) out.taken = str(cnt, vo); else if (tag === 0x9011) out.offset = str(cnt, vo); });
+      if (exifP) ifd(b + exifP, (tag, type, cnt, vo) => {
+        if (tag === 0x9003) out.taken = str(cnt, vo); else if (tag === 0x9011) out.offset = str(cnt, vo);
+        else if (tag === 0xA405) out.f35 = u16(vo);                                   // focal length, 35 mm equivalent
+        else if (tag === 0x920A) out.focal = Math.round(rat(b + u32(vo)) * 100) / 100;  // real focal length, mm
+        else if (tag === 0xA404){ const z = rat(b + u32(vo)); if (z > 0) out.dzoom = Math.round(z * 100) / 100; }   // digital zoom
+        else if (tag === 0x829A){ const e = rat(b + u32(vo)); if (e > 0) out.exposure = e; }                        // shutter time, s
+        else if (tag === 0xA002) out.pxW = type === 3 ? u16(vo) : u32(vo); else if (tag === 0xA003) out.pxH = type === 3 ? u16(vo) : u32(vo);
+      });
       if (gpsP){
         const g = {};
         ifd(b + gpsP, (tag, type, cnt, vo) => {
@@ -483,7 +490,10 @@ const LIGHT = { HIGH:35, BACK:60 };   // sun higher than 35 degrees: hard light;
 function photoContext(x, fallback){
   x = x || {}; fallback = fallback || {};
   const c = {};
-  for (const k of ["lat", "lon", "dir", "alt", "make", "model", "pitch", "relAlt"]) if (x[k] != null && x[k] !== "") c[k] = x[k];
+  for (const k of ["lat", "lon", "dir", "alt", "make", "model", "pitch", "relAlt", "f35", "focal", "dzoom", "exposure"]) if (x[k] != null && x[k] !== "") c[k] = x[k];
+  // a drone's height and lens give the size of one pixel on the ground (36 mm is the width of a 35 mm frame)
+  const longPx = fallback.imgW || Math.max(x.pxW || 0, x.pxH || 0);
+  if (x.relAlt > 2 && x.f35 > 0 && longPx) c.gsd = Math.round(x.relAlt * 36 / (x.f35 * longPx) * 1000) / 10;   // cm per pixel on the ground
   const when = exifDate(x.taken, x.offset);
   if (when && !isNaN(when)) c.taken = when.toISOString();
   // a drone looking down sees birds from above, all the same size; a drone or phone looking across sees them shrink with distance
@@ -494,7 +504,11 @@ function photoContext(x, fallback){
     const s = sunPosition(when, lat, lon);
     c.sunEl = Math.round(s.el); c.sunAz = Math.round(s.az); c.sunFrom = c.lat != null ? "photo" : "place";
     const off = c.dir != null ? Math.abs(((c.dir - s.az) % 360 + 540) % 360 - 180) : null;
-    c.light = s.el < 0 ? "dark" : off != null && off < LIGHT.BACK && s.el < 60 && c.view === "side" ? "back" : s.el > LIGHT.HIGH ? "hard" : s.el < 6 ? "low" : "good";
+    if (c.view === "aerial"){
+      // seen from above, the sun's height decides the shadows: long shadows get counted as birds and join neighbours
+      // in a dense colony; a counting study with decoys found accuracy highest around midday (Jones et al. 2023)
+      c.light = s.el < 0 ? "dark" : s.el < 25 ? "longshadow" : "good";
+    } else c.light = s.el < 0 ? "dark" : off != null && off < LIGHT.BACK && s.el < 60 ? "back" : s.el > LIGHT.HIGH ? "hard" : s.el < 6 ? "low" : "good";
   }
   return c;
 }

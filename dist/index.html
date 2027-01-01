@@ -505,6 +505,26 @@ details.more[open] summary::after{content:"\2212"}
 .rv-mine-r{flex-direction:column;align-items:stretch}
 .rv-mine-r .btn{width:100%}
 @media (min-width:900px){.rv-mine-r{flex-direction:row;align-items:center}.rv-mine-r .btn{width:auto}}
+/* photo display controls */
+.vtools button.icon{padding:0 12px}
+.cellbar{position:absolute;left:10px;right:10px;bottom:68px;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;background:rgba(255,255,255,.97);border-radius:var(--rc);box-shadow:var(--float);font-size:15px;font-weight:700}
+.cellbar span{flex:1;min-width:0}
+.cellbar .btn{width:auto;flex:none}
+.rowck{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
+.rowck input{width:24px;height:24px;accent-color:var(--brand);flex:none;margin-top:2px}
+.rowck span{display:grid;gap:2px}.rowck small{color:var(--mute);font-size:15px}
+#viewSheetP .btn.line{margin-top:12px}
+#viewSheetP input[type=range]{width:100%;accent-color:var(--brand)}
+.vside{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
+.vside button{width:48px;height:48px;border-radius:var(--rc);background:rgba(255,255,255,.97);display:grid;place-items:center;box-shadow:var(--float);touch-action:none;user-select:none;-webkit-user-select:none}
+.vside button:active{background:#fff;transform:translateY(1px)}
+.vside svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--ink)}
+.guide{margin-bottom:10px}
+.guide ol{margin:6px 0 4px;padding-left:22px;display:grid;gap:10px;font-size:17px;line-height:1.5}
+.guide summary{font-weight:700}
+.ctxnote.warn{background:var(--flam-soft);color:#8f1d47}
+.serstrip{display:block;width:100%;height:auto;margin-top:8px;border-radius:8px}
+.cellbar[hidden]{display:none}
 
 </style>
 </head>
@@ -527,6 +547,7 @@ details.more[open] summary::after{content:"\2212"}
       <div class="tiles">
         <button class="tile main" data-pick><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="3"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6.5 10 4.5h4l1.5 2"/></svg></span><span class="t"><b data-t="tPhoto"></b><span data-t="tPhotoD"></span></span><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
         <div class="rows">
+        <button class="tile" data-go="guide"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3v11H4z"/><circle cx="12" cy="13" r="3.2"/><path d="M19.5 4v3M18 5.5h3"/></svg></span><span class="t"><b data-t="tGuide"></b><span data-t="tGuideD"></span></span></button>
         <button class="tile" data-go="tally"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-11z"/><path d="M6.5 3.5v17M4.5 7.5h4M4.5 12h4M4.5 16.5h4M11 9h5M11 13h5"/></svg></span><span class="t"><b data-t="tTally"></b><span data-t="tTallyD"></span></span></button>
         <button class="tile" data-go="list"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17.5" r="1"/></svg></span><span class="t"><b data-t="tList"></b><span id="tListD"></span></span><span class="badge" id="listBadge">0</span></button>
         <button class="tile wide" data-go="send"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12.5 20 5l-5.5 15-3-6.5z"/><path d="m11.5 13.5 3-3"/></svg></span><span class="t"><b data-t="tSend"></b><span id="tSendD"></span></span><span class="badge" id="sendBadge" style="display:none"></span></button>
@@ -560,6 +581,10 @@ details.more[open] summary::after{content:"\2212"}
       <div class="viewer" id="viewer">
         <canvas id="cv"></canvas>
         <div class="count"><b class="num" id="hudN">0</b><span id="hudSp"></span><small id="hudEst" style="display:none"></small></div>
+        <div class="vside">
+          <button id="viewBtn" class="tip-l" data-tip-t="tipView" aria-label="Affichage"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button>
+          <button id="peekBtn" class="tip-l" data-tip-t="tipPeek" aria-label="Sans les points"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
         <div class="vtools">
           <button class="zoom tip-up" id="zoomOut" data-tip-t="tipZoomOut" aria-label="-"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M16.5 16.5 20 20"/></svg></button>
           <button class="zoom tip-up" id="zoomIn" data-tip-t="tipZoomIn" aria-label="+"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M16.5 16.5 20 20"/></svg></button>
@@ -569,6 +594,7 @@ details.more[open] summary::after{content:"\2212"}
           <button id="moreBtn" class="tip-up tip-l" data-tip-t="tipMore"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span data-t="vMore"></span></button>
         </div>
         <canvas id="loupe" class="loupe" width="300" height="300"></canvas>
+        <div class="cellbar" id="cellBar" hidden><span id="cellTxt"></span><button class="btn line sm" id="cellDone"></button><button class="btn primary sm" id="cellNext"></button></div>
         <div class="busy" id="busy"><span data-t="counting"></span></div>
       </div>
       <div class="spbar" id="spBar" hidden></div>
@@ -579,6 +605,14 @@ details.more[open] summary::after{content:"\2212"}
   </section>
 
   <!-- TALLY -->
+  <section class="screen" id="s-guide">
+    <div class="bar">
+      <button class="ib" data-back data-tip-t="tipBack" aria-label="retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 data-t="tGuide"></h1>
+    </div>
+    <div class="scroll" id="guideBody"></div>
+  </section>
+
   <section class="screen" id="s-tally">
     <div class="bar">
       <button class="ib" data-back data-tip-t="tipBack" aria-label="retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -719,6 +753,26 @@ details.more[open] summary::after{content:"\2212"}
   </div>
 </div>
 
+<!-- display: how the photo and the dots are shown; changes nothing that is saved -->
+<div class="sheet" id="viewSheetP">
+  <div class="sh"><h3 data-t="dispH"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sb">
+    <div class="sec" data-t="dispImg" style="margin-top:0"></div>
+    <div class="chips" id="enhChips"></div>
+    <p class="note" id="enhNote"></p>
+    <div class="sec" data-t="dispMark"></div>
+    <div class="chips" id="markChips"></div>
+    <label class="field"><span data-t="dispSize"></span><input type="range" id="markSize" min="50" max="200" step="10"></label>
+    <div class="sec" data-t="dispZoom"></div>
+    <div class="rows">
+      <label class="rowck"><input type="checkbox" id="sharpPx"><span><b data-t="dispSharp"></b><small data-t="dispSharpD"></small></span></label>
+      <label class="rowck"><input type="checkbox" id="workGrid"><span><b data-t="dispGrid"></b><small data-t="dispGridD"></small></span></label>
+    </div>
+    <button class="btn line" id="zoom100" data-t="dispZ100"></button>
+    <p class="note" id="resNote"></p>
+  </div>
+</div>
+
 <!-- photo tools -->
 <div class="sheet" id="toolsSheet">
   <div class="sh"><h3 data-t="toolsH"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -768,7 +822,7 @@ const CONFIG = {"upload_url": "https://comptage-inbox.comptage-djoudj.workers.de
 /* ---------- words (French first, English second) ---------- */
 const T = {
 fr:{
-appName:"Comptage Djoudj", heroKick:"Recensement des oiseaux d'eau", photoCredit:"Pélicans blancs, vue de drone", pickKick:"Pointer une photo", tipLang:"Langue : français, wolof, english", tipHelp:"Aide sur cet écran", tipBack:"Retour", tipClose:"Fermer", tipUndo:"Annuler le dernier geste (Z)", tipFit:"Voir toute la photo (F)", tipMore:"Plus d'outils : effacer, recommencer, autre photo", tipZoomIn:"Zoomer (+)", tipZoomOut:"Dézoomer (−)", vUndo:"Annuler", vFit:"Recadrer", vMore:"Outils", keysH:"Raccourcis clavier", keysL:"<kbd>Z</kbd> annuler <kbd>F</kbd> toute la photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>Espace</kbd> + glisser : déplacer", legFound:"Oiseau pointé", legMissed:"Oiseau oublié", legExtra:"Point en trop", tutTruthNote:"Les cercles jaunes montrent les oiseaux sans point. Zoomez pour les voir.", hello:"Bonjour {n}", helloAnon:"Bonjour", change:"Modifier", today:"Aujourd'hui", chooseSite:"Choisir le site", dotsBy:"Points par {n}",
+appName:"Comptage Djoudj", heroKick:"Recensement des oiseaux d'eau", photoCredit:"Pélicans blancs, vue de drone", pickKick:"Pointer une photo", tipLang:"Langue : français, wolof, english", tipHelp:"Aide sur cet écran", tipBack:"Retour", tipClose:"Fermer", tipUndo:"Annuler le dernier geste (Z)", tipFit:"Voir toute la photo (F)", tipMore:"Plus d'outils : effacer, recommencer, autre photo", tipZoomIn:"Zoomer (+)", tipZoomOut:"Dézoomer (−)", vUndo:"Annuler", vFit:"Recadrer", vMore:"Outils", keysH:"Raccourcis clavier", keysL:"<kbd>Z</kbd> annuler <kbd>F</kbd> toute la photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>1</kbd> zoom 100 % <kbd>H</kbd> maintenir : sans les points <kbd>N</kbd> case suivante <kbd>Espace</kbd> + glisser : déplacer", legFound:"Oiseau pointé", legMissed:"Oiseau oublié", legExtra:"Point en trop", tutTruthNote:"Les cercles jaunes montrent les oiseaux sans point. Zoomez pour les voir.", hello:"Bonjour {n}", helloAnon:"Bonjour", change:"Modifier", today:"Aujourd'hui", chooseSite:"Choisir le site", dotsBy:"Points par {n}",
 tPhoto:"Pointer une photo", tPhotoD:"Une photo prise sur le terrain", tTally:"Reporter le carnet", tTallyD:"Un groupe noté sans photo", tList:"Mes relevés", tSend:"Envoyer", lTut:"Exemple guidé", lHelp:"Aide", lSettings:"Réglages",
 listD:"{n} relevés aujourd'hui", listD0:"Rien pour l'instant", sendDok:"Tout est envoyé", sendDwait:"{n} en attente d'envoi", sendDoff:"Envoi par fichier",
 pickH:"Choisissez une photo du groupe", pickP:"Ouvrez une photo prise dans le bateau ou à pied. Une photo par groupe d'oiseaux.", pickBtn:"Ouvrir une photo",
@@ -796,7 +850,7 @@ privacy:"Tout reste sur ce téléphone tant que rien n'est envoyé. Les photos e
 pickSp:"Choisir l'espèce", spSearchPh:"Nom, nom latin ou code (ex. PELON)", frequent:"Fréquentes à Djoudj", recent:"Récentes", unsure:"Espèce incertaine (groupes)", results:"Résultats", close:"Fermer", done:"OK",
 todayH:"Le comptage d'aujourd'hui", fSite:"Site", fSiteD:"Le secteur où vous comptez, par exemple Djoudj Grand Lac.", fDate:"Date", fMethod:"Comment vous comptez", fConditions:"Conditions et codes IWC (facultatif)", fSiteCode:"Code site IWC", fSiteCodeD:"Si vous le connaissez. Sinon, laissez vide.", fNew:"Nouveau site", fNewD:"Le site n'a pas encore de code IWC", fParent:"Site parent", fRegion:"Région", fGps:"Position", getGps:"Prendre la position GPS",
 editTitle:"Modifier le relevé", notYours:"Ce relevé appartient à {c} : seul ce compte peut le modifier ou le supprimer.", delete:"Supprimer", saved:"Enregistré", noSite:"Choisissez d'abord le site", nothing:"Aucun point sur cette photo", needName:"Indiquez votre nom dans Réglages", needPromise:"Cochez la case : chaque oiseau est-il pointé ?",
-confirmNew:"Abandonner cette photo ? Les points non enregistrés seront perdus.", ctxAerial:"Photo de drone vue de dessus : les oiseaux ont tous la même taille, un seul cadre suffit.", ctxHard:"Prise à {h}, soleil haut ({e}°) : lumière dure, les couleurs trompent et les espèces se ressemblent. Tôt le matin ou en fin d'après-midi, c'est plus facile.", ctxBack:"Prise à {h}, face au soleil : les oiseaux sortent en silhouette. Fiez-vous aux formes et aux tailles plutôt qu'aux couleurs.", ctxLow:"Prise à {h}, soleil très bas : image sombre, regardez de près avant de pointer.", ctxSug:"Lumière difficile sur cette photo : vérifiez aussi quelques suggestions sûres avant de les accepter.", reopenGone:"Cette photo n'est pas sur ce téléphone. Corrigez-la sur le téléphone qui l'a pointée.", reopened:"Photo rouverte avec ses points. Corrigez, puis enregistrez.", exported:"Fichier prêt", noRecords:"Aucun relevé pour l'instant", imported:"{n} relevés importés", gpsOk:"Position enregistrée", gpsFail:"GPS indisponible", estOf:"{n} dans les carrés ({p} %)",
+confirmNew:"Abandonner cette photo ? Les points non enregistrés seront perdus.", serNext:"Photo suivante de la même série", serSaved:"Photo {i} de la série enregistrée.", serThis:"Photo {i} de la série.", serFound:"La partie commune avec la photo précédente, environ {p} % de la largeur, est grisée : ses oiseaux sont déjà comptés.", serAgree:"Les pixels ({a} %) et la boussole ({b} %) sont d'accord.", serDisagree:"Attention : les pixels disent {a} %, la boussole {b} %. Regardez votre repère ci-dessous et ajustez la partie grisée avec Outils.", serCompass:"Estimée avec la boussole seulement : vérifiez avec votre repère.", serNone:"La partie commune n'a pas pu être trouvée. Grisez-la vous-même avec Outils, Partie déjà comptée, en vous aidant du repère.", tGuide:"Bien photographier", tGuideD:"Téléphone, série, repères, drone", guideIntro:"Une bonne photo se pointe deux fois plus vite. Ces conseils viennent du terrain à Djoudj et d'études sur le comptage d'oiseaux par photo.", guide:[{"h": "Au téléphone : une photo", "steps": ["Arrêtez le bateau, ou laissez-le dériver doucement. Tenez le téléphone à l'horizontale, à deux mains, coudes serrés contre le corps.", "Pas de zoom numérique : il agrandit l'image sans ajouter de détail. Restez à 1×, ou prenez l'objectif 2× ou 3× si le téléphone en a un. Vous agrandirez dans l'outil.", "Touchez le groupe sur l'écran pour faire la mise au point. Si les oiseaux blancs sont brûlés, glissez le doigt vers le bas pour assombrir un peu.", "Prenez trois photos de suite et gardez la plus nette.", "Soleil dans le dos si possible. En plein soleil de la mi-journée, les couleurs s'écrasent et les espèces se ressemblent : tôt le matin ou en fin d'après-midi, c'est plus facile.", "Photo d'abord, comptage au carnet ensuite. Une photo = un groupe = une ligne du carnet."]}, {"h": "Au téléphone : un groupe trop large (une série)", "steps": ["Restez à un seul point. Vous tournez sur vous-même ; le bateau ne bouge pas, vous n'avancez pas.", "Commencez un peu avant le premier oiseau à gauche, et terminez un peu après le dernier à droite.", "D'une photo à la suivante, gardez environ un tiers en commun. Gardez l'horizon à la même hauteur dans l'image.", "Faites la série vite, en moins de 15 secondes : les oiseaux bougent moins.", "Dans l'outil, après la première photo, touchez « Photo suivante de la même série ». La partie commune est grisée pour vous ; vérifiez-la.", "Dans le carnet : une seule ligne pour toute la série."]}, {"h": "Les repères fixes, et quand ils trompent", "steps": ["Choisissez un repère lointain dans la partie commune : un arbre mort, un poteau, un buisson, un coude de la berge. Il aide à voir où s'arrête la photo précédente.", "Si le bateau a bougé entre deux photos, les oiseaux proches se décalent par rapport au repère lointain : on compte deux fois ou on oublie des oiseaux. C'est pour cela qu'on reste à un seul point.", "Deux repères semblables (deux arbres morts) se confondent facilement. Un repère qui bouge (pirogue, troupeau, oiseau posé) n'en est pas un.", "L'outil ne se fie donc pas au repère seul. Il compare les pixels des deux photos et, quand le téléphone les enregistre, les directions de la boussole. Quand les deux ne sont pas d'accord, il vous demande de vérifier.", "Le meilleur repère, ce sont les oiseaux eux-mêmes : un petit groupe facile à reconnaître dans la partie commune montre exactement où elle commence."]}, {"h": "Tourner autour du groupe ?", "steps": ["Pas pour compter. En marchant autour, chaque oiseau est vu sous un autre angle et on ne le retrouve plus d'une photo à l'autre : on compte deux fois.", "Si le groupe est profond et que des oiseaux se cachent derrière d'autres, prenez une deuxième série depuis un autre point, à peu près à angle droit, et notez-la « vue 2 ». On ne les additionne pas : la différence entre les deux vues mesure la part cachée.", "Pour un groupe très dense, ou une colonie qui niche, le drone voit ce que le bateau ne voit pas."]}, {"h": "Au drone", "steps": ["Caméra à la verticale, tournée droit vers le sol, en pleine résolution (48 mégapixels si le drone le permet), sans zoom numérique.", "Décollez loin de la colonie et montez avant de vous approcher. Restez à au moins 60 mètres au-dessus des oiseaux : dans une étude sur des colonies mixtes, le dérangement augmentait nettement à 46 mètres, pas à 61 mètres et au-dessus. Arrêtez si les oiseaux s'envolent.", "À 60 mètres, un drone de 48 mégapixels voit environ 1 centimètre par pixel : largement assez pour pointer chaque oiseau. L'outil calcule cette taille à partir de la photo.", "Volez en milieu de matinée ou à la mi-journée, ou par ciel voilé. Avec un soleil bas, les ombres sont longues : dans une colonie serrée elles se touchent et on les compte comme des oiseaux.", "Réglez l'exposition à −0,7 pour ne pas brûler les oiseaux blancs, et une vitesse rapide (1/1000 s). Restez immobile deux secondes avant chaque photo.", "Pour une grande colonie, faites des photos qui se suivent sans se recouvrir, ou marquez la partie commune avec « Partie déjà comptée »."]}], tipPeek:"Maintenir pour voir la photo sans les points (H)", tipView:"Affichage : image, forme des points, zoom", dispH:"Affichage", dispImg:"Image", dispMark:"Forme des points", dispSize:"Taille des points", dispZoom:"Zoom et repères", dispSharp:"Pixels nets en gros plan", dispSharpD:"Montre les vrais pixels au lieu d'un flou : deux oiseaux collés restent séparés.", dispGrid:"Quadrillage de travail", dispGridD:"Découpe la photo en cases. Pointez case par case, cochez chaque case finie : rien n'est oublié dans une colonie dense.", dispZ100:"Zoom 100 %", enh_none:"Normale", enh_auto:"Auto", enh_white:"Oiseaux blancs", enh_shadow:"Ombres", enh_contrast:"Contraste", enh_gray:"Gris", enhNote_none:"L'image telle qu'elle est.", enhNote_auto:"Étire les tons de la partie visible : refaites-le après chaque zoom en touchant Auto à nouveau.", enhNote_white:"Assombrit les blancs pour voir les contours des oiseaux blancs serrés.", enhNote_shadow:"Éclaircit les zones sombres : oiseaux sombres, contre-jour.", enhNote_contrast:"Sépare mieux les oiseaux du fond.", enhNote_gray:"Sans couleur : les formes ressortent, utile pour compter, pas pour nommer.", enhOnly:"L'affichage ne change ni la photo enregistrée ni les points.", mark_dot:"Point", mark_cross:"Croix fine", mark_ring:"Cercle", resFull:"Zoom 100 % : un pixel de la photo pour un pixel de l'écran. Photo d'origine : {w} × {h} pixels ; en gros plan, l'outil affiche ses vrais pixels.", resWork:"Photo de {w} × {h} pixels.", cellTxt:"Case {i} sur {n}, {d} finies", cellDone:"Case finie", cellUndo:"Rouvrir la case", cellNext:"Case suivante", cellAll:"Toutes les cases sont finies.", ctxGsd:"Drone à {a} m : un pixel couvre environ {g} cm au sol. Un pélican mesure environ {p} pixels de long, un petit limicole environ {q}.", ctxGsdHigh:"À cette hauteur, les petites espèces se confondent. La prochaine fois, volez plus bas ou en pleine résolution.", ctxLongShadow:"Prise à {h}, soleil bas ({e}°) : les ombres sont longues. Ne pointez pas les ombres, et vérifiez les oiseaux collés à l'ombre d'un voisin.", ctxDzoom:"Zoom numérique ×{z} : la photo a été agrandie, pas rendue plus nette. La prochaine fois, prenez-la sans zoom ; vous agrandirez ici.", ctxSlow:"Vitesse 1/{s} s : depuis un bateau, un oiseau peut être flou. Au-delà de 1/500 s, l'image est plus nette.", ctxAerial:"Photo de drone vue de dessus : les oiseaux ont tous la même taille, un seul cadre suffit.", ctxHard:"Prise à {h}, soleil haut ({e}°) : lumière dure, les couleurs trompent et les espèces se ressemblent. Tôt le matin ou en fin d'après-midi, c'est plus facile.", ctxBack:"Prise à {h}, face au soleil : les oiseaux sortent en silhouette. Fiez-vous aux formes et aux tailles plutôt qu'aux couleurs.", ctxLow:"Prise à {h}, soleil très bas : image sombre, regardez de près avant de pointer.", ctxSug:"Lumière difficile sur cette photo : vérifiez aussi quelques suggestions sûres avant de les accepter.", reopenGone:"Cette photo n'est pas sur ce téléphone. Corrigez-la sur le téléphone qui l'a pointée.", reopened:"Photo rouverte avec ses points. Corrigez, puis enregistrez.", exported:"Fichier prêt", noRecords:"Aucun relevé pour l'instant", imported:"{n} relevés importés", gpsOk:"Position enregistrée", gpsFail:"GPS indisponible", estOf:"{n} dans les carrés ({p} %)",
 i1H:"Compter les oiseaux d'eau, photo par photo.", i1P:"Vous photographiez un groupe, vous pointez chaque oiseau sur l'écran, et le total part dans la fiche officielle IWC.",
 i2H:"Une journée de comptage", d1:"Sur le terrain", d1d:"Photographiez chaque groupe. Notez votre comptage au carnet, comme d'habitude.", d2:"À la base, l'après-midi", d2d:"Ouvrez les photos et pointez les oiseaux, au calme.", d3:"Le soir", d3d:"Touchez Envoyer. Sans réseau, l'envoi attend et repart tout seul.",
 i3H:"Pourquoi pointer chaque oiseau ?", i3P:"Vos points apprennent à l'outil à reconnaître les oiseaux de Djoudj. Pendant cette première saison, il ne propose rien : il apprend de vous. Un oiseau oublié lui apprendrait que ce n'est pas un oiseau.",
@@ -808,7 +862,7 @@ tally:[["Quand l'utiliser ?","Seulement pour un groupe noté dans le carnet sans
 send:[["Où partent les données ?","Au projet de suivi (Wetlands International et la DPN). Les photos servent seulement à entraîner et vérifier l'outil."],["Rien ne part","Vérifiez le réseau. Les données restent sur le téléphone jusqu'à ce que l'envoi réussisse."],["Je dois rendre la fiche aujourd'hui","Touchez « Fiche IWC (Excel) » : le fichier peut être partagé par WhatsApp ou e-mail."]]
 }},
 en:{
-appName:"Djoudj Count", heroKick:"Waterbird census", photoCredit:"White pelicans, drone view", pickKick:"Dot a photo", tipLang:"Language: français, wolof, english", tipHelp:"Help for this screen", tipBack:"Back", tipClose:"Close", tipUndo:"Undo the last action (Z)", tipFit:"See the whole photo (F)", tipMore:"More tools: clear, restart, another photo", tipZoomIn:"Zoom in (+)", tipZoomOut:"Zoom out (−)", vUndo:"Undo", vFit:"Fit", vMore:"Tools", keysH:"Keyboard shortcuts", keysL:"<kbd>Z</kbd> undo <kbd>F</kbd> whole photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>Space</kbd> + drag: move", legFound:"Bird dotted", legMissed:"Bird missed", legExtra:"Extra dot", tutTruthNote:"Yellow rings show birds with no dot. Zoom in to see them.", hello:"Hello {n}", helloAnon:"Hello", change:"Change", today:"Today", chooseSite:"Choose the site", dotsBy:"Dots by {n}",
+appName:"Djoudj Count", heroKick:"Waterbird census", photoCredit:"White pelicans, drone view", pickKick:"Dot a photo", tipLang:"Language: français, wolof, english", tipHelp:"Help for this screen", tipBack:"Back", tipClose:"Close", tipUndo:"Undo the last action (Z)", tipFit:"See the whole photo (F)", tipMore:"More tools: clear, restart, another photo", tipZoomIn:"Zoom in (+)", tipZoomOut:"Zoom out (−)", vUndo:"Undo", vFit:"Fit", vMore:"Tools", keysH:"Keyboard shortcuts", keysL:"<kbd>Z</kbd> undo <kbd>F</kbd> whole photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>1</kbd> 100% zoom <kbd>H</kbd> hold: no dots <kbd>N</kbd> next cell <kbd>Space</kbd> + drag: pan", legFound:"Bird dotted", legMissed:"Bird missed", legExtra:"Extra dot", tutTruthNote:"Yellow rings show birds with no dot. Zoom in to see them.", hello:"Hello {n}", helloAnon:"Hello", change:"Change", today:"Today", chooseSite:"Choose the site", dotsBy:"Dots by {n}",
 tPhoto:"Dot a photo", tPhotoD:"A photo taken in the field", tTally:"From the notebook", tTallyD:"A flock noted with no photo", tList:"My records", tSend:"Send", lTut:"Guided example", lHelp:"Help", lSettings:"Settings",
 listD:"{n} records today", listD0:"Nothing yet", sendDok:"Everything sent", sendDwait:"{n} waiting to be sent", sendDoff:"Send by file",
 pickH:"Choose a photo of the flock", pickP:"Open a photo taken from the boat or on foot. One photo per flock.", pickBtn:"Open a photo",
@@ -836,7 +890,7 @@ privacy:"Everything stays on this phone until it is sent. Photos and dots go to 
 pickSp:"Choose the species", spSearchPh:"Name, Latin name or code (e.g. PELON)", frequent:"Frequent at Djoudj", recent:"Recent", unsure:"Species unsure (groups)", results:"Results", close:"Close", done:"OK",
 todayH:"Today's count", fSite:"Site", fSiteD:"The sector you count, for example Djoudj Grand Lac.", fDate:"Date", fMethod:"How you count", fConditions:"Conditions and IWC codes (optional)", fSiteCode:"IWC site code", fSiteCodeD:"If you know it. Otherwise leave empty.", fNew:"New site", fNewD:"The site has no IWC code yet", fParent:"Parent site", fRegion:"Region", fGps:"Position", getGps:"Get GPS position",
 editTitle:"Edit record", notYours:"This record belongs to {c}: only that account can edit or delete it.", delete:"Delete", saved:"Saved", noSite:"Choose the site first", nothing:"No dots on this photo", needName:"Add your name in Settings", needPromise:"Tick the box: is every bird dotted?",
-confirmNew:"Leave this photo? Unsaved dots will be lost.", ctxAerial:"Drone photo looking down: all birds are the same size, one box is enough.", ctxHard:"Taken at {h}, sun high ({e}°): hard light, colours mislead and species look alike. Early morning or late afternoon is easier.", ctxBack:"Taken at {h}, facing the sun: birds show as silhouettes. Go by shape and size rather than colour.", ctxLow:"Taken at {h}, sun very low: a dark picture, look closely before dotting.", ctxSug:"Difficult light on this photo: check a few sure suggestions too before accepting them.", reopenGone:"This photo is not on this phone. Correct it on the phone that dotted it.", reopened:"Photo reopened with its dots. Correct it, then save.", exported:"File ready", noRecords:"No records yet", imported:"{n} records imported", gpsOk:"Position saved", gpsFail:"GPS unavailable", estOf:"{n} in squares ({p}%)",
+confirmNew:"Leave this photo? Unsaved dots will be lost.", serNext:"Next photo of the same series", serSaved:"Photo {i} of the series saved.", serThis:"Photo {i} of the series.", serFound:"The part shared with the previous photo, about {p} % of the width, is greyed: its birds are already counted.", serAgree:"The pixels ({a} %) and the compass ({b} %) agree.", serDisagree:"Careful: the pixels say {a} %, the compass {b} %. Look at your landmark below and adjust the greyed part with Tools.", serCompass:"Estimated from the compass only: check against your landmark.", serNone:"The shared part could not be found. Grey it yourself with Tools, Part already counted, using your landmark.", tGuide:"Taking good photos", tGuideD:"Phone, series, landmarks, drone", guideIntro:"A good photo is dotted twice as fast. This advice comes from the field at Djoudj and from studies of counting birds on photos.", guide:[{"h": "With a phone: one photo", "steps": ["Stop the boat, or let it drift slowly. Hold the phone level, with both hands, elbows against your body.", "No digital zoom: it enlarges the picture without adding detail. Stay at 1×, or use the 2× or 3× lens if the phone has one. You can enlarge in the tool.", "Tap the group on the screen to focus. If white birds are burnt out, slide your finger down to darken a little.", "Take three photos in a row and keep the sharpest.", "Sun behind you when possible. In full midday sun colours flatten and species look alike: early morning or late afternoon is easier.", "Photo first, notebook count second. One photo = one group = one notebook line."]}, {"h": "With a phone: a group too wide (a series)", "steps": ["Stay at one point. You turn on the spot; the boat does not move and you do not walk.", "Start a little before the first bird on the left and finish a little after the last one on the right.", "From one photo to the next, keep about a third in common. Keep the horizon at the same height in the frame.", "Take the series quickly, in under 15 seconds: birds move less.", "In the tool, after the first photo, tap \"Next photo of the same series\". The shared part is greyed for you; check it.", "In the notebook: one line for the whole series."]}, {"h": "Fixed landmarks, and when they mislead", "steps": ["Choose a distant landmark in the shared part: a dead tree, a post, a bush, a bend of the bank. It shows where the previous photo ends.", "If the boat moved between two photos, near birds shift against the distant landmark: birds get counted twice or missed. That is why you stay at one point.", "Two similar landmarks (two dead trees) are easily confused. A landmark that moves (a canoe, cattle, a resting bird) is not one.", "So the tool does not rely on the landmark alone. It compares the pixels of the two photos and, when the phone records them, the compass directions. When the two disagree, it asks you to check.", "The best landmark is the birds themselves: a small, recognisable cluster in the shared part shows exactly where it begins."]}, {"h": "Walking around the group?", "steps": ["Not for counting. Walking around, each bird is seen from a new angle and cannot be found again from one photo to the next: birds get counted twice.", "If the group is deep and birds hide behind others, take a second series from another point, roughly at a right angle, and note it \"view 2\". Do not add them up: the difference between the two views measures the hidden share.", "For a very dense group, or a nesting colony, a drone sees what the boat cannot."]}, {"h": "With a drone", "steps": ["Camera pointing straight down, at full resolution (48 megapixels if the drone allows it), no digital zoom.", "Take off away from the colony and climb before approaching. Stay at least 60 metres above the birds: in a study of mixed colonies, disturbance rose clearly at 46 metres, not at 61 metres and above. Stop if birds take flight.", "At 60 metres, a 48-megapixel drone sees about 1 centimetre per pixel: plenty to dot every bird. The tool works this out from the photo.", "Fly mid-morning or around midday, or under thin cloud. With a low sun shadows are long: in a packed colony they touch and get counted as birds.", "Set exposure to −0.7 so white birds are not burnt out, and a fast shutter (1/1000 s). Hover still for two seconds before each photo.", "For a large colony, take photos that follow each other without overlapping, or mark the shared part with \"Part already counted\"."]}], tipPeek:"Hold to see the photo without the dots (H)", tipView:"Display: image, dot shape, zoom", dispH:"Display", dispImg:"Image", dispMark:"Dot shape", dispSize:"Dot size", dispZoom:"Zoom and guides", dispSharp:"Sharp pixels when zoomed in", dispSharpD:"Shows the real pixels instead of a blur: two touching birds stay apart.", dispGrid:"Work grid", dispGridD:"Splits the photo into cells. Dot cell by cell and tick each finished cell: nothing is missed in a dense colony.", dispZ100:"100% zoom", enh_none:"Normal", enh_auto:"Auto", enh_white:"White birds", enh_shadow:"Shadows", enh_contrast:"Contrast", enh_gray:"Grey", enhNote_none:"The image as it is.", enhNote_auto:"Stretches the tones of the visible part: after zooming, tap Auto again.", enhNote_white:"Darkens whites to show the outlines of packed white birds.", enhNote_shadow:"Lightens dark areas: dark birds, against the light.", enhNote_contrast:"Separates birds from the background.", enhNote_gray:"No colour: shapes stand out, good for counting, not for naming.", enhOnly:"Display changes neither the saved photo nor the dots.", mark_dot:"Dot", mark_cross:"Thin cross", mark_ring:"Ring", resFull:"100% zoom: one photo pixel per screen pixel. Original photo: {w} × {h} pixels; zoomed in, the tool shows its real pixels.", resWork:"Photo of {w} × {h} pixels.", cellTxt:"Cell {i} of {n}, {d} done", cellDone:"Cell done", cellUndo:"Reopen cell", cellNext:"Next cell", cellAll:"Every cell is done.", ctxGsd:"Drone at {a} m: one pixel covers about {g} cm on the ground. A pelican is about {p} pixels long, a small wader about {q}.", ctxGsdHigh:"At this height small species blur together. Next time, fly lower or at full resolution.", ctxLongShadow:"Taken at {h}, low sun ({e}°): shadows are long. Do not dot shadows, and check birds touching a neighbour's shadow.", ctxDzoom:"Digital zoom ×{z}: the photo was enlarged, not sharpened. Next time take it without zoom; you can enlarge it here.", ctxSlow:"Shutter 1/{s} s: from a boat, a bird can blur. Faster than 1/500 s gives a sharper picture.", ctxAerial:"Drone photo looking down: all birds are the same size, one box is enough.", ctxHard:"Taken at {h}, sun high ({e}°): hard light, colours mislead and species look alike. Early morning or late afternoon is easier.", ctxBack:"Taken at {h}, facing the sun: birds show as silhouettes. Go by shape and size rather than colour.", ctxLow:"Taken at {h}, sun very low: a dark picture, look closely before dotting.", ctxSug:"Difficult light on this photo: check a few sure suggestions too before accepting them.", reopenGone:"This photo is not on this phone. Correct it on the phone that dotted it.", reopened:"Photo reopened with its dots. Correct it, then save.", exported:"File ready", noRecords:"No records yet", imported:"{n} records imported", gpsOk:"Position saved", gpsFail:"GPS unavailable", estOf:"{n} in squares ({p}%)",
 i1H:"Count waterbirds, photo by photo.", i1P:"You photograph a flock, dot each bird on the screen, and the total goes into the official IWC sheet.",
 i2H:"A count day", d1:"In the field", d1d:"Photograph each flock. Write your count in the notebook, as usual.", d2:"Back at base, in the afternoon", d2d:"Open the photos and dot the birds, calmly.", d3:"In the evening", d3d:"Tap Send. With no signal, it waits and goes by itself later.",
 i3H:"Why dot every bird?", i3P:"Your dots teach the tool to recognise the birds of Djoudj. During this first season it suggests nothing: it learns from you. A missed bird would teach it that this is not a bird.",
@@ -1169,7 +1223,7 @@ let RECORDS = JSON.parse(ls("flock.records") || "[]");
 let RECENT = JSON.parse(ls("flock.recent") || "[]");
 let ACTIVE = ls("flock.active") || "PELON";
 let AUTH = JSON.parse(ls("flock.auth") || "null");      // {token, user:{code,name,role,sector,must_change}} once signed in; null = try mode
-const PREFS = Object.assign({ name:"", lab:true, onboarded:false, upload:"", uploadSet:false, gridF:0.15, lastSent:null }, JSON.parse(ls("flock.prefs") || "{}"));
+const PREFS = Object.assign({ name:"", lab:true, onboarded:false, upload:"", uploadSet:false, gridF:0.15, lastSent:null, mark:"dot", markSize:100, sharp:true, enh:"none" }, JSON.parse(ls("flock.prefs") || "{}"));
 if (!PREFS.uploadSet) PREFS.upload = CONFIG.upload_url || "";     // follow config.json (and its updates) unless someone typed an address in Settings
 let QUEUE = JSON.parse(ls("flock.queue") || "[]");       // photo sessions and records not yet sent
 let MISS = JSON.parse(ls("flock.miss") || "{}");
@@ -1629,7 +1683,14 @@ function readExif(buf){
         if (tag === 0x010F) out.make = str(cnt, vo); else if (tag === 0x0110) out.model = str(cnt, vo);
         else if (tag === 0x8769) exifP = u32(vo); else if (tag === 0x8825) gpsP = u32(vo); else if (tag === 0x0132 && !out.taken) out.taken = str(cnt, vo);
       });
-      if (exifP) ifd(b + exifP, (tag, type, cnt, vo) => { if (tag === 0x9003) out.taken = str(cnt, vo); else if (tag === 0x9011) out.offset = str(cnt, vo); });
+      if (exifP) ifd(b + exifP, (tag, type, cnt, vo) => {
+        if (tag === 0x9003) out.taken = str(cnt, vo); else if (tag === 0x9011) out.offset = str(cnt, vo);
+        else if (tag === 0xA405) out.f35 = u16(vo);                                   // focal length, 35 mm equivalent
+        else if (tag === 0x920A) out.focal = Math.round(rat(b + u32(vo)) * 100) / 100;  // real focal length, mm
+        else if (tag === 0xA404){ const z = rat(b + u32(vo)); if (z > 0) out.dzoom = Math.round(z * 100) / 100; }   // digital zoom
+        else if (tag === 0x829A){ const e = rat(b + u32(vo)); if (e > 0) out.exposure = e; }                        // shutter time, s
+        else if (tag === 0xA002) out.pxW = type === 3 ? u16(vo) : u32(vo); else if (tag === 0xA003) out.pxH = type === 3 ? u16(vo) : u32(vo);
+      });
       if (gpsP){
         const g = {};
         ifd(b + gpsP, (tag, type, cnt, vo) => {
@@ -1687,7 +1748,10 @@ const LIGHT = { HIGH:35, BACK:60 };   // sun higher than 35 degrees: hard light;
 function photoContext(x, fallback){
   x = x || {}; fallback = fallback || {};
   const c = {};
-  for (const k of ["lat", "lon", "dir", "alt", "make", "model", "pitch", "relAlt"]) if (x[k] != null && x[k] !== "") c[k] = x[k];
+  for (const k of ["lat", "lon", "dir", "alt", "make", "model", "pitch", "relAlt", "f35", "focal", "dzoom", "exposure"]) if (x[k] != null && x[k] !== "") c[k] = x[k];
+  // a drone's height and lens give the size of one pixel on the ground (36 mm is the width of a 35 mm frame)
+  const longPx = fallback.imgW || Math.max(x.pxW || 0, x.pxH || 0);
+  if (x.relAlt > 2 && x.f35 > 0 && longPx) c.gsd = Math.round(x.relAlt * 36 / (x.f35 * longPx) * 1000) / 10;   // cm per pixel on the ground
   const when = exifDate(x.taken, x.offset);
   if (when && !isNaN(when)) c.taken = when.toISOString();
   // a drone looking down sees birds from above, all the same size; a drone or phone looking across sees them shrink with distance
@@ -1698,7 +1762,11 @@ function photoContext(x, fallback){
     const s = sunPosition(when, lat, lon);
     c.sunEl = Math.round(s.el); c.sunAz = Math.round(s.az); c.sunFrom = c.lat != null ? "photo" : "place";
     const off = c.dir != null ? Math.abs(((c.dir - s.az) % 360 + 540) % 360 - 180) : null;
-    c.light = s.el < 0 ? "dark" : off != null && off < LIGHT.BACK && s.el < 60 && c.view === "side" ? "back" : s.el > LIGHT.HIGH ? "hard" : s.el < 6 ? "low" : "good";
+    if (c.view === "aerial"){
+      // seen from above, the sun's height decides the shadows: long shadows get counted as birds and join neighbours
+      // in a dense colony; a counting study with decoys found accuracy highest around midday (Jones et al. 2023)
+      c.light = s.el < 0 ? "dark" : s.el < 25 ? "longshadow" : "good";
+    } else c.light = s.el < 0 ? "dark" : off != null && off < LIGHT.BACK && s.el < 60 ? "back" : s.el > LIGHT.HIGH ? "hard" : s.el < 6 ? "low" : "good";
   }
   return c;
 }
@@ -1719,6 +1787,7 @@ function go(name, push = true){
   if (name === "send") renderSend();
   if (name === "settings") renderSettings();
   if (name === "tally") paintSp();
+  if (name === "guide") renderGuide();
   if (name === "photo" && V.img) requestAnimationFrame(() => { sizeCanvas(); fit(); });
 }
 addEventListener("popstate", () => { if (document.querySelector(".sheet.on")) { closeSheets(); history.pushState({ s:SCREEN }, ""); return; } go("home", false); });
@@ -1789,7 +1858,13 @@ function paint(){
   const dpr = devicePixelRatio || 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
   if (!V.img) return;
   ctx.setTransform(V.s * dpr, 0, 0, V.s * dpr, V.tx * dpr, V.ty * dpr);
-  ctx.imageSmoothingQuality = "high"; ctx.drawImage(V.img, 0, 0, V.W, V.H);
+  // zoomed far in, blurring hides where one bird ends and the next begins: show the real pixels instead
+  const zoomPx = V.s * dpr * (HR.k || 1);
+  ctx.imageSmoothingEnabled = !(PREFS.sharp && zoomPx >= 3); ctx.imageSmoothingQuality = "high";
+  const flt = enhFilter(); if (flt) ctx.filter = flt;
+  ctx.drawImage(V.img, 0, 0, V.W, V.H);
+  hrPaint(ctx, dpr);
+  ctx.filter = "none"; ctx.imageSmoothingEnabled = true;
   const px = 1 / V.s;
   const rect = (r, col, dash) => { if (!r) return; ctx.save(); ctx.lineWidth = 2.5 * px; ctx.strokeStyle = col; ctx.setLineDash(dash ? [7 * px, 5 * px] : []); ctx.strokeRect(r.x, r.y, r.w, r.h); ctx.restore(); };
   if (V.zone){ ctx.save(); ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.beginPath(); ctx.rect(0, 0, V.W, V.H); const z = V.zone; ctx.rect(z.x + z.w, z.y, -z.w, z.h); ctx.fill("evenodd"); ctx.restore(); rect(V.zone, "#fff", true); }
@@ -1819,7 +1894,8 @@ function paint(){
   const rad = dotRadius();
   if (V.tutRings && F.tut){ ctx.save(); ctx.lineWidth = 3 * px; ctx.strokeStyle = "#f5b400"; for (const [x, y] of V.tutRings.miss){ ctx.beginPath(); ctx.arc(x, y, V.tutRings.r, 0, 6.2832); ctx.stroke(); }
     ctx.strokeStyle = "#fff"; ctx.setLineDash([5 * px, 4 * px]); for (const [x, y] of V.tutRings.extra){ ctx.beginPath(); ctx.arc(x, y, rad * 2.2, 0, 6.2832); ctx.stroke(); } ctx.restore(); }
-  for (const p of V.pts) drawDot(ctx, p[0], p[1], rad, p[2], px);
+  if (V.cells) paintCells(ctx, px);
+  if (!V.peek) for (const p of V.pts) drawDot(ctx, p[0], p[1], rad, p[2], px);
 }
 function photoSpecies(){ if (!V.species || !V.species.length) V.species = [ACTIVE]; return V.species; }
 function spIndex(code){ const i = photoSpecies().indexOf(code); return i < 0 ? 0 : i; }
@@ -1828,6 +1904,17 @@ function spMark(code){ return MARKS[spIndex(code) % MARKS.length]; }
 function classesInPhoto(){ return photoSpecies(); }
 function drawDot(c, x, y, rad, code, px){
   const col = spColor(code);
+  px = px || (1 / V.s);
+  if (PREFS.mark === "cross" || PREFS.mark === "ring"){
+    // a thin mark with an open centre, as in the plus-sign counters the teams know: the bird itself stays visible
+    const arm = Math.max(rad * 2.4, 7 * px), gap = Math.max(rad * 0.7, 2.5 * px);
+    c.save(); c.lineCap = "round"; c.beginPath();
+    if (PREFS.mark === "cross"){ c.moveTo(x - arm, y); c.lineTo(x - gap, y); c.moveTo(x + gap, y); c.lineTo(x + arm, y); c.moveTo(x, y - arm); c.lineTo(x, y - gap); c.moveTo(x, y + gap); c.lineTo(x, y + arm); }
+    else c.arc(x, y, Math.max(rad * 1.6, 5 * px), 0, 6.2832);
+    c.strokeStyle = "rgba(10,18,15,.7)"; c.lineWidth = 3.4 * px; c.stroke();
+    c.strokeStyle = col; c.lineWidth = 1.6 * px; c.stroke(); c.restore();
+    return;
+  }
   c.beginPath(); c.arc(x, y, rad, 0, 6.2832); c.fillStyle = col; c.fill();
   c.lineWidth = 1.4 * (px || 1); c.strokeStyle = "#fff"; c.stroke();
   const screenR = rad / (px || (1 / V.s));
@@ -1921,7 +2008,11 @@ function showLoupe(sx, sy){
   const [ix, iy] = toImg(sx, sy), k = V.s * z * 2, half = S / 2 / k;          // image pixels shown on each side of the crosshair
   c.save(); c.clearRect(0, 0, S, S); c.beginPath(); c.arc(S / 2, S / 2, S / 2, 0, 6.2832); c.clip();
   c.fillStyle = "#0d1512"; c.fillRect(0, 0, S, S);
-  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(V.img, ix - half, iy - half, half * 2, half * 2, 0, 0, S, S);
+  c.imageSmoothingEnabled = !(PREFS.sharp && k * (HR.bmp ? HR.k : 1) >= 3); c.imageSmoothingQuality = "high";
+  const flt = enhFilter(); if (flt) c.filter = flt;
+  if (HR.bmp){ const kx = HR.w / V.W, ky = HR.h / V.H; c.drawImage(HR.bmp, (ix - half) * kx, (iy - half) * ky, half * 2 * kx, half * 2 * ky, 0, 0, S, S); }
+  else c.drawImage(V.img, ix - half, iy - half, half * 2, half * 2, 0, 0, S, S);
+  c.filter = "none";
   const rad = dotRadius() * k;
   for (const p of V.pts){ const x = (p[0] - ix + half) * k, y = (p[1] - iy + half) * k; if (x < -20 || y < -20 || x > S + 20 || y > S + 20) continue;
     drawDot(c, x, y, rad, p[2], 1); }
@@ -1941,7 +2032,103 @@ function birdRAt(x, y){
   const r = ra + (rb - ra) * (y - ya) / (yb - ya);
   return Math.max(Math.min(ra, rb) * 0.6, Math.min(Math.max(ra, rb) * 1.6, r));
 }
-function dotRadius(){ const birdR = V.birdArea ? Math.sqrt(V.birdArea / Math.PI) : 6; return Math.max(2.5 / V.s, Math.min(7 / V.s, 0.33 * birdR)); }
+function dotRadius(){ const birdR = V.birdArea ? Math.sqrt(V.birdArea / Math.PI) : 6, k = (PREFS.markSize || 100) / 100; return Math.max(2.5 * k / V.s, Math.min(7 * k / V.s, 0.33 * k * birdR)); }
+
+/* ---------- full resolution: the working image is capped (memory), but a drone photo holds far more detail.
+   Zoomed in past the working image's own pixels, the original file is decoded once (up to the phone's memory budget)
+   and drawn over the visible area, so a bird is never a smear of upscaled pixels. Dots stay in working coordinates. */
+const HR = { src:null, bmp:null, k:1, w:0, h:0, busy:false, failed:false };
+function hrBudget(){ const m = navigator.deviceMemory || 4; return m >= 8 ? 8192 : m >= 4 ? 6144 : 4096; }
+function hrReset(src, ow, oh){ if (HR.bmp && HR.bmp.close) HR.bmp.close(); Object.assign(HR, { src:src || null, bmp:null, k:1, w:0, h:0, busy:false, failed:false, ow:ow || 0, oh:oh || 0 }); }
+function hrNeeded(dpr){
+  if (!HR.src || HR.failed || !V.img) return false;
+  const longO = Math.min(Math.max(HR.ow, HR.oh), hrBudget()), longW = Math.max(V.W, V.H);
+  return longO > longW * 1.15 && V.s * dpr > 1.1;      // more detail exists, and the screen would show it
+}
+function hrPaint(c, dpr){
+  if (!hrNeeded(dpr)) return;
+  if (!HR.bmp){ hrLoad(); return; }
+  // draw only the visible part of the large bitmap, in working coordinates
+  const r = $("#viewer").getBoundingClientRect(), [x0, y0] = toImg(0, 0), [x1, y1] = toImg(r.width, r.height);
+  const sx = Math.max(0, x0), sy = Math.max(0, y0), ex = Math.min(V.W, x1), ey = Math.min(V.H, y1);
+  if (ex <= sx || ey <= sy) return;
+  const kx = HR.w / V.W, ky = HR.h / V.H;
+  c.drawImage(HR.bmp, sx * kx, sy * ky, (ex - sx) * kx, (ey - sy) * ky, sx, sy, ex - sx, ey - sy);
+}
+async function hrLoad(){
+  if (HR.busy || HR.bmp || HR.failed || !window.createImageBitmap) return;
+  HR.busy = true;
+  const long = Math.min(Math.max(HR.ow, HR.oh), hrBudget()), sc = long / Math.max(HR.ow, HR.oh);
+  const w = Math.round(HR.ow * sc), h = Math.round(HR.oh * sc), src = HR.src;
+  try {
+    const bmp = await createImageBitmap(src, { imageOrientation:"from-image", resizeWidth:w, resizeHeight:h, resizeQuality:"high" });
+    if (HR.src !== src){ bmp.close && bmp.close(); return; }       // another photo was opened meanwhile
+    // the file's orientation must match the working image; if not, keep the working image only
+    if (Math.abs(bmp.width / bmp.height - V.W / V.H) > 0.02){ bmp.close && bmp.close(); HR.failed = true; return; }
+    Object.assign(HR, { bmp, w:bmp.width, h:bmp.height, k:bmp.width / V.W });
+  } catch(e){ HR.failed = true; }
+  finally { HR.busy = false; draw(); }
+}
+
+/* ---------- display adjustments: a filter on screen only; the saved photo, the counter and the species features
+   always read the untouched pixels */
+const ENH = { none:"", white:"brightness(.82) contrast(1.55)", shadow:"brightness(1.4) contrast(1.12) saturate(1.1)", contrast:"contrast(1.75) saturate(1.25)", gray:"grayscale(1) contrast(1.45)" };
+let ENH_AUTO = "";
+function enhFilter(){ if (!("filter" in ctx)) return ""; return PREFS.enh === "auto" ? ENH_AUTO : ENH[PREFS.enh] || ""; }
+/* auto: stretch the 1st to 99th percentile of brightness in the visible part to the full range */
+function enhAuto(){
+  if (!V.img || !V.data) return;
+  const r = $("#viewer").getBoundingClientRect(), [x0, y0] = toImg(0, 0), [x1, y1] = toImg(r.width, r.height);
+  const sx = Math.max(0, Math.floor(x0)), sy = Math.max(0, Math.floor(y0)), ex = Math.min(V.W, Math.ceil(x1)), ey = Math.min(V.H, Math.ceil(y1));
+  const hist = new Uint32Array(256), step = Math.max(1, Math.round(Math.sqrt((ex - sx) * (ey - sy) / 60000)));
+  let n = 0;
+  for (let y = sy; y < ey; y += step) for (let x = sx; x < ex; x += step){ const i = (y * V.W + x) * 4, l = (V.data[i] * 299 + V.data[i + 1] * 587 + V.data[i + 2] * 114) / 1000 | 0; hist[l]++; n++; }
+  const q = f => { let a = 0; for (let i = 0; i < 256; i++){ a += hist[i]; if (a >= f * n) return i / 255; } return 1; };
+  const p1 = q(0.01), p99 = Math.max(q(0.99), p1 + 0.08);
+  const u = 1 / (p99 - p1), c = 2 * p1 * u + 1, b = u / c;      // brightness(b) then contrast(c) sends p1 to 0 and p99 to 1
+  ENH_AUTO = `brightness(${b.toFixed(3)}) contrast(${c.toFixed(3)})`;
+  draw();
+}
+
+/* ---------- work grid: cells of a few dozen birds each, finished one at a time */
+function makeCells(){
+  const z = V.zone || { x:0, y:0, w:V.W, h:V.H }, r = V.birdArea ? Math.sqrt(V.birdArea / Math.PI) : Math.max(V.W, V.H) / 120;
+  const side = Math.max(r * 18, Math.min(z.w, z.h) / 8), cols = Math.max(1, Math.min(12, Math.round(z.w / side))), rows = Math.max(1, Math.min(12, Math.round(z.h / side)));
+  V.cells = { z, cols, rows, done:new Array(cols * rows).fill(false), cur:0 };
+}
+function cellRect(i){ const g = V.cells, cw = g.z.w / g.cols, ch = g.z.h / g.rows, cx = i % g.cols, cy = Math.floor(i / g.cols); return { x:g.z.x + cx * cw, y:g.z.y + cy * ch, w:cw, h:ch }; }
+function paintCells(c, px){
+  const g = V.cells; c.save(); c.lineWidth = 1.5 * px;
+  for (let i = 0; i < g.cols * g.rows; i++){
+    const r = cellRect(i);
+    if (g.done[i]){ c.fillStyle = "rgba(27,127,79,.18)"; c.fillRect(r.x, r.y, r.w, r.h); }
+    c.strokeStyle = i === g.cur ? "#f2b705" : "rgba(255,255,255,.55)"; c.lineWidth = (i === g.cur ? 3 : 1.5) * px; c.setLineDash(i === g.cur ? [] : [6 * px, 5 * px]);
+    c.strokeRect(r.x, r.y, r.w, r.h);
+  }
+  c.restore();
+}
+function cellBar(){
+  const bar = $("#cellBar"); if (!bar) return;
+  if (!V.cells || !V.img || F.tut){ bar.hidden = true; return; }
+  const g = V.cells, n = g.cols * g.rows, d = g.done.filter(Boolean).length;
+  bar.hidden = false;
+  $("#cellTxt").textContent = d === n ? t("cellAll") : t("cellTxt", { i:g.cur + 1, n, d });
+  $("#cellDone").textContent = t(g.done[g.cur] ? "cellUndo" : "cellDone");
+  $("#cellNext").textContent = t("cellNext"); $("#cellNext").disabled = d === n;
+}
+function goCell(i){
+  const g = V.cells; g.cur = i; const r = cellRect(i), vr = $("#viewer").getBoundingClientRect(), pad = 0.08;
+  V.s = Math.min(vr.width / (r.w * (1 + pad * 2)), vr.height / (r.h * (1 + pad * 2)));
+  V.tx = vr.width / 2 - (r.x + r.w / 2) * V.s; V.ty = vr.height / 2 - (r.y + r.h / 2) * V.s; V.userZoom = true;
+  cellBar(); draw();
+}
+function nextCell(){ const g = V.cells, n = g.cols * g.rows; for (let k = 1; k <= n; k++){ const i = (g.cur + k) % n; if (!g.done[i]){ goCell(i); return; } } cellBar(); }
+function zoom100(){
+  if (!V.img) return;
+  const dpr = devicePixelRatio || 1, k = HR.src ? Math.min(Math.max(HR.ow, HR.oh), hrBudget()) / Math.max(V.W, V.H) : 1;
+  const r = $("#viewer").getBoundingClientRect(), cx = r.width / 2, cy = r.height / 2, ns = Math.max(k, 1) / dpr;
+  V.tx = cx - (cx - V.tx) * ns / V.s; V.ty = cy - (cy - V.ty) * ns / V.s; V.s = ns; V.userZoom = true; draw();
+}
 /* CountEm-style systematic sampling: 64 squares on a uniform random grid over the outline */
 function makeGrid(){ const z = V.zone || { x:0, y:0, w:V.W, h:V.H }, k = 64, Tq = Math.sqrt(z.w * z.h / k), q = Tq * Math.sqrt(PREFS.gridF); V.sample = { zone:z, T:Tq, q, ox:Math.random() * Tq, oy:Math.random() * Tq, f:PREFS.gridF }; }
 function gridSquares(g){ const out = [], z = g.zone; for (let y = z.y - g.oy; y < z.y + z.h; y += g.T) for (let x = z.x - g.ox; x < z.x + z.w; x += g.T){ const x0 = Math.max(x, z.x), y0 = Math.max(y, z.y), x1 = Math.min(x + g.q, z.x + z.w), y1 = Math.min(y + g.q, z.y + z.h); if (x1 > x0 && y1 > y0) out.push({ x:x0, y:y0, w:x1 - x0, h:y1 - y0 }); } return out; }
@@ -2002,20 +2189,21 @@ $("#spBar").onclick = e => {
   const add = e.target.closest("#spAdd"); if (add){ openSpecies("add"); return; }
   const b = e.target.closest("[data-sp]"); if (b) setActiveSpecies(b.dataset.sp);
 };
-async function loadImage(src, truth, srcHash){
+async function loadImage(src, truth, srcHash, orig){
   const img = new Image(); img.decoding = "async";
   await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = src; });
   // learning period: keep up to 4096 px so small birds stay visible; otherwise 1600 px is enough for the counter
   const sc = Math.min(1, (PREFS.lab ? 4096 : 1600) / Math.max(img.naturalWidth, img.naturalHeight));
   const W = Math.round(img.naturalWidth * sc), H = Math.round(img.naturalHeight * sc);
   const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently:true }); x.drawImage(img, 0, 0, W, H);
-  Object.assign(V, { img:c, W, H, data:x.getImageData(0, 0, W, H).data, pts:[], labels:[], cache:null, zone:null, sample:null, birdArea:0, sizeBox:null, sizeBox2:null, sugg:null, undo:[], truth:truth || 0, photoId:uid(), t0:Date.now(), userZoom:false, srcHash:srcHash || null, origW:img.naturalWidth, origH:img.naturalHeight, tutRings:null, species:[ACTIVE], masks:[], editId:null, photo:null });
+  Object.assign(V, { img:c, W, H, data:x.getImageData(0, 0, W, H).data, pts:[], labels:[], cache:null, zone:null, sample:null, birdArea:0, sizeBox:null, sizeBox2:null, sugg:null, undo:[], truth:truth || 0, photoId:uid(), t0:Date.now(), userZoom:false, srcHash:srcHash || null, origW:img.naturalWidth, origH:img.naturalHeight, tutRings:null, species:[ACTIVE], masks:[], editId:null, photo:null, cells:null, peek:false, series:null, seriesView:null });
+  hrReset(orig, img.naturalWidth, img.naturalHeight); cellBar();
   $("#photoEmpty").style.display = "none"; $("#photoWork").style.display = "flex";
   Object.assign(F, { many:false, promise:false, savedN:0, eyes:{} });
   requestAnimationFrame(() => { sizeCanvas(); fit(); });
   setStep("species");
 }
-function closePhoto(){ V.img = null; V.species = []; $("#photoWork").style.display = "none"; $("#photoEmpty").style.display = "flex"; F.tut = null; $("#photoTitle").textContent = t("tPhoto"); renderSpBar(); }
+function closePhoto(){ hrReset(); V.cells = null; cellBar(); V.img = null; V.species = []; $("#photoWork").style.display = "none"; $("#photoEmpty").style.display = "flex"; F.tut = null; $("#photoTitle").textContent = t("tPhoto"); renderSpBar(); }
 /* assist mode only (after the learning period): the tool places dots first */
 function autoCount(){
   if (PREFS.lab || F.tut) return;
@@ -2061,7 +2249,7 @@ function renderStep(){
   if (F.step === "species"){
     card.innerHTML = `${k}<h3>${t("s1H")}</h3><div class="acts"><button class="sp-btn" id="stSp"><i></i><b>${esc(spName(ACTIVE))}</b><span>${ACTIVE}</span></button><button class="btn primary" id="stNext">${t("next")}</button></div>`;
     $("#stSp").onclick = () => openSpecies("first"); $("#stNext").onclick = () => setStep(V.birdArea ? "extent" : "size");
-    if (!F.tut) card.querySelector("h3").insertAdjacentHTML("afterend", `<p>${t("s1P")}</p>${ctxNote()}`);
+    if (!F.tut){ card.querySelector("h3").insertAdjacentHTML("afterend", `<p>${t("s1P")}</p>${seriesNote()}${ctxNote()}`); paintSeriesStrip(); }
   } else if (F.step === "size"){
     if (F.sizeFar){ card.innerHTML = `${k}<h3>${t("s2FarBtn")}</h3><p>${t("s2FarDraw")}</p><div class="acts"><button class="btn text" id="stSkip">${t("skip")}</button></div>`; V.mode = "size"; }
     else if (V.sizeBox){ card.innerHTML = `${k}<h3>${t("s2FarH")}</h3><p>${t("s2FarP")}</p><div class="two"><button class="btn line" id="stFar">${t("s2FarBtn")}</button><button class="btn primary" id="stSkip">${t("next")}</button></div>`; V.mode = "view";
@@ -2101,8 +2289,10 @@ function renderStep(){
     card.querySelectorAll(".eyeIn").forEach(i => i.oninput = () => { F.eyes = F.eyes || {}; const n = parseInt(i.value, 10); F.eyes[i.dataset.sp] = n >= 0 ? n : null; });
     $("#stBack").onclick = () => setStep("dot"); $("#stSave").onclick = savePhoto;
   } else if (F.step === "saved"){
-    card.innerHTML = `<h3>${t("s7H")}</h3><p>${t("s7P", { list:esc(F.savedList || "") })}</p><div class="acts"><label class="btn primary" for="fileIn">${t("newPhoto")}</label><button class="btn line" id="stHome">${t("home")}</button></div>`;
+    card.innerHTML = `<h3>${t("s7H")}</h3><p>${t("s7P", { list:esc(F.savedList || "") })}</p>${V.series ? `<p class="note">${t("serSaved", { i:V.series.idx })}</p>` : ""}<div class="acts"><label class="btn primary" for="fileIn" id="stNewPh">${t("newPhoto")}</label><button class="btn line" id="stSeries">${t("serNext")}</button><button class="btn text" id="stHome">${t("home")}</button></div>`;
     $("#stHome").onclick = () => { closePhoto(); go("home"); };
+    $("#stNewPh").onclick = () => { F.seriesNext = null; };
+    $("#stSeries").onclick = () => startNextInSeries();
   }
 }
 /* species suggestion (engine.js suggestSpecies): it only renames dots a person placed, never adds or removes one */
@@ -2153,9 +2343,10 @@ async function savePhoto(){
     pts:V.pts.filter(p => codes.includes(p[2])).map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, p[2]]), labels:V.labels,
     sp_from:V.pts.some(p => p[3] === "s") ? V.pts.filter(p => codes.includes(p[2])).map(p => p[3] === "s" ? "s" : "h") : null, sizeBox2:V.sizeBox2 || null,
     eye:eye >= 0 ? eye : null, eyes, masks:(V.masks || []).slice(), zone:V.zone, sample:V.sample, at:new Date().toISOString(), site:VISIT.site, date:VISIT.date, mode:PREFS.lab ? "label" : "assist", labeller:PREFS.name,
-    complete:PREFS.lab ? completeRegion() : null, srcHash:V.srcHash, origW:V.origW, origH:V.origH, secs:Math.round((Date.now() - V.t0) / 1000), birdArea:V.birdArea || 0, photo:V.photo || null });
+    complete:PREFS.lab ? completeRegion() : null, srcHash:V.srcHash, origW:V.origW, origH:V.origH, secs:Math.round((Date.now() - V.t0) / 1000), birdArea:V.birdArea || 0, photo:V.photo || null, series:V.series || null,
+    orig:HR.src && HR.src.size <= 30e6 && Math.max(HR.ow, HR.oh) > Math.max(V.W, V.H) * 1.15 ? HR.src : (V.editOrig || null), cells:V.cells ? { cols:V.cells.cols, rows:V.cells.rows, done:V.cells.done } : null });
   if (!QUEUE.includes(sid)) QUEUE.push(sid);
-  V.editId = null; persist();
+  V.editId = null; V.lastSaved = sid; persist();
   F.savedN = codes.reduce((a, c) => a + counts[c], 0);
   F.savedList = codes.map(c => `${fmt(counts[c])} ${spName(c)}`).join(", ");
   F.eyes = {}; setStep("saved"); toast(t("saved"));
@@ -2166,8 +2357,108 @@ const PARK_PLACE = { lat:16.36, lon:-16.27 };     // Djoudj, used for the sun's 
 function ctxNote(){
   const c = V.photo; if (!c || F.tut) return "";
   const hh = c.taken ? new Date(c.taken).toLocaleTimeString(FRISH() ? "fr-FR" : "en-GB", { hour:"2-digit", minute:"2-digit" }) : "";
-  const m = c.view === "aerial" ? t("ctxAerial") : c.light === "back" ? t("ctxBack", { h:hh }) : c.light === "hard" ? t("ctxHard", { h:hh, e:c.sunEl }) : c.light === "low" ? t("ctxLow", { h:hh }) : "";
-  return m ? `<p class="ctxnote">${m}</p>` : "";
+  const out = [], dec = v => String(v).replace(".", FRISH() ? "," : ".");
+  if (c.view === "aerial"){
+    out.push(t("ctxAerial"));
+    if (c.gsd){ out.push(t("ctxGsd", { a:Math.round(c.relAlt), g:dec(c.gsd), p:Math.round(150 / c.gsd), q:Math.round(30 / c.gsd) })); if (c.gsd > 2.5) out.push(t("ctxGsdHigh")); }
+    if (c.light === "longshadow") out.push(t("ctxLongShadow", { h:hh, e:c.sunEl }));
+  }
+  else if (c.light === "back") out.push(t("ctxBack", { h:hh }));
+  else if (c.light === "hard") out.push(t("ctxHard", { h:hh, e:c.sunEl }));
+  else if (c.light === "low") out.push(t("ctxLow", { h:hh }));
+  if (c.dzoom > 1.05) out.push(t("ctxDzoom", { z:dec(c.dzoom) }));
+  if (c.exposure && c.exposure > 1 / 250 && c.view !== "aerial") out.push(t("ctxSlow", { s:Math.round(1 / c.exposure) }));
+  return out.map(m => `<p class="ctxnote">${m}</p>`).join("");
+}
+function renderGuide(){
+  const g = (T[LANG] && T[LANG].guide) || T.fr.guide;
+  $("#guideBody").innerHTML = `<p class="note">${t("guideIntro")}</p>` + g.map((sec, i) => `<details class="more guide"${i === 0 ? " open" : ""}><summary>${esc(sec.h)}</summary><ol>${sec.steps.map(x => `<li>${esc(LANG === "en" ? x : nbspFr(x))}</li>`).join("")}</ol></details>`).join("");
+}
+/* ---------- a series: one group too wide for one photo, photographed from one point, turning left to right.
+   Successive photos share about a third. The shared part is greyed on the new photo ("Partie déjà comptée") so its
+   birds are counted once. Two independent estimates place it: the pixels of the two photos, and (when the phone
+   records it) the compass direction with the lens's field of view. A landmark alone can mislead (parallax, look-alikes,
+   things that move), so when the two estimates disagree the ranger is asked to check. */
+async function startNextInSeries(){
+  const prev = V.lastSaved; if (!prev){ $("#fileIn").click(); return; }
+  const p = await DB.get(prev);
+  let id = p && p.series && p.series.id, idx = p && p.series ? p.series.idx : 1;
+  if (!id){ id = uid(); if (p){ p.series = { id, idx:1 }; await DB.put(prev, p); if (!QUEUE.includes(prev)) QUEUE.push(prev); persist(); } }
+  F.seriesNext = { id, idx:idx + 1, prev };
+  $("#fileIn").click();
+}
+/* the grey image at a fixed height, for comparing two photos */
+async function grayAt(src, H){
+  const bmp = src instanceof Blob ? await createImageBitmap(src) : src;
+  const w = Math.max(8, Math.round(bmp.width * H / bmp.height)), c = document.createElement("canvas"); c.width = w; c.height = H;
+  const x = c.getContext("2d", { willReadFrequently:true }); x.drawImage(bmp, 0, 0, w, H);
+  const d = x.getImageData(0, 0, w, H).data, g = new Float32Array(w * H);
+  for (let i = 0; i < w * H; i++) g[i] = (d[i * 4] * 299 + d[i * 4 + 1] * 587 + d[i * 4 + 2] * 114) / 1000;
+  if (bmp.close && src instanceof Blob) bmp.close();
+  return { g, w, h:H, canvas:c };
+}
+/* how far the content moved to the left from photo A to photo B, from pixels only. Uses the statistics layer's phase
+   correlation when it is there; otherwise compares column profiles of edges, which is enough for a level panorama */
+function seriesShift(A, B){
+  if (window.EST && EST.phaseShift && A.w === B.w){ const r = EST.phaseShift(A.g, B.g, A.w, A.h); if (r) return { dx:-r.dx, conf:r.conf, how:"phase" }; }
+  const prof = P => { const out = new Float32Array(P.w); for (let y = 1; y < P.h - 1; y++) for (let x = 1; x < P.w - 1; x++){ const i = y * P.w + x; out[x] += Math.abs(P.g[i + 1] - P.g[i - 1]) + Math.abs(P.g[i + P.w] - P.g[i - P.w]); } return out; };
+  const a = prof(A), b = prof(B), W = Math.min(A.w, B.w), scores = [];
+  let best = -2, bestS = 0;
+  for (let s = Math.round(W * 0.05); s <= Math.round(W * 0.92); s++){
+    const n = Math.min(A.w - s, B.w); if (n < W * 0.08) break;
+    let ma = 0, mb = 0; for (let i = 0; i < n; i++){ ma += a[s + i]; mb += b[i]; } ma /= n; mb /= n;
+    let num = 0, da = 0, db = 0; for (let i = 0; i < n; i++){ const u = a[s + i] - ma, v = b[i] - mb; num += u * v; da += u * u; db += v * v; }
+    const r = num / Math.sqrt(da * db + 1e-9); scores.push(r); if (r > best){ best = r; bestS = s; }
+  }
+  const m = scores.reduce((x, y) => x + y, 0) / Math.max(1, scores.length), sd = Math.sqrt(scores.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, scores.length)) || 1;
+  return { dx:bestS, conf:(best - m) / sd, how:"profile", r:best };
+}
+async function placeSeriesOverlap(next){
+  const p = await DB.get(next.prev); if (!p || !p.blob) return;
+  let img = null, head = null;
+  try {
+    const H = 192, A = await grayAt(p.blob, H), B = await grayAt(V.img, H);
+    const sh = seriesShift(A, B), frac = Math.max(0, Math.min(1, (A.w - sh.dx) / B.w));
+    img = { frac, conf:sh.conf, how:sh.how, ok:sh.how === "phase" ? sh.conf > 6 : sh.conf > 3.5 && sh.r > 0.5 };
+    V.seriesView = { a:A.canvas, b:B.canvas, dx:sh.dx };
+  } catch(e){}
+  const pa = p.photo || {}, pb = V.photo || {};
+  if (pa.dir != null && pb.dir != null && (pb.f35 || pa.f35)){
+    const f35 = pb.f35 || pa.f35, hfov = 2 * Math.atan(36 / (2 * f35)) * 180 / Math.PI, d = ((pb.dir - pa.dir + 540) % 360) - 180;
+    head = { frac:Math.max(0, 1 - Math.abs(d) / hfov), turn:d };
+  }
+  // fuse: the pixels are more precise; the compass is independent of landmarks. Disagreement means: look again.
+  let frac = null, agree = null, how = "";
+  if (img && img.ok && head){ agree = Math.abs(img.frac - head.frac) <= 0.15; frac = img.frac; how = "both"; }
+  else if (img && img.ok){ frac = img.frac; how = "pixels"; }
+  else if (head){ frac = head.frac; how = "compass"; }
+  V.series.overlap = { frac:frac == null ? null : Math.round(frac * 1000) / 1000, how, agree, img:img && { frac:Math.round(img.frac * 1000) / 1000, conf:Math.round(img.conf * 10) / 10 }, head };
+  if (frac != null && frac > 0.03){
+    const w = Math.round(frac * V.W), left = !head || head.turn >= 0;     // turning right: the shared part is on the left of the new photo
+    V.masks = [left ? { x:0, y:0, w, h:V.H } : { x:V.W - w, y:0, w, h:V.H }];
+  }
+  draw();
+}
+function seriesNote(){
+  const o = V.series && V.series.overlap; if (!V.series || F.tut) return "";
+  let m = t("serThis", { i:V.series.idx });
+  if (!o || o.frac == null) m += " " + t("serNone");
+  else {
+    m += " " + t("serFound", { p:Math.round(o.frac * 100) });
+    if (o.how === "both") m += " " + t(o.agree ? "serAgree" : "serDisagree", { a:Math.round(o.img.frac * 100), b:Math.round(o.head.frac * 100) });
+    if (o.how === "compass") m += " " + t("serCompass");
+  }
+  const warn = o && (o.agree === false || o.frac == null);
+  return `<div class="ctxnote${warn ? " warn" : ""}">${m}${V.seriesView ? `<canvas class="serstrip" id="serStrip"></canvas>` : ""}</div>`;
+}
+/* the end of the previous photo beside the start of this one, with the joining line: the ranger checks by eye */
+function paintSeriesStrip(){
+  const c = $("#serStrip"), sv = V.seriesView; if (!c || !sv) return;
+  const H = sv.a.height, wa = Math.min(sv.a.width, Math.round(H * 1.6)), wb = Math.min(sv.b.width, Math.round(H * 1.6));
+  c.width = wa + wb + 6; c.height = H; const x = c.getContext("2d");
+  x.drawImage(sv.a, sv.a.width - wa, 0, wa, H, 0, 0, wa, H); x.drawImage(sv.b, 0, 0, wb, H, wa + 6, 0, wb, H);
+  x.fillStyle = "#fff"; x.fillRect(wa, 0, 6, H);
+  const o = V.series.overlap; if (o && o.frac){ const cut = wa - Math.round(o.frac * sv.b.width); if (cut > 0){ x.strokeStyle = "#f2b705"; x.lineWidth = 3; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(cut, 0); x.lineTo(cut, H); x.stroke(); } }
 }
 /* reopen a photo saved on this phone, with its dots, to correct it (a photo the captain returned). It is saved again
    under the same id; the server then puts it back in the captain's queue. */
@@ -2178,7 +2469,7 @@ async function reopenPhoto(sid){
   if (V.img && !F.tut && F.step !== "saved" && anyDots() && !confirm(t("confirmNew"))) return false;
   if (V.img || F.tut) closePhoto();
   go("photo"); const u = URL.createObjectURL(p.blob);
-  try { await loadImage(u, 0, p.srcHash); } catch(e){ toast(t("reopenGone")); return false; } finally { URL.revokeObjectURL(u); }
+  try { await loadImage(u, 0, p.srcHash, p.orig || null); V.editOrig = p.orig || null; } catch(e){ toast(t("reopenGone")); return false; } finally { URL.revokeObjectURL(u); }
   const k = V.W / (p.w || V.W), same = Math.abs(k - 1) < 1e-6;
   V.pts = p.pts.map((q, i) => { const d = [q[0] * k, q[1] * k, q[2]]; if (p.sp_from && p.sp_from[i] === "s") d.push("s"); return d; });
   Object.assign(V, { editId:sid, species:(p.species || []).slice(), masks:same ? (p.masks || []).slice() : [], zone:same ? p.zone || null : null, sample:same ? p.sample || null : null,
@@ -2202,8 +2493,32 @@ $("#fileIn").onchange = async e => {
   try { const buf = await f.arrayBuffer(); ctx = photoContext(readExif(buf), VISIT.lat ? { lat:VISIT.lat, lon:VISIT.lon } : PARK_PLACE);
     const d = await crypto.subtle.digest("SHA-256", buf); h = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join(""); } catch(err){}
   F.tut = null; $("#photoTitle").textContent = t("tPhoto");
-  const u = URL.createObjectURL(f); go("photo"); loadImage(u, 0, h).then(() => { V.photo = ctx; renderStep(); }).finally(() => URL.revokeObjectURL(u));
+  const u = URL.createObjectURL(f), next = F.seriesNext; F.seriesNext = null;
+  go("photo"); loadImage(u, 0, h, f).then(async () => { V.photo = ctx; if (next){ V.series = { id:next.id, idx:next.idx, prev:next.prev }; renderStep(); await placeSeriesOverlap(next); } renderStep(); }).finally(() => URL.revokeObjectURL(u));
 };
+/* display sheet and quick controls */
+function renderDisplay(){
+  $("#enhChips").innerHTML = ["none", "auto", "white", "shadow", "contrast", "gray"].map(k => `<button data-enh="${k}" class="${PREFS.enh === k ? "on" : ""}">${t("enh_" + k)}</button>`).join("");
+  $("#enhNote").textContent = t("enhNote_" + PREFS.enh) + " " + t("enhOnly");
+  $("#markChips").innerHTML = ["dot", "cross", "ring"].map(k => `<button data-mark="${k}" class="${PREFS.mark === k ? "on" : ""}">${t("mark_" + k)}</button>`).join("");
+  $("#markSize").value = PREFS.markSize || 100; $("#sharpPx").checked = !!PREFS.sharp; $("#workGrid").checked = !!V.cells;
+  $("#workGrid").disabled = !!F.tut;
+  $("#resNote").textContent = HR.src && Math.max(HR.ow, HR.oh) > Math.max(V.W, V.H) * 1.15 ? t("resFull", { w:fmt(HR.ow), h:fmt(HR.oh) }) : V.W ? t("resWork", { w:fmt(V.origW || V.W), h:fmt(V.origH || V.H) }) : "";
+}
+$("#viewBtn").onclick = () => { renderDisplay(); openSheet("#viewSheetP"); };
+$("#enhChips").onclick = e => { const b = e.target.closest("[data-enh]"); if (!b) return; PREFS.enh = b.dataset.enh; persist(); if (PREFS.enh === "auto") enhAuto(); renderDisplay(); draw(); };
+$("#markChips").onclick = e => { const b = e.target.closest("[data-mark]"); if (!b) return; PREFS.mark = b.dataset.mark; persist(); renderDisplay(); draw(); };
+$("#markSize").oninput = e => { PREFS.markSize = +e.target.value; persist(); draw(); };
+$("#sharpPx").onchange = e => { PREFS.sharp = e.target.checked; persist(); draw(); };
+$("#workGrid").onchange = e => { if (e.target.checked){ makeCells(); closeSheets(); goCell(0); } else { V.cells = null; cellBar(); draw(); } };
+$("#zoom100").onclick = () => { closeSheets(); zoom100(); };
+$("#cellDone").onclick = () => { const g = V.cells; if (!g) return; g.done[g.cur] = !g.done[g.cur]; if (g.done[g.cur]) nextCell(); else { cellBar(); draw(); } };
+$("#cellNext").onclick = () => V.cells && nextCell();
+const peek = on => { if (!V.img) return; V.peek = on; draw(); };
+$("#peekBtn").addEventListener("pointerdown", e => { e.preventDefault(); peek(true); });
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("#peekBtn").addEventListener(ev, () => peek(false)));
+$("#peekBtn").addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("keyup", e => { if (e.key && e.key.toLowerCase() === "h") peek(false); });
 $("#undoBtn").onclick = undo; $("#fitBtn").onclick = () => { V.userZoom = false; fit(); };
 $("#moreBtn").onclick = () => {
   $("#assistTools").style.display = PREFS.lab ? "none" : "";
@@ -2224,6 +2539,9 @@ document.addEventListener("keydown", e => {
   if (!$("#s-photo").classList.contains("on") || !V.img) return;
   const k = e.key.toLowerCase();
   if ((k === "z" && !e.shiftKey) || ((e.ctrlKey || e.metaKey) && k === "z")){ e.preventDefault(); undo(); }
+  if (k === "h" && !e.repeat){ peek(true); return; }
+  if (k === "1"){ zoom100(); return; }
+  if (k === "n" && V.cells){ nextCell(); return; }
   else if (k === "f"){ V.userZoom = false; fit(); }
   else if (k === "+" || k === "="){ zoomBy(1.4); }
   else if (k === "-" || k === "_"){ zoomBy(1 / 1.4); }
@@ -2405,7 +2723,7 @@ async function sessionPayload(id){
   const recs = RECORDS.filter(r => r.photoId === id), p = await DB.get(id);
   if (!p && !recs.length) return null;          // photo and counts both deleted on this phone: nothing left to send
   // photo gone from the phone's storage but its counts remain: send the counts without the photo, never drop them
-  const { blob, ...meta } = p || { pts:[], species:[...new Set(recs.map(r => r.sp))], counts:Object.fromEntries(recs.map(r => [r.sp, r.count])) };
+  const { blob, orig, ...meta } = p || { pts:[], species:[...new Set(recs.map(r => r.sp))], counts:Object.fromEntries(recs.map(r => [r.sp, r.count])) };
   return { kind:"session", id, meta, records:recs, visit:recs[0]?.v || snapshotVisit(), photo:blob, countsOnly:!p };
 }
 async function sendQueue(){
@@ -3202,7 +3520,7 @@ applyLang(); renderHome(); paintSp(); setTally(0); fetchStatus().then(() => { if
 if (!PREFS.onboarded) showIntro();
 sendQueue();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-window.__app = { TUT, V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, go, setStep, tapAt, loadImage, startTutorial, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, estimateOf, makeDemo, buildXlsx, countRows, addRecord, completeRegion, photoSpecies, spColor, spMark, addPhotoSpecies, speciesCount, PALETTE, undo, DB, closePhoto, reopenPhoto, readExif, photoContext, sunPosition, suggestSpecies, sortSpecies, acceptSure, birdRAt };
+window.__app = { TUT, V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, go, setStep, tapAt, loadImage, startTutorial, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, estimateOf, makeDemo, buildXlsx, countRows, addRecord, completeRegion, photoSpecies, spColor, spMark, addPhotoSpecies, speciesCount, PALETTE, undo, DB, closePhoto, reopenPhoto, startNextInSeries, seriesShift, grayAt, placeSeriesOverlap, HR, enhAuto, makeCells, goCell, nextCell, zoom100, hrLoad, readExif, photoContext, sunPosition, suggestSpecies, sortSpecies, acceptSure, birdRAt };
 </script>
 </body>
 </html>

@@ -655,13 +655,14 @@ body.tabs-off .tabbar{display:none}
 .mapv .m-hnd{fill:#fff;stroke:var(--brand);stroke-width:2.5;vector-effect:non-scaling-stroke;cursor:grab}
 .mapv .m-hnd.on{fill:var(--brand);stroke:#fff}
 .mapv .m-mid{fill:#fff;stroke:var(--mute);stroke-width:1.6;vector-effect:non-scaling-stroke;cursor:copy}
-.map-draw{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(255,255,255,.96);border-radius:12px;padding:10px;box-shadow:var(--float);display:grid;gap:8px;pointer-events:none}
+.map-draw{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(255,255,255,.96);border-radius:12px;padding:8px;box-shadow:var(--float);display:grid;gap:6px;pointer-events:none}
 .map-draw button{pointer-events:auto}
 .map-draw[hidden],.map-xhair[hidden],.map-undo[hidden]{display:none}
-.map-draw p{font-size:15px;line-height:1.35;font-weight:700}
+.map-draw p{font-size:15px;line-height:1.3;font-weight:700}
 .map-draw .tm-row{display:flex;flex-wrap:wrap;gap:6px}
-.map-draw .btn{width:auto;flex:1;min-width:92px;height:48px;padding:0 10px;font-size:15px}
-.map-xhair{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;pointer-events:none;z-index:3;border:2.5px solid var(--brand);border-radius:50%;box-shadow:0 0 0 2px #fff}
+.map-draw .btn{width:auto;flex:1;min-width:0;height:48px;padding:0 8px;font-size:15px;white-space:nowrap}
+.map-draw .btn[hidden]{display:none}
+.map-xhair{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;pointer-events:none;z-index:5;border:2.5px solid var(--brand);border-radius:50%;box-shadow:0 0 0 2px #fff}
 .map-xhair::before,.map-xhair::after{content:"";position:absolute;background:var(--brand)}
 .map-xhair::before{left:50%;top:-8px;width:2px;height:44px;margin-left:-1px}
 .map-xhair::after{top:50%;left:-8px;height:2px;width:44px;margin-top:-1px}
@@ -695,6 +696,7 @@ ol.how{margin:0;padding-left:22px;display:grid;gap:10px;font-size:16px;line-heig
 .lines-list .t .who{color:var(--ink)}
 .lines-list .btn{width:auto;flex:none}
 .ln-form{margin:10px 0;display:grid;gap:2px;border-color:var(--brand)}
+#lnMe{white-space:normal;height:auto;min-height:48px;padding:8px 12px}
 .ln-form .field{margin-bottom:12px}
 .ln-form input[type=range]{width:100%;accent-color:var(--brand)}
 .fan{display:flex;align-items:center;gap:8px}.fan select{flex:1}

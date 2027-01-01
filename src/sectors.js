@@ -38,7 +38,7 @@ const SECT = (() => {
       lineReach:"Distance comptée", fanFrom:"Regarde de", fanTo:"à", fanAll:"Tout autour",
       drawHint:"Touchez la carte pour poser les points du parcours, dans l'ordre. Ou marchez la ligne et touchez « Ajouter ma position » à chaque coude.",
       drawHintPost:"Touchez la carte à l'endroit du poste, ou « Ajouter ma position » sur place.",
-      addMe:"Ajouter ma position (sur le terrain)", undoPt:"Retirer le dernier point", donePts:"Terminer", assignTo:"Suivie par", nobody:"Personne",
+      addMe:"Ajouter ma position (sur le terrain)", undoPt:"Retirer le dernier point", drawPop:"Retirer le dernier", donePts:"Terminer", assignTo:"Suivie par", nobody:"Personne",
       saveLines:"Enregistrer les lignes", savedLines:"Lignes enregistrées", unsaved:"Modifications non enregistrées",
       drawBanner:"Touchez la carte pour poser les points. Points : {n}", drawCancel:"Annuler", drawPrecise:"Mode précis", drawPlace:"Poser ici",
       drawPreciseHint:"Déplacez la carte sous le viseur, puis Poser ici.", delPt:"Supprimer ce point", editUndo:"Annuler l'édition", editRedo:"Refaire",
@@ -100,7 +100,7 @@ const SECT = (() => {
       lineReach:"Distance counted", fanFrom:"Looks from", fanTo:"to", fanAll:"All around",
       drawHint:"Tap the map to place the path's points, in order. Or walk the line and tap \"Add my position\" at each bend.",
       drawHintPost:"Tap the map where the post is, or \"Add my position\" on the spot.",
-      addMe:"Add my position (in the field)", undoPt:"Remove the last point", donePts:"Done", assignTo:"Followed by", nobody:"Nobody",
+      addMe:"Add my position (in the field)", undoPt:"Remove the last point", drawPop:"Remove the last", donePts:"Done", assignTo:"Followed by", nobody:"Nobody",
       saveLines:"Save the lines", savedLines:"Lines saved", unsaved:"Unsaved changes",
       drawBanner:"Tap the map to place the points. Points: {n}", drawCancel:"Cancel", drawPrecise:"Precise mode", drawPlace:"Place here",
       drawPreciseHint:"Move the map under the crosshair, then Place here.", delPt:"Delete this point", editUndo:"Undo the edit", editRedo:"Redo",
@@ -283,7 +283,12 @@ const SECT = (() => {
       const pts = new Map(); let start = null, moved = false, pinch = null, drag = null;
       const toM = (cx, cy) => { const r = el.getBoundingClientRect(); return [V.vb[0] + (cx - r.left) / r.width * V.vb[2], V.vb[1] + (cy - r.top) / r.height * V.vb[3]]; };
       V.toLL = (cx, cy) => { const [mx, my] = toM(cx, cy); return GEO.ll([mx, -my]); };
-      V.centreLL = () => V.vb ? GEO.ll([V.vb[0] + V.vb[2] / 2, -(V.vb[1] + V.vb[3] / 2)]) : null;
+      V.centreLL = () => {
+        if (!V.vb) return null;
+        const r = el.getBoundingClientRect(), xh = el.querySelector("#mapXhair");
+        if (xh && !xh.hidden){ const b = xh.getBoundingClientRect(); return V.toLL(b.left + b.width / 2, b.top + b.height / 2); }
+        return V.toLL(r.left + r.width / 2, r.top + r.height / 2);
+      };
       V.screenOf = p => { const r = el.getBoundingClientRect(), q = P(p); return [r.left + (q[0] - V.vb[0]) / V.vb[2] * r.width, r.top + (q[1] - V.vb[1]) / V.vb[3] * r.height]; };
       const hitAt = (cx, cy) => {
         const ed = V.layers.edit; if (!ed || !ed.path || !ed.path.length || !V.vb) return null;
@@ -403,7 +408,7 @@ const SECT = (() => {
       <div class="map-undo" id="mapUndo" hidden><span id="mapUndoTxt"></span><button type="button" id="mapUndoGo">${t("drawCancel")}</button></div>
       <div class="map-draw" id="mapDraw" hidden>
         <p id="mapDrawTxt"></p>
-        <div class="tm-row"><button type="button" class="btn line sm" id="dwCancel">${t("drawCancel")}</button><button type="button" class="btn line sm" id="dwUndo">${t("undoPt")}</button><button type="button" class="btn primary sm" id="dwDone">${t("donePts")}</button></div>
+        <div class="tm-row"><button type="button" class="btn line sm" id="dwCancel">${t("drawCancel")}</button><button type="button" class="btn line sm" id="dwUndo">${t("drawPop")}</button><button type="button" class="btn primary sm" id="dwDone">${t("donePts")}</button></div>
         <div class="tm-row"><button type="button" class="btn text sm" id="dwPrecise">${t("drawPrecise")}</button><button type="button" class="btn line sm" id="dwPlace" hidden>${t("drawPlace")}</button><button type="button" class="btn text sm" id="dwDelPt" hidden>${t("delPt")}</button></div>
         <div class="tm-row"><button type="button" class="btn text sm" id="edUndo">${t("editUndo")}</button><button type="button" class="btn text sm" id="edRedo">${t("editRedo")}</button></div>
       </div>`);
@@ -429,7 +434,15 @@ const SECT = (() => {
     $("#dwDelPt").hidden = M.selVtx < 0;
     $("#dwUndo").disabled = !n;
     $("#edUndo").disabled = !HIST.undo.length; $("#edRedo").disabled = !HIST.redo.length;
+    placeCrosshair();
     $("#mapCanvas").scrollIntoView({ block:"nearest" });
+  }
+  function placeCrosshair(){
+    const el = $("#mapCanvas"), xh = $("#mapXhair"), ban = $("#mapDraw");
+    if (!el || !xh || xh.hidden) return;
+    const cover = ban && !ban.hidden ? ban.offsetHeight + 16 : 0;
+    const cy = Math.max(28, (el.clientHeight - cover) / 2);
+    xh.style.top = cy + "px";
   }
   function beginDraw(){
     M.selVtx = -1;

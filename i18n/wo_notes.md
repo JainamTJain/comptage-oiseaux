@@ -187,7 +187,7 @@ These strings fall back to French in Wolof until a native speaker drafts them. `
 
 Drafts for the new map-editor strings are in `wo.json` and still need a native speaker. Keep GPX, KML, GeoJSON, parc, secteur, colonel and serveur as they are.
 
-- Drawing: `drawBanner`, `drawCancel`, `drawPrecise`, `drawPlace`, `drawPreciseHint`, `delPt`, `editUndo`, `editRedo`, `lineGone`, `addMe`.
+- Drawing: `drawBanner`, `drawCancel`, `drawPop`, `drawPrecise`, `drawPlace`, `drawPreciseHint`, `delPt`, `editUndo`, `editRedo`, `lineGone`, `addMe`.
 - Location: `gpsDenied`, `gpsNoDev`, `gpsBadAcc`, `gpsFarPark`.
 - Draft and conflict: `draftUnsent`, `draftSend`, `confH`, `confMine`, `confTheirs`.
 - Coordinates and files: `pasteH`, `pasteGo`, `importH`, `importGo`, `importKeep`, `exportGj`, `exportKml`.

@@ -13,7 +13,7 @@ The in-app guide ("Bien photographier") is the short version of this page. Here 
 | Sun behind you; avoid full midday sun for side views | Hard overhead light flattens colours and species look alike (seen at Djoudj at 15:30 on 27 Dec 2026) |
 | Photo first, notebook second; one photo = one group = one notebook line | Keeps the notebook count independent of the dots |
 
-What the tool checks, from the photo file (EXIF), offline: digital zoom ratio (warns above ×1.05), shutter time (warns slower than 1/250 s on side views), the sun's height and bearing at the time and place of the photo, and whether the camera faced the sun.
+What the tool checks, from the photo file (EXIF), offline: digital zoom ratio (warns above ×1.05), shutter time (warns slower than 1/500 s on side views), the sun's height and bearing at the time and place of the photo, and whether the camera faced the sun.
 
 ## 2. A group too wide for one photo: a series
 

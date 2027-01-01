@@ -507,7 +507,7 @@ function photoContext(x, fallback){
     if (c.view === "aerial"){
       // seen from above, the sun's height decides the shadows: long shadows get counted as birds and join neighbours
       // in a dense colony; a counting study with decoys found accuracy highest around midday (Jones et al. 2023)
-      c.light = s.el < 0 ? "dark" : s.el < 25 ? "longshadow" : "good";
+      c.light = s.el < 0 ? "dark" : s.el < 30 ? "longshadow" : "good";      // same 30° as the guide's drone hours
     } else c.light = s.el < 0 ? "dark" : off != null && off < LIGHT.BACK && s.el < 60 ? "back" : s.el > LIGHT.HIGH ? "hard" : s.el < 6 ? "low" : "good";
   }
   return c;

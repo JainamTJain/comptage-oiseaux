@@ -77,8 +77,21 @@ async def main():
         check(len(masks) == 1 and masks[0]['x'] == 0 and abs(masks[0]['w'] / W - o['frac']) < 0.01, 'the shared part is greyed on the left of photo 2')
         check('grisée' in (await pg.text_content('#stepCard')), 'the step card explains the greyed part')
         p1 = await pg.evaluate("(async()=>{ const ks=[]; for (const id of __app.QUEUE()) if (!id.includes(':')) { const p = await __app.DB.get(id); if (p && p.series) ks.push(p.series); } return ks; })()")
-        check(any(x['idx'] == 1 for x in p1), 'photo 1 was marked as the first of the series, and queued again to send that')
+        check(any(x['idx'] == 1 for x in p1), 'photo 1 is marked on the phone as the first of the series (not resent; the link travels with photo 2)')
+        check(s.get('prev') and s['idx'] == 2, 'photo 2 carries the link to photo 1')
+        # sample squares on a photo with a greyed part: the range uses only squares outside it
+        r = await pg.evaluate("""(()=>{ const V=__app.V; V.zone={x:0,y:0,w:V.W,h:V.H}; __app.makeGrid(); const sq=__app.gridSquares(V.sample); let n=0;
+            for (const q of sq){ const cx=q.x+q.w/2, cy=q.y+q.h/2; if (!V.masks.some(m=>cx>=m.x&&cx<=m.x+m.w&&cy>=m.y&&cy<=m.y+m.h)) { V.pts.push([cx,cy,'PELON']); n++; } }
+            const e=__app.estimateOf('PELON'); return {n, e}; })()""")
+        e = r['e']
+        check(e['lo'] is not None and e['lo'] <= e['est'] <= e['hi'] and e['hi'] - e['lo'] < e['est'] * 0.5, f"squares with a greyed part: estimate {e['est']} in range {e['lo']} to {e['hi']}, from open squares only")
         check(not errs, f'no page errors {errs}')
+        # cancelling the series picker must not attach the next ordinary photo to the series
+        await pg.evaluate("__app.F.seriesNext = {id:'x', idx:3, prev:'y'}; document.querySelector('#fileIn').dispatchEvent(new Event('cancel'))")
+        check(await pg.evaluate('__app.F.seriesNext') is None, 'cancelling the picker forgets the series')
+        await pg.evaluate("__app.F.seriesNext = {id:'x', idx:3, prev:'y'}")
+        await pg.evaluate("__app.go('home')"); await pg.click('.tile.main[data-pick]'); await pg.wait_for_timeout(300)   # a photo with dots is resumed, not replaced
+        check(await pg.evaluate('__app.F.seriesNext') is None, 'Pointer une photo starts an ordinary photo, never a series photo')
         pg, s, masks, W, errs = await run_case(br, P2bad, 'compass_wrong')
         o = s['overlap']
         check(o['how'] == 'both' and o['agree'] is False and 'Attention' in (await pg.text_content('#stepCard')), 'a wrong compass direction is flagged for the ranger to check')

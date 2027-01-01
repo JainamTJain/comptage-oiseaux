@@ -449,7 +449,7 @@ details.more[open] summary::after{content:"\2212"}
 .ckrow:last-child{border-bottom:0}
 .ckname{display:flex;align-items:center;gap:8px;min-width:0}
 .ckname>span:last-child{min-width:0}
-.ckname small{display:block;color:var(--mute);font-size:14px}
+.ckname small{display:block;color:var(--mute);font-size:15px}
 .ckrow .mk{display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;font:700 15px/1 var(--display);font-stretch:85%;flex:none}
 .ckrow b{text-align:right;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
 .ckrow input{width:96px;height:44px;font-size:17px;padding:0 10px;border:1.5px solid var(--line);border-radius:var(--rc);background:var(--card);color:inherit}

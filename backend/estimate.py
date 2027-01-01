@@ -639,3 +639,44 @@ def fuseOverlap(imageEstimate, headingEstimate, width):
         "flag": disagree,
         "weightImage": wImg,
     }
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Split conformal prediction for counts (used for the detector once it exists, and for any count with a reference).
+# Idea: on calibration photos (validation site-days, never test) we know the reference count y and the model's
+# count yhat. The score s = |log((y + 1) / (yhat + 1))| says how wrong the model was, as a factor. With n scores,
+# the ceil((n + 1)(1 - alpha))-th smallest, q, gives for any NEW photo the interval (yhat + 1) e^-q - 1 to
+# (yhat + 1) e^q - 1, which contains the truth with probability at least 1 - alpha, whatever the model is,
+# as long as new photos are exchangeable with the calibration photos (Vovk et al. 2005; Lei et al. 2018).
+# "Mondrian": a separate q per group (density band), because errors on dense flocks are larger; a group with
+# fewer than min_group calibration photos falls back to the pooled q.
+# ---------------------------------------------------------------------------------------------------------------
+def conformalFit(cal_pred, cal_truth, alpha=0.1, groups=None, min_group=20):
+    import math
+    def q_of(scores):
+        n = len(scores)
+        if n == 0:
+            return None
+        k = math.ceil((n + 1) * (1 - alpha))
+        if k > n:
+            return float("inf")
+        return sorted(scores)[k - 1]
+    s = [abs(math.log((y + 1.0) / (p + 1.0))) for p, y in zip(cal_pred, cal_truth)]
+    fit = {"alpha": alpha, "n": len(s), "q": q_of(s), "groups": {}}
+    if groups is not None:
+        by = {}
+        for g, sc in zip(groups, s):
+            by.setdefault(g, []).append(sc)
+        for g, sc in by.items():
+            fit["groups"][g] = {"n": len(sc), "q": q_of(sc) if len(sc) >= min_group else fit["q"], "pooled": len(sc) < min_group}
+    return fit
+
+
+def conformalInterval(pred, fit, group=None):
+    import math
+    q = fit["q"]
+    if group is not None and group in fit.get("groups", {}):
+        q = fit["groups"][group]["q"]
+    if q is None or q == float("inf"):
+        return {"low": 0.0, "high": float("inf"), "q": q}
+    return {"low": max(0.0, (pred + 1) * math.exp(-q) - 1), "high": (pred + 1) * math.exp(q) - 1, "q": q}

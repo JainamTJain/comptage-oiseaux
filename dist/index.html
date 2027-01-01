@@ -3068,9 +3068,31 @@ var EST = (function () {
     return { overlap, imageOverlap, headingOverlap, flag: disagree, weightImage: wImg };
   }
 
+
+  /* ----- split conformal prediction for counts (same as backend/estimate.py conformalFit / conformalInterval) -----
+     score s = |log((y + 1) / (yhat + 1))| on calibration photos; q = the ceil((n + 1)(1 - alpha))-th smallest;
+     interval for a new count: (yhat + 1) e^-q - 1 to (yhat + 1) e^q - 1, covering the truth with probability
+     at least 1 - alpha when new photos are exchangeable with the calibration photos. Mondrian: one q per group. */
+  function conformalFit(calPred, calTruth, alpha, groups, minGroup) {
+    alpha = alpha == null ? 0.1 : alpha; minGroup = minGroup || 20;
+    const qOf = sc => { const n = sc.length; if (!n) return null; const k = Math.ceil((n + 1) * (1 - alpha)); if (k > n) return Infinity; return sc.slice().sort((a, b) => a - b)[k - 1]; };
+    const s = calPred.map((p, i) => Math.abs(Math.log((calTruth[i] + 1) / (p + 1))));
+    const fit = { alpha, n: s.length, q: qOf(s), groups: {} };
+    if (groups) {
+      const by = {}; groups.forEach((g, i) => { (by[g] = by[g] || []).push(s[i]); });
+      for (const g in by) fit.groups[g] = { n: by[g].length, q: by[g].length >= minGroup ? qOf(by[g]) : fit.q, pooled: by[g].length < minGroup };
+    }
+    return fit;
+  }
+  function conformalInterval(pred, fit, group) {
+    let q = fit.q; if (group != null && fit.groups && fit.groups[group]) q = fit.groups[group].q;
+    if (q == null || q === Infinity) return { low: 0, high: Infinity, q };
+    return { low: Math.max(0, (pred + 1) * Math.exp(-q) - 1), high: (pred + 1) * Math.exp(q) - 1, q };
+  }
+
   return {
     matchDots, chapman, unionCount, speciesMix, gridEstimate, combineLog,
-    ratioEstimate, hfovFromExif, overlapFromHeadings, phaseShift, fuseOverlap,
+    ratioEstimate, hfovFromExif, overlapFromHeadings, phaseShift, fuseOverlap, conformalFit, conformalInterval,
     mulberry32, Z90, Z95, HUNGARIAN_MAX
   };
 })();

@@ -77,6 +77,26 @@ He also decides the **possible double counts** between neighbouring lines (same 
 
 The same chain, lighter: no new accounts, lines kept unless the water has moved (captains redraw on the satellite), a monthly count chosen in Transmettre la fiche. Each month the transition panel adds one point per sector; a sector passes gate C after three months in a row with 80 % of rows of 50 birds or more agreeing within 10 %. Nothing switches by itself.
 
+
+## What if...? The cases we planned for
+
+| What if | What happens in the app | What the person does |
+|---|---|---|
+| A captain plans from the office, far from the park | Lines, posts and zones are drawn by tapping the map or the satellite, with a centre crosshair for precision; coordinates can be pasted; GPX, KML or GeoJSON files can be imported. Location is asked only when someone taps "Ajouter ma position" or "Où suis-je ?" | Draw, check the overlap and coverage lines, assign |
+| Nobody knows how to split a sector fairly | "Partager l'eau du secteur entre…" proposes non-overlapping zones with equal water, or equal expected birds from last month | Adjust a corner if needed, keep, assign |
+| Two managers edit the same sector | The second save is refused with both versions shown; a history keeps every saved version | Keep one, or restore an older version |
+| No signal while editing lines or dotting | Everything is kept on the phone (a draft for lines, the queue for photos) and sent later; nothing is lost | Send once on Wi-Fi |
+| A photo went through WhatsApp | The app warns that time, position and direction are missing | Use the original file, or dot on the phone that took it |
+| A phone dies or is lost before sending | Photos not yet sent are lost with the phone; the notebook still holds the official numbers | Send at base the same day; for long days, a power bank |
+| The same flock is photographed by two guards | Possible double counts are grouped by place and time; the captain keeps one | Captain decides in "Doublons possibles" |
+| The tool finds hundreds of extra birds | A stratified sample of 30 rings is offered instead of checking all; the estimate carries its margin | Check the 30 rings |
+| The automatic count looks wrong | It is never the official number; the person's dots and the notebook are | Ignore it, or send the photo back to the guard |
+| A guard changes sector or leaves | Moving or disabling the account clears his line; the captain sees an unassigned line | Reassign |
+| A captain is away on census evening | The colonel can validate any sector's photos | Colonel opens À valider for that sector |
+| Water levels change between months | Lines and zones are redrawn on the satellite; earlier versions stay in the history | Redraw, or restore last month's |
+| Someone has not updated the app | The admin's Utilisation tab lists phones on an old version | Close and reopen the app once |
+| A sheet was sent to Wetlands and then a record changes | It is flagged "modifié après transmission" in the sheets and in Nouveautés | The colonel decides whether to resend |
+
 ## What the app cannot do, and the workaround
 
 | Need | Limit | Workaround |

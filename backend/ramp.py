@@ -214,6 +214,20 @@ def evaluate(data, preds_csv, which="test", champion=None, seed=0):
     rep["overall"]["median_abs_error_90ci"] = [float(np.quantile(boots, 0.05)), float(np.quantile(boots, 0.95))]
     ag = f"{data}/agreement_summary.json"
     if os.path.exists(ag): rep["two_people_disagree_by"] = json.load(open(ag))["median_count_gap"]
+    # conformal 90 % intervals: fitted on the validation photos (run evaluate --split val first), one factor per
+    # flock-size band (Mondrian), then checked on this split. The interval is what the app will show beside a model count.
+    vp = f"{data}/per_photo_val.csv"
+    if which != "val" and os.path.exists(vp):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import estimate as EST
+        V = pd.read_csv(vp)
+        fit = EST.conformalFit(V.model.tolist(), V.truth.tolist(), 0.1, V.bin.astype(str).tolist())
+        cov = [EST.conformalInterval(r.model, fit, str(r.bin)) for r in E.itertuples()]
+        inside90 = [c["low"] <= t <= c["high"] for c, t in zip(cov, E.truth)]
+        if fit["q"] == float("inf"): fit["q"] = None
+        for g in fit["groups"].values():
+            if g["q"] == float("inf"): g["q"] = None
+        rep["conformal90"] = dict(fit=fit, coverage=float(np.mean(inside90)) if inside90 else None,
+                                  median_width=float(np.median([(c["high"] - c["low"]) / max(1, m) for c, m in zip(cov, E.model)])) if cov else None)
     if champion:
         c = json.load(open(champion))["overall"]; o = rep["overall"]
         better = o["median_abs_error"] < c["median_abs_error"] and abs(o["bias"]) <= max(RULES["max_bias"], abs(c["bias"]))
@@ -227,6 +241,12 @@ def evaluate(data, preds_csv, which="test", champion=None, seed=0):
     if "two_people_disagree_by" in rep:
         print(f"   note: the reference is one person's dots, and one person misses some birds. The model's true recall is likely a few points lower "
               f"than shown; check it on the double-dotted test photos as they accumulate.")
+    if "conformal90" in rep and rep["conformal90"]["coverage"] is not None:
+        c9 = rep["conformal90"]
+        if c9["fit"]["q"] is None or c9["fit"]["q"] == float("inf"):
+            print(f"   conformal 90 % intervals: not yet, {c9['fit']['n']} validation photos (at least 9 are needed, 20 per flock-size band)")
+        else:
+            print(f"   conformal 90 % intervals (fitted on validation): cover {c9['coverage']:.0%} of {which} photos, median width {c9['median_width']:.0%} of the count")
     if "promote" in rep: print("promote new model over champion:", rep["promote"])
     print("report:", out); return rep
 

@@ -66,6 +66,9 @@ async def sign_in(pg, code, pw, new=None):
     await pg.fill('#aCode', code.lower()); await pg.fill('#aPass', pw); await pg.click('#aGo'); await pg.wait_for_timeout(700)
     if new:
         await pg.fill('#aNew', new); await pg.fill('#aNew2', new); await pg.click('#aGo'); await pg.wait_for_timeout(900)
+    await pg.wait_for_timeout(400)
+    if await pg.query_selector('#tourOfferLater'):
+        await pg.click('#tourOfferLater'); await pg.wait_for_timeout(200)
 
 
 async def download(pg, sel):
@@ -120,6 +123,7 @@ async def run():
         await pg.fill('#aNew', '913572'); await pg.fill('#aNew2', '913570'); await pg.click('#aGo'); await pg.wait_for_timeout(300)
         check('identiques' in (await pg.text_content('#aErr')), 'mismatched passcodes caught on the phone')
         await pg.fill('#aNew2', '913572'); await pg.click('#aGo'); await pg.wait_for_timeout(1500)
+        if await pg.query_selector('#tourOfferLater'): await pg.click('#tourOfferLater'); await pg.wait_for_timeout(200)
         check(await pg.evaluate('__app.QUEUE().length') == 0, 'queue sent after sign-in')
         recs = call('GET', '/data', token=adm)['records']
         check(len(recs) == 1 and recs[0]['code'] == 'DJ-01' and recs[0]['sector'] == 'S1', 'hand count on the server with code and sector')

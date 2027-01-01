@@ -28,7 +28,7 @@ Built for the yearly waterbird census at Djoudj National Bird Park, Senegal (a R
 No account, no install from a store, no cost.
 
 1. **Open the link on your phone** and add it to the home screen (Chrome: menu, *Add to home screen*; iPhone Safari: share, *Add to Home Screen*). From then on it opens without signal.
-2. **Do the guided example** (two minutes). It uses a real drone photo of 36 white pelicans. You dot them, remove one dot, use the magnifier where birds touch, and at the end the app rings every bird you missed.
+2. **Do a guided example.** Pelicans (about two minutes) uses a real drone photo of 36 white pelicans: you dot them, remove one dot, use the magnifier where birds touch, and at the end the app rings every bird you missed. Several species (about five minutes) uses a drone photo looking straight down: count first, name three birds of each species, then sort.
 3. **In the field:** photograph each flock. Write your eye count in the notebook as usual.
 4. **Back at base:** *Pointer une photo*, then follow the steps on screen: species, box one bird, how many, dot each bird on its head, tick that the area is complete, save.
    - Big flocks: draw an outline, dot only the yellow squares (15% of the outline); the app multiplies up and marks the count as extrapolated.
@@ -161,6 +161,7 @@ Not yet tested: Djoudj photos from the ground at count distance; the detector tr
 ## 7. Credits and licence
 
 - Guided example and banner photo: *AWPE Pigeon Lake 2020*, a drone image of American white pelicans distributed with [DeepForest](https://github.com/weecology/DeepForest) (Weecology, MIT licence).
+- Second guided example: Photo : EverWatch benchmark (Garner, Weinstein et al.), CC0. Zenodo record [11165946](https://zenodo.org/records/11165946).
 - IWC Count results data Form: Wetlands International.
 - Fonts: Fraunces, Atkinson Hyperlegible Next and JetBrains Mono, all SIL Open Font Licence. Excel writing: JSZip (MIT).
 

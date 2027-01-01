@@ -137,3 +137,7 @@ The new team strings in `src/team.js` (sign-in, passcodes, team views, double co
 ## To translate (species suggestions, Dec 2026)
 
 New keys fall back to French until a native speaker writes them: s2FarH, s2FarP, s2FarBtn, s2FarDraw, s2FarDone, spSort, spNeed, spNone, spSugH, spSugP, spAccept, spHide, spDone, spOne. The Wolof s5P still describes the old tap rule (a tap on another species' dot now renames it); it needs updating too.
+
+## To translate (guided examples and role tours, Jan 2027)
+
+Draft Wolof for the second guided example and the chooser is in `wo.json` (tutPickH, tutPickP, tut1H, tut1D, tut2H, tut2D, tutDone, tutAgain, tut2IntroH, tut2IntroP, tut2IntroGo, tut2DotH, tut2DotP, tut2NameH, tut2NameP, tut2NameNeed, tut2SortH, tut2SortP, tut2End, tut2EndP, tut2Credit, legWrong, tut2TabSp, tut2TabN, tut2TabFound, tut2TabWrong). Species names and the EverWatch credit stay in French. Doubtful: *kaare* for the size box, *wërngal yu dog* for dashed rings. Role-tour chrome (tourOfferH, tourOfferP, tourStart, tourLater, tourNext, tourSkip, tourHelp) has a Wolof draft in `wo.json`. The step titles and sentences still live in `src/team.js` with the other team words and fall back to French. Doubtful: *wone* for the tour, *jéggi* for skip.

@@ -281,6 +281,12 @@
   <div class="sb" id="helpBody"></div>
 </div>
 
+<!-- guided-example chooser -->
+<div class="sheet" id="tutPick">
+  <div class="sh"><h3 data-t="tutPickH"></h3><button class="ib tip-l" data-close data-tip-t="tipClose" aria-label="fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sb" id="tutPickBody"></div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>{{JSZIP}}</script>
@@ -295,6 +301,7 @@ const T = {
 fr:{
 appName:"Comptage Djoudj", heroKick:"Recensement des oiseaux d'eau", photoCredit:"Pélicans blancs, vue de drone", pickKick:"Pointer une photo", tipLang:"Langue : français, wolof, english", tipHelp:"Aide sur cet écran", tipBack:"Retour", tipClose:"Fermer", tipUndo:"Annuler le dernier geste (Z)", tipFit:"Voir toute la photo (F)", tipMore:"Plus d'outils : effacer, recommencer, autre photo", tipZoomIn:"Zoomer (+)", tipZoomOut:"Dézoomer (−)", vUndo:"Annuler", vFit:"Recadrer", vMore:"Outils", keysH:"Raccourcis clavier", keysL:"<kbd>Z</kbd> annuler <kbd>F</kbd> toute la photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>1</kbd> zoom 100 % <kbd>H</kbd> maintenir : sans les points <kbd>N</kbd> case suivante <kbd>Espace</kbd> + glisser : déplacer", legFound:"Oiseau pointé", legMissed:"Oiseau oublié", legExtra:"Point en trop", tutTruthNote:"Les cercles jaunes montrent les oiseaux sans point. Zoomez pour les voir.", hello:"Bonjour {n}", helloAnon:"Bonjour", change:"Modifier", today:"Aujourd'hui", chooseSite:"Choisir le site", dotsBy:"Points par {n}",
 tPhoto:"Pointer une photo", tPhotoD:"Une photo prise sur le terrain", tTally:"Reporter le carnet", tTallyD:"Un groupe noté sans photo", tList:"Mes relevés", tSend:"Envoyer", lTut:"Exemple guidé", lHelp:"Aide", lSettings:"Réglages",
+tutPickH:"Quel exemple ?", tutPickP:"Rien n'est enregistré. Choisissez selon le temps que vous avez.", tut1H:"Pélicans", tut1D:"Environ 2 minutes. Une seule espèce, photo de drone.", tut2H:"Plusieurs espèces", tut2D:"Environ 5 minutes. Photo de drone vue de dessus, trois espèces.", tutDone:"Déjà fait", tutAgain:"Refaire",
 listD:"{n} relevés aujourd'hui", listD0:"Rien pour l'instant", sendDok:"Tout est envoyé", sendDwait:"{n} en attente d'envoi", sendDoff:"Envoi par fichier",
 pickH:"Choisissez une photo du groupe", pickP:"Ouvrez une photo prise dans le bateau ou à pied. Une photo par groupe d'oiseaux.", pickBtn:"Ouvrir une photo",
 counting:"Comptage…", stepOf:"Étape {a} sur {b}",
@@ -308,6 +315,13 @@ s7H:"Enregistré", s7P:"{list}", another:"Autre espèce sur cette photo", newPho
 addSp:"+ espèce", spBar:"Espèces de cette photo", spMax:"Dix espèces au plus sur une photo.", tooMany:"Cette photo a plus de 50 000 points. Découpez-la en plusieurs photos.",
 tutTap:"Touchez 5 oiseaux", tutTapP:"Touchez la tête de chaque oiseau. Un point orange apparaît. ({n} sur 5)", tutDel:"Effacez un point", tutDelP:"Touchez un des points orange : il disparaît. C'est ainsi qu'on corrige une erreur.", tutZoom:"Les oiseaux collés : la loupe", tutZoomP:"Là où les oiseaux se touchent, maintenez le doigt immobile : une loupe apparaît, visez la tête avec la croix, levez le doigt. Pointez tous les oiseaux, puis touchez J'ai fini.",
 tutEnd:"Bravo, vous savez pointer", tutEndP:"Cette vraie photo compte {n} pélicans. Vous en avez trouvé {f}, oublié {miss}, et mis {x} point(s) en trop. Rien n'est enregistré dans l'exemple ; en vrai, chaque relevé part dans la fiche officielle.", tutBadge:"Exemple", tutSite:"Exemple (non enregistré)",
+tut2IntroH:"Photo de drone, vue de dessus", tut2IntroP:"Tous les oiseaux ont la même taille : un seul cadre suffit. On compte d'abord, on nomme ensuite.", tut2IntroGo:"Commencer",
+tut2DotH:"Pointez chaque oiseau", tut2DotP:"N'importe quelle espèce peut être active. Un point par oiseau, sur la tête. Les noms viendront après.",
+tut2NameH:"Nommez 3 oiseaux de chaque espèce", tut2NameP:"Choisissez la pastille de l'espèce, puis touchez 3 de ses oiseaux déjà pointés. Pour une espèce absente, touchez « + espèce ».", tut2NameNeed:"{sp} : encore {n} à nommer.",
+tut2SortH:"Triez les espèces", tut2SortP:"Touchez « Trier les espèces ». Acceptez les propositions sûres, puis vérifiez les cercles en pointillés. Pour corriger : choisissez l'espèce, touchez le point.",
+tut2End:"Bravo, vous savez compter puis nommer", tut2EndP:"Cette vraie photo compte {n} oiseaux de {s} espèces. Trouvés : {f}. Oubliés : {miss}. Points en trop : {x}. Espèce fausse : {w}. Rien n'est enregistré.",
+tut2Credit:"Photo : EverWatch benchmark (Garner, Weinstein et al.), CC0",
+legWrong:"Espèce fausse", tut2TabSp:"Espèce", tut2TabN:"Oiseaux", tut2TabFound:"Trouvés", tut2TabWrong:"Faux",
 toolsH:"Outils", tMask:"Partie déjà comptée", tMaskD:"Griser la partie qui chevauche une photo déjà pointée : pas de point possible, elle ne compte pas", tMaskClear:"Retirer les parties grisées", tMaskClearD:"Pour pointer de nouveau toute la photo", maskHow:"Faites glisser le doigt sur la partie déjà comptée.", maskTap:"Partie déjà comptée : pas de point ici.", maskLabel:"Déjà comptée", maskNote:"Partie grisée : déjà comptée sur une autre photo, elle n'entre pas dans le total.", maskSq:"Avec les carrés, tracez le contour seulement autour de la partie pas encore comptée.", tClearDots:"Effacer mes points", tClearDotsD:"Pour l'espèce en cours, sur cette photo", tRestart:"Recommencer les étapes", tRestartD:"Taille, contour et carrés", tNewPhoto:"Changer de photo", tNewPhotoD:"Abandonner cette photo",
 detSettings:"Réglages de détection", sens:"Sensibilité", birdsAre:"Les oiseaux sont", pAuto:"Auto", pLight:"Clairs", pDark:"Sombres",
 isEstimate:"C'est une estimation, pas un comptage exact", tallyNumL:"Nombre noté dans le carnet", tallyNone:"Tapez le nombre du carnet", species:"Espèce", countL:"Nombre", qualityL:"Qualité",
@@ -336,6 +350,7 @@ send:[["Où partent les données ?","Au projet de suivi (Wetlands International 
 en:{
 appName:"Djoudj Count", heroKick:"Waterbird census", photoCredit:"White pelicans, drone view", pickKick:"Dot a photo", tipLang:"Language: français, wolof, english", tipHelp:"Help for this screen", tipBack:"Back", tipClose:"Close", tipUndo:"Undo the last action (Z)", tipFit:"See the whole photo (F)", tipMore:"More tools: clear, restart, another photo", tipZoomIn:"Zoom in (+)", tipZoomOut:"Zoom out (−)", vUndo:"Undo", vFit:"Fit", vMore:"Tools", keysH:"Keyboard shortcuts", keysL:"<kbd>Z</kbd> undo <kbd>F</kbd> whole photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>1</kbd> 100% zoom <kbd>H</kbd> hold: no dots <kbd>N</kbd> next cell <kbd>Space</kbd> + drag: pan", legFound:"Bird dotted", legMissed:"Bird missed", legExtra:"Extra dot", tutTruthNote:"Yellow rings show birds with no dot. Zoom in to see them.", hello:"Hello {n}", helloAnon:"Hello", change:"Change", today:"Today", chooseSite:"Choose the site", dotsBy:"Dots by {n}",
 tPhoto:"Dot a photo", tPhotoD:"A photo taken in the field", tTally:"From the notebook", tTallyD:"A flock noted with no photo", tList:"My records", tSend:"Send", lTut:"Guided example", lHelp:"Help", lSettings:"Settings",
+tutPickH:"Which example?", tutPickP:"Nothing is saved. Choose by the time you have.", tut1H:"Pelicans", tut1D:"About 2 minutes. One species, a drone photo.", tut2H:"Several species", tut2D:"About 5 minutes. A drone photo looking straight down, three species.", tutDone:"Already done", tutAgain:"Do it again",
 listD:"{n} records today", listD0:"Nothing yet", sendDok:"Everything sent", sendDwait:"{n} waiting to be sent", sendDoff:"Send by file",
 pickH:"Choose a photo of the flock", pickP:"Open a photo taken from the boat or on foot. One photo per flock.", pickBtn:"Open a photo",
 counting:"Counting…", stepOf:"Step {a} of {b}",
@@ -349,6 +364,13 @@ s7H:"Saved", s7P:"{list}", another:"Another species in this photo", newPhoto:"Ne
 addSp:"+ species", spBar:"Species in this photo", spMax:"At most ten species on one photo.", tooMany:"This photo has more than 50,000 dots. Split it into several photos.",
 tutTap:"Tap 5 birds", tutTapP:"Tap the head of each bird. An orange dot appears. ({n} of 5)", tutDel:"Remove a dot", tutDelP:"Tap one of the orange dots: it disappears. That is how you fix a mistake.", tutZoom:"Touching birds: the magnifier", tutZoomP:"Where birds touch, hold your finger still: a magnifier appears, aim at the head with the cross, lift your finger. Dot every bird, then tap I'm done.",
 tutEnd:"Well done, you can dot", tutEndP:"This real photo holds {n} pelicans. You found {f}, missed {miss}, and placed {x} extra dot(s). Nothing is saved in the example; for real, each record goes into the official sheet.", tutBadge:"Example", tutSite:"Example (not saved)",
+tut2IntroH:"Drone photo, looking straight down", tut2IntroP:"Every bird is the same size, so one size box is enough. We count first and name second.", tut2IntroGo:"Start",
+tut2DotH:"Dot every bird", tut2DotP:"Any species can be active. One dot per bird, on the head. Names come later.",
+tut2NameH:"Name 3 birds of each species", tut2NameP:"Choose the species chip, then tap 3 of its birds already dotted. For a species not yet on the photo, tap + species.", tut2NameNeed:"{sp}: {n} more to name.",
+tut2SortH:"Sort the species", tut2SortP:"Tap Sort the species. Accept the sure suggestions, then check the dashed rings. To correct: choose the species, tap the dot.",
+tut2End:"Well done, you can count then name", tut2EndP:"This real photo holds {n} birds of {s} species. Found: {f}. Missed: {miss}. Extra dots: {x}. Wrong species: {w}. Nothing is saved.",
+tut2Credit:"Photo : EverWatch benchmark (Garner, Weinstein et al.), CC0",
+legWrong:"Wrong species", tut2TabSp:"Species", tut2TabN:"Birds", tut2TabFound:"Found", tut2TabWrong:"Wrong",
 toolsH:"Tools", tMask:"Part already counted", tMaskD:"Grey out the part that overlaps a photo already dotted: no dots there, it does not count", tMaskClear:"Remove the grey parts", tMaskClearD:"To dot the whole photo again", maskHow:"Drag your finger over the part already counted.", maskTap:"Part already counted: no dot here.", maskLabel:"Already counted", maskNote:"Grey part: already counted on another photo, it is not in the total.", maskSq:"With squares, draw the outline only around the part not yet counted.", tClearDots:"Clear my dots", tClearDotsD:"For the current species, on this photo", tRestart:"Restart the steps", tRestartD:"Size, outline and squares", tNewPhoto:"Change photo", tNewPhotoD:"Leave this photo",
 detSettings:"Detection settings", sens:"Sensitivity", birdsAre:"Birds are", pAuto:"Auto", pLight:"Light", pDark:"Dark",
 isEstimate:"This is an estimate, not an exact count", tallyNumL:"Number written in the notebook", tallyNone:"Type the notebook number", species:"Species", countL:"Number", qualityL:"Quality",
@@ -479,7 +501,7 @@ document.addEventListener("click", e => {
 function openSheet(s){ $("#scrim").classList.add("on"); $(s).classList.add("on"); }
 function closeSheets(){ $("#scrim").classList.remove("on"); document.querySelectorAll(".sheet").forEach(s => s.classList.remove("on")); }
 $("#scrim").onclick = closeSheets;
-function openHelp(k){ $("#helpBody").innerHTML = ((T[LANG].help || T.fr.help)[k] || T.fr.help[k] || T.fr.help.home).map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join(""); openSheet("#helpSheet"); }
+function openHelp(k){ $("#helpBody").innerHTML = ((T[LANG].help || T.fr.help)[k] || T.fr.help[k] || T.fr.help.home).map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join(""); if (window.TEAM_TOUR && AUTH && AUTH.user && !AUTH.user.must_change) window.TEAM_TOUR.helpButton(); openSheet("#helpSheet"); }
 
 /* ---------- home ---------- */
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -515,7 +537,7 @@ function renderIntro(){
   $("#introSkip").textContent = IP < 3 ? t("iSkip") : t("iLater");
   if (IP === 3) setTimeout(() => $("#introName").focus(), 200);
 }
-function finishIntro(tut){ const n = $("#introName"); if (n) PREFS.name = n.value.trim(); PREFS.onboarded = true; persist(); $("#intro").classList.remove("on"); renderHome(); if (tut) startTutorial(); }
+function finishIntro(tut){ const n = $("#introName"); if (n) PREFS.name = n.value.trim(); PREFS.onboarded = true; persist(); $("#intro").classList.remove("on"); renderHome(); if (tut) openTutChooser(); }
 $("#introNext").onclick = () => { if (IP < 3){ IP++; renderIntro(); } else finishIntro(true); };
 $("#introSkip").onclick = () => { if (IP < 3){ IP = 3; renderIntro(); } else finishIntro(false); };
 function showIntro(){ IP = 0; renderIntro(); $("#intro").classList.add("on"); }
@@ -572,6 +594,7 @@ function paint(){
   const rad = dotRadius();
   if (V.tutRings && F.tut){ ctx.save(); ctx.lineWidth = 3 * px; ctx.strokeStyle = "#f5b400"; for (const [x, y] of V.tutRings.miss){ ctx.beginPath(); ctx.arc(x, y, V.tutRings.r, 0, 6.2832); ctx.stroke(); }
     ctx.strokeStyle = "#fff"; ctx.setLineDash([5 * px, 4 * px]); for (const [x, y] of V.tutRings.extra){ ctx.beginPath(); ctx.arc(x, y, rad * 2.2, 0, 6.2832); ctx.stroke(); } ctx.restore(); }
+  drawTutWrong();
   if (V.cells) paintCells(ctx, px);
   if (!V.peek) for (const p of V.pts) drawDot(ctx, p[0], p[1], rad, p[2], px);
 }
@@ -663,7 +686,7 @@ function tapAt(sx, sy){
   if (bi >= 0 && V.pts[bi][2] !== ACTIVE){
     pushUndo(); const p = V.pts[bi]; p[2] = ACTIVE; p.length = 3; if (!photoSpecies().includes(ACTIVE)) addPhotoSpecies(ACTIVE);
     if (V.sugg) V.sugg = V.sugg.filter(q => q.i !== bi);
-    if (navigator.vibrate) navigator.vibrate(6); toast(t("spOne", { sp:spName(ACTIVE) })); refreshCount(); draw(); renderSpBar(); return;
+    if (navigator.vibrate) navigator.vibrate(6); toast(t("spOne", { sp:spName(ACTIVE) })); refreshCount(); draw(); renderSpBar(); tutEvent("rename"); return;
   }
   if (bi < 0 && V.pts.length >= DOT_MAX){ toast(t("tooMany")); return; }
   pushUndo();
@@ -846,7 +869,7 @@ function refreshCount(){
 }
 function renderSpBar(){
   const el = $("#spBar"); if (!el) return;
-  const show = !!(V.img && !F.tut && F.step !== "saved" && F.step !== "check");
+  const show = !!(V.img && (!F.tut || F.tut.n === 2) && F.step !== "saved" && F.step !== "check" && F.step !== "tutdone");
   el.hidden = !show;
   if (!show){ el.innerHTML = ""; return; }
   el.setAttribute("aria-label", t("spBar"));
@@ -922,12 +945,17 @@ function setStep(s){
 }
 function renderStep(){
   const S = STEPS(), i = S.indexOf(F.step), k = i >= 0 ? `<div class="k"><span>${t("stepOf", { a:i + 1, b:S.length })}</span><span class="pips">${S.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</span></div>` : "";
-  const card = $("#stepCard"); card.classList.toggle("coach", !!F.tut && F.step === "dot");
+  const card = $("#stepCard"); card.classList.toggle("coach", !!F.tut && (F.step === "dot" || F.step === "tutintro"));
+  if (F.tut && F.tut.n === 2 && F.tut.stage === "intro"){
+    card.innerHTML = `<div class="k">${t("tutBadge")}</div><h3>${t("tut2IntroH")}</h3><p>${t("tut2IntroP")}</p><div class="acts"><button class="btn primary" id="tut2Go">${t("tut2IntroGo")}</button></div>`;
+    $("#tut2Go").onclick = () => { F.tut.stage = "flow"; setStep("species"); };
+    return;
+  }
   const est = sampleEstimate(), n = activeCount();
   if (F.step === "species"){
     card.innerHTML = `${k}<h3>${t("s1H")}</h3><div class="acts"><button class="sp-btn" id="stSp"><i></i><b>${esc(spName(ACTIVE))}</b><span>${ACTIVE}</span></button><button class="btn primary" id="stNext">${t("next")}</button></div>`;
     $("#stSp").onclick = () => openSpecies("first"); $("#stNext").onclick = () => setStep(V.birdArea ? "extent" : "size");
-    if (!F.tut){ card.querySelector("h3").insertAdjacentHTML("afterend", `<p>${t("s1P")}</p>${seriesNote()}${ctxNote()}`); paintSeriesStrip(); }
+    if (!F.tut || F.tut.n === 2){ card.querySelector("h3").insertAdjacentHTML("afterend", `<p>${t("s1P")}</p>${seriesNote()}${ctxNote()}`); paintSeriesStrip(); }
   } else if (F.step === "size"){
     if (F.sizeFar){ card.innerHTML = `${k}<h3>${t("s2FarBtn")}</h3><p>${t("s2FarDraw")}</p><div class="acts"><button class="btn text" id="stSkip">${t("skip")}</button></div>`; V.mode = "size"; }
     else if (V.sizeBox){ card.innerHTML = `${k}<h3>${t("s2FarH")}</h3><p>${t("s2FarP")}</p><div class="two"><button class="btn line" id="stFar">${t("s2FarBtn")}</button><button class="btn primary" id="stSkip">${t("next")}</button></div>`; V.mode = "view";
@@ -936,7 +964,7 @@ function renderStep(){
     $("#stSkip").onclick = () => { F.sizeFar = false; setStep("extent"); };
   } else if (F.step === "extent"){
     card.innerHTML = `${k}<h3>${t("s3H")}</h3><div class="acts"><button class="choice" id="stFew"><b>${t("few")}</b><span>${t("fewD")}</span></button><button class="choice" id="stMany"><b>${t("many")}</b><span>${t("manyD")}</span></button></div>`;
-    $("#stFew").onclick = () => { F.many = false; V.zone = null; V.sample = null; setStep("dot"); };
+    $("#stFew").onclick = () => { F.many = false; V.zone = null; V.sample = null; if (F.tut && F.tut.n === 2) F.tut.stage = "dot"; setStep("dot"); };
     $("#stMany").onclick = () => { F.many = true; setStep("zone"); };
   } else if (F.step === "zone"){
     card.innerHTML = `${k}<h3>${t("s4H")}</h3><p>${t("s4P")}</p>`;
@@ -944,10 +972,11 @@ function renderStep(){
     const tut = F.tut ? tutCard() : null;
     const h = tut ? tut.h : t(V.sample ? "s5Hsq" : "s5H"), p = tut ? tut.p : t(PREFS.lab ? "s5P" : "s5Pa");
     const sugOpen = V.sugg && V.sugg.length;     // with suggestions open, the card is about them: the instructions step aside
-    card.innerHTML = `${tut ? `<div class="k">${t("tutBadge")}</div>` : k}<h3>${h}</h3>${sugOpen ? sortCard() : `<p>${p}</p>`}<div class="dotsbar">${!PREFS.lab && !F.tut ? `<button class="btn line sm" id="stRe" style="flex:0 0 auto;width:auto">${t("recount")}</button>` : ""}${photoSpecies().length > 1 && !F.tut && !sugOpen ? `<button class="btn line sm" id="stSort" style="flex:0 0 auto;width:auto">${t("spSort")}</button>` : ""}<button class="btn ${sugOpen ? "line" : "primary"}" id="stDone" ${(tut && !tut.canFinish) || (!anyDots() && !V.sample) ? "disabled" : ""}>${t("finished")}</button></div><div class="keys"><b>${t("keysH")}</b><br>${t("keysL")}</div>`;
+    const tut2 = F.tut && F.tut.n === 2;
+    card.innerHTML = `${tut ? `<div class="k">${t("tutBadge")}</div>` : k}<h3>${h}</h3>${sugOpen ? sortCard() : `<p>${p}</p>`}<div class="dotsbar">${!PREFS.lab && !F.tut ? `<button class="btn line sm" id="stRe" style="flex:0 0 auto;width:auto">${t("recount")}</button>` : ""}${photoSpecies().length > 1 && (!F.tut || tut2) && !sugOpen && (!tut2 || F.tut.stage === "sort" || F.tut.stage === "name") ? `<button class="btn line sm" id="stSort" style="flex:0 0 auto;width:auto">${t("spSort")}</button>` : ""}<button class="btn ${sugOpen ? "line" : "primary"}" id="stDone" ${(tut && !tut.canFinish) || (!anyDots() && !V.sample) ? "disabled" : ""}>${t("finished")}</button></div><div class="keys"><b>${t("keysH")}</b><br>${t("keysL")}</div>`;
     if ($("#stRe")) $("#stRe").onclick = () => { pushUndo(); V.pts = V.pts.filter(p => p[2] !== ACTIVE); autoCount(); };
-    $("#stDone").onclick = () => { V.sugg = null; F.tut ? tutFinish() : setStep("check"); };
-    if ($("#stSort")) $("#stSort").onclick = sortSpecies;
+    $("#stDone").onclick = () => { if (tut2 && F.tut.stage !== "sort"){ tut2Advance(); return; } V.sugg = null; F.tut ? tutFinish() : setStep("check"); };
+    if ($("#stSort")) $("#stSort").onclick = () => { if (tut2) F.tut.stage = "sort"; sortSpecies(); };
     if ($("#stAccept")) $("#stAccept").onclick = acceptSure;
     if ($("#stHideSug")) $("#stHideSug").onclick = () => { V.sugg = null; draw(); renderStep(); };
   } else if (F.step === "check"){
@@ -1033,7 +1062,7 @@ async function savePhoto(){
 const PARK_PLACE = { lat:16.36, lon:-16.27 };     // Djoudj, used for the sun's height when the photo has no GPS and no site position is set
 /* what the photo's time, place and direction say about reading it: drone view, hard light, against the light */
 function ctxNote(){
-  const c = V.photo; if (!c || F.tut) return "";
+  const c = V.photo; if (!c || (F.tut && F.tut.n !== 2)) return "";
   const hh = c.taken ? new Date(c.taken).toLocaleTimeString(FRISH() ? "fr-FR" : "en-GB", { hour:"2-digit", minute:"2-digit" }) : "";
   const out = [], dec = v => String(v).replace(".", FRISH() ? "," : ".");
   if (c.view === "aerial"){
@@ -1263,6 +1292,21 @@ $("#polChips").onclick = e => { const b = e.target.closest("button"); if (!b) re
 new ResizeObserver(() => { if (!V.img) return; sizeCanvas(); if (!V.userZoom) fit(); }).observe($("#viewer"));
 
 const TUT = Object.assign({ url:"data:image/jpeg;base64,{{TUTJPG}}", w:{{TUTW}} }, {{TUTJSON}});   // a real drone photo of a white pelican colony; every bird placed by hand
+const TUT2 = Object.assign({ url:"data:image/jpeg;base64,{{TUT2JPG}}", w:{{TUT2W}} }, {{TUT2JSON}});   // EverWatch drone crop, three species, box centres as truth
+function drawTutWrong(){
+  if (!(V.tutRings && F.tut && V.tutRings.wrong && V.tutRings.wrong.length)) return;
+  const px = 1 / V.s; ctx.save(); ctx.lineWidth = 3 * px; ctx.strokeStyle = "#d93a72";
+  for (const [x, y] of V.tutRings.wrong){ ctx.beginPath(); ctx.arc(x, y, V.tutRings.r, 0, 6.2832); ctx.stroke(); }
+  ctx.restore();
+}
+function markTutDone(n){ PREFS.tutDone = PREFS.tutDone || []; if (!PREFS.tutDone.includes(n)) PREFS.tutDone.push(n); persist(); }
+function openTutChooser(){
+  const done = PREFS.tutDone || [];
+  const row = (n, h, d) => `<button class="choice tutpick" data-tut="${n}"><b>${t(h)}</b><span>${t(d)}</span>${done.includes(n) ? `<span class="tutdone">${t("tutDone")}</span>` : ""}</button>`;
+  $("#tutPickBody").innerHTML = `<p class="note">${t("tutPickP")}</p><div class="acts" style="margin-top:12px">${row(1, "tut1H", "tut1D")}${row(2, "tut2H", "tut2D")}</div>`;
+  $("#tutPickBody").onclick = e => { const b = e.target.closest("[data-tut]"); if (!b) return; closeSheets(); if (b.dataset.tut === "2") startTutorial2(); else startTutorial(); };
+  openSheet("#tutPick");
+}
 /* ---------- guided example: a real photo of 36 pelicans, nothing saved; at the end, missed birds get yellow rings ---------- */
 function startTutorial(){
   go("photo"); V.tutRings = null;
@@ -1270,35 +1314,95 @@ function startTutorial(){
   $("#photoTitle").textContent = t("lTut");
   loadImage(TUT.url, TUT.pos.length).then(() => { V.birdArea = 0; ACTIVE = ACTIVE || "PELON"; setStep("species"); renderSpBar(); });
 }
+function startTutorial2(){
+  go("photo"); V.tutRings = null;
+  F.tut = { n:2, stage:"intro", truth:TUT2.pos.length };
+  $("#photoTitle").textContent = t("lTut");
+  loadImage(TUT2.url, TUT2.pos.length).then(() => {
+    V.birdArea = 0; V.photo = { view:"aerial" }; ACTIVE = "EUDAL"; V.species = ["EUDAL"];
+    F.tut.stage = "intro"; renderStep(); refreshCount();
+  });
+}
+function tut2Need(){
+  const codes = [...new Set(TUT2.pos.map(p => p[2]))];
+  return codes.map(c => ({ c, n:Math.max(0, 3 - V.pts.filter(p => p[2] === c).length) })).filter(x => x.n);
+}
+function tut2Advance(){
+  if (!F.tut || F.tut.n !== 2) return;
+  if (F.tut.stage === "dot" || F.tut.stage === "flow"){ F.tut.stage = "name"; renderStep(); return; }
+  if (F.tut.stage === "name"){
+    const need = tut2Need();
+    if (need.length){ toast(t("tut2NameNeed", { sp:spName(need[0].c), n:need[0].n })); return; }
+    F.tut.stage = "sort"; renderStep();
+  }
+}
 function tutCard(){
   const s = F.tut;
+  if (s.n === 2){
+    if (F.step === "dot" && (s.stage === "flow" || s.stage === "dot" || !s.stage)) { if (s.stage !== "name" && s.stage !== "sort") s.stage = "dot"; }
+    if (s.stage === "name"){
+      const need = tut2Need();
+      const extra = need.length ? " " + need.map(x => t("tut2NameNeed", { sp:spName(x.c), n:x.n })).join(" ") : "";
+      return { h:t("tut2NameH"), p:t("tut2NameP") + extra, canFinish:!need.length };
+    }
+    if (s.stage === "sort") return { h:t("tut2SortH"), p:t("tut2SortP"), canFinish:true };
+    return { h:t("tut2DotH"), p:t("tut2DotP"), canFinish:V.pts.length > 0 };
+  }
   if (s.stage === "tap") return { h:t("tutTap"), p:t("tutTapP", { n:Math.min(5, s.adds) }), canFinish:false };
   if (s.stage === "remove") return { h:t("tutDel"), p:t("tutDelP"), canFinish:false };
   return { h:t("tutZoom"), p:t("tutZoomP"), canFinish:true };
 }
 function tutEvent(ev){
   const s = F.tut; if (!s || F.step !== "dot") return;
+  if (s.n === 2){ renderStep(); return; }
   if (ev === "add"){ s.adds++; if (s.stage === "tap" && s.adds >= 5) s.stage = "remove"; }
   if (ev === "remove" && s.stage === "remove") s.stage = "rest";
   if (ev === "zoom") s.zoomed = true;
   renderStep();
 }
-function tutFinish(){
-  // match each hand-placed pelican to the nearest unused dot within one bird radius
-  const R = TUT.birdR * (V.W / TUT.w), dots = V.pts.filter(p => p[2] === ACTIVE).map(p => ({ x:p[0], y:p[1], used:false })), miss = [];
-  for (const [bx, by] of TUT.pos.map(([x, y]) => [x * V.W / TUT.w, y * V.W / TUT.w])){
+function tutMatch(truth, birdR, srcW, speciesAware){
+  const R = birdR * (V.W / srcW);
+  const dots = (speciesAware ? V.pts : V.pts.filter(p => p[2] === ACTIVE)).map(p => ({ x:p[0], y:p[1], c:p[2], used:false }));
+  const miss = [], wrong = [], by = {};
+  for (const item of truth){
+    const x = item[0], y = item[1], code = item[2];
+    const bx = x * V.W / srcW, byy = y * V.W / srcW;
     let best = null, bd = R;
-    for (const d of dots) if (!d.used){ const dd = Math.hypot(d.x - bx, d.y - by); if (dd < bd){ bd = dd; best = d; } }
-    if (best) best.used = true; else miss.push([bx, by]);
+    for (const d of dots) if (!d.used){ const dd = Math.hypot(d.x - bx, d.y - byy); if (dd < bd){ bd = dd; best = d; } }
+    const key = code || ACTIVE;
+    by[key] = by[key] || { n:0, found:0, wrong:0 };
+    by[key].n++;
+    if (best){
+      best.used = true;
+      if (speciesAware && code && best.c !== code){ wrong.push([bx, byy]); by[key].wrong++; }
+      else by[key].found++;
+    } else miss.push([bx, byy]);
   }
-  const n = TUT.pos.length, f = n - miss.length, x = dots.filter(d => !d.used).length;
-  V.sizeBox = null; V.tutRings = { miss, extra:dots.filter(d => !d.used).map(d => [d.x, d.y]), r:R }; V.userZoom = false; fit();
-  $("#stepCard").classList.remove("coach");
-  $("#stepCard").innerHTML = `<div class="k">${t("tutBadge")}</div><h3>${t("tutEnd")}</h3><p>${t("tutEndP", { n, f, miss:miss.length, x })}</p>${miss.length ? `<p>${t("tutTruthNote")}</p>` : ""}<div class="legend"><span><i style="background:var(--dot)"></i>${t("legFound")}</span><span><i style="border:3px solid var(--sun)"></i>${t("legMissed")}</span><span><i style="border:2px dashed var(--ink)"></i>${t("legExtra")}</span></div><div class="acts"><label class="btn primary" for="fileIn">${t("pickBtn")}</label><button class="btn line" id="tutHome">${t("home")}</button></div>`;
-  $("#tutHome").onclick = () => { closePhoto(); go("home"); };
-  F.step = "tutdone"; V.mode = "view";
+  const foundN = Object.values(by).reduce((a, r) => a + r.found, 0);
+  return { R, miss, wrong, extra:dots.filter(d => !d.used).map(d => [d.x, d.y]), by, found:foundN, extraN:dots.filter(d => !d.used).length };
 }
-$("#tutBtn").onclick = startTutorial; $("#tutBtn2").onclick = startTutorial;
+function tutFinish(){
+  const two = F.tut && F.tut.n === 2;
+  const truth = two ? TUT2.pos : TUT.pos.map(([x, y]) => [x, y, ACTIVE]);
+  const srcW = two ? TUT2.w : TUT.w, birdR = two ? TUT2.birdR : TUT.birdR;
+  const m = tutMatch(truth, birdR, srcW, two);
+  const n = truth.length, f = m.found, x = m.extraN, w = m.wrong.length;
+  V.sizeBox = null; V.tutRings = { miss:m.miss, extra:m.extra, wrong:two ? m.wrong : [], r:m.R }; V.userZoom = false; fit();
+  $("#stepCard").classList.remove("coach");
+  markTutDone(two ? 2 : 1);
+  if (two){
+    const rows = Object.entries(m.by).map(([c, r]) => `<tr><td>${esc(spName(c))}</td><td class="num">${fmt(r.n)}</td><td class="num">${fmt(r.found)}</td><td class="num">${fmt(r.wrong)}</td></tr>`).join("");
+    $("#stepCard").innerHTML = `<div class="k">${t("tutBadge")}</div><h3>${t("tut2End")}</h3><p>${t("tut2EndP", { n, s:Object.keys(m.by).length, f, miss:m.miss.length, x, w })}</p>${m.miss.length ? `<p>${t("tutTruthNote")}</p>` : ""}<div class="legend"><span><i style="background:var(--dot)"></i>${t("legFound")}</span><span><i style="border:3px solid var(--sun)"></i>${t("legMissed")}</span><span><i style="border:2px dashed var(--ink)"></i>${t("legExtra")}</span><span><i style="border:3px solid var(--flam)"></i>${t("legWrong")}</span></div>
+      <table class="tut2tab"><tr><th>${t("tut2TabSp")}</th><th>${t("tut2TabN")}</th><th>${t("tut2TabFound")}</th><th>${t("tut2TabWrong")}</th></tr>${rows}</table>
+      <p class="note">${t("tut2Credit")}</p>
+      <div class="acts"><label class="btn primary" for="fileIn">${t("pickBtn")}</label><button class="btn line" id="tutHome">${t("home")}</button></div>`;
+  } else {
+    $("#stepCard").innerHTML = `<div class="k">${t("tutBadge")}</div><h3>${t("tutEnd")}</h3><p>${t("tutEndP", { n, f, miss:m.miss.length, x })}</p>${m.miss.length ? `<p>${t("tutTruthNote")}</p>` : ""}<div class="legend"><span><i style="background:var(--dot)"></i>${t("legFound")}</span><span><i style="border:3px solid var(--sun)"></i>${t("legMissed")}</span><span><i style="border:2px dashed var(--ink)"></i>${t("legExtra")}</span></div><div class="acts"><label class="btn primary" for="fileIn">${t("pickBtn")}</label><button class="btn line" id="tutHome">${t("home")}</button></div>`;
+  }
+  $("#tutHome").onclick = () => { closePhoto(); go("home"); };
+  F.step = "tutdone"; V.mode = "view"; renderSpBar(); draw();
+}
+$("#tutBtn").onclick = openTutChooser; $("#tutBtn2").onclick = openTutChooser;
 
 /* ---------- species picker ---------- */
 let spTarget = null;
@@ -1434,6 +1538,7 @@ async function sessionPayload(id){
 }
 async function sendQueue(){
   // try mode (no account) or passcode not yet chosen: nothing leaves the phone, the queue waits
+  if (window.__tourDemo){ if (SCREEN === "send") renderSend(); return; }
   if (SENDING || !PREFS.upload || !QUEUE.length || (AUTH && !mineQueue().length) || !navigator.onLine || !AUTH || AUTH.user.must_change) { if (SCREEN === "send") renderSend(); return; }
   SENDING = true; SEND_ERR = false; if (SCREEN === "send") renderSend();
   const base = PREFS.upload.replace(/\/+$/, ""), hdr = { "X-Token":AUTH.token };
@@ -1545,7 +1650,7 @@ applyLang(); renderHome(); paintSp(); setTally(0); fetchStatus().then(() => { if
 if (!PREFS.onboarded) showIntro();
 sendQueue();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-window.__app = { TUT, V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, go, setStep, tapAt, loadImage, startTutorial, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, estimateOf, makeDemo, buildXlsx, countRows, addRecord, completeRegion, photoSpecies, spColor, spMark, addPhotoSpecies, speciesCount, PALETTE, undo, DB, closePhoto, reopenPhoto, startNextInSeries, seriesShift, grayAt, placeSeriesOverlap, HR, enhAuto, makeCells, goCell, nextCell, zoom100, hrLoad, readExif, photoContext, sunPosition, suggestSpecies, sortSpecies, acceptSure, birdRAt };
+window.__app = { TUT, TUT2, V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, go, setStep, tapAt, loadImage, startTutorial, startTutorial2, openTutChooser, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, estimateOf, makeDemo, buildXlsx, countRows, addRecord, completeRegion, photoSpecies, spColor, spMark, addPhotoSpecies, speciesCount, PALETTE, undo, DB, closePhoto, reopenPhoto, readExif, photoContext, sunPosition, suggestSpecies, sortSpecies, acceptSure, birdRAt, startNextInSeries, seriesShift, grayAt, placeSeriesOverlap, HR, enhAuto, makeCells, goCell, nextCell, zoom100, hrLoad };
 </script>
 </body>
 </html>

@@ -182,4 +182,15 @@ These strings fall back to French in Wolof until a native speaker drafts them. K
 These strings fall back to French in Wolof until a native speaker drafts them. `usageNote` already has a draft in `wo.json`. Keep IWC and account codes as they are.
 
 - Ranger: `usageNote` (draft in wo.json: usage of the tool, never photo content or typed text, sent with the work for signed-in accounts).
+
+## To translate (map editor, January 2027)
+
+Drafts for the new map-editor strings are in `wo.json` and still need a native speaker. Keep GPX, KML, GeoJSON, parc, secteur, colonel and serveur as they are.
+
+- Drawing: `drawBanner`, `drawCancel`, `drawPrecise`, `drawPlace`, `drawPreciseHint`, `delPt`, `editUndo`, `editRedo`, `lineGone`, `addMe`.
+- Location: `gpsDenied`, `gpsNoDev`, `gpsBadAcc`, `gpsFarPark`.
+- Draft and conflict: `draftUnsent`, `draftSend`, `confH`, `confMine`, `confTheirs`.
+- Coordinates and files: `pasteH`, `pasteGo`, `importH`, `importGo`, `importKeep`, `exportGj`, `exportKml`.
+- Split and checks: `splitH`, `splitGo`, `splitKeep`, `splitNeedCap`, `needPts`, `warnPark`, `warnCross`, `fixHull`, `chkEmpty`, `chkMoved`, `versH`, `versRestore`, `satOffline`.
+- Map help questions on drawing from the office, correcting a drawing, paste or import, and sharing the sector's water.
 - Admin tab and screen: `tabUsage`, `usStuck`, `usPeople`, `usFunnel`, `usErrors`, `usHelp`, `usVersions`, `usDaily`, `usActiveToday`, `usActiveRange`, `usSaved`, `usAbandoned`, `usErrN`, `usOld`, `usEmpty`, `usEmptyPeople`, `usEmptyFind`, `usEmptyErr`, `usEmptyHelp`, `usTap`, `usBack`, `usLast`, `usDays`, `usTime`, `usStart`, `usLeft`, `usMed`, `usMed100`, `usUndo`, `usLoupe`, `usAuto`, `usConfirm`, `usHelpN`, `usFail`, `usVer`, `usTut`, `usTutYes`, `usTutNo`, `usReturned`, `usReach`, `usLeftN`, `usMedStep`, `usFindLeft`, `usFindHelp`, `usFindErr`, `usFindTut`, `usFindBack`, `usFindOld`, `usStep_*`, `usKind_*`, `usSec`, `usMin`.

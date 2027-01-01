@@ -661,6 +661,25 @@ body.tabs-off .tabbar{display:none}
 .mapv .m-cam.flag{stroke:var(--flam)}
 .mapv .m-draft{fill:rgba(207,47,104,.08);stroke:var(--flam);stroke-width:2.5;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
 .mapv .m-dpt{fill:#fff;stroke:var(--flam);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.mapv .m-hnd{fill:#fff;stroke:var(--brand);stroke-width:2.5;vector-effect:non-scaling-stroke;cursor:grab}
+.mapv .m-hnd.on{fill:var(--brand);stroke:#fff}
+.mapv .m-mid{fill:#fff;stroke:var(--mute);stroke-width:1.6;vector-effect:non-scaling-stroke;cursor:copy}
+.map-draw{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(255,255,255,.96);border-radius:12px;padding:10px;box-shadow:var(--float);display:grid;gap:8px;pointer-events:none}
+.map-draw button{pointer-events:auto}
+.map-draw[hidden],.map-xhair[hidden],.map-undo[hidden]{display:none}
+.map-draw p{font-size:15px;line-height:1.35;font-weight:700}
+.map-draw .tm-row{display:flex;flex-wrap:wrap;gap:6px}
+.map-draw .btn{width:auto;flex:1;min-width:92px;height:48px;padding:0 10px;font-size:15px}
+.map-xhair{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;pointer-events:none;z-index:3;border:2.5px solid var(--brand);border-radius:50%;box-shadow:0 0 0 2px #fff}
+.map-xhair::before,.map-xhair::after{content:"";position:absolute;background:var(--brand)}
+.map-xhair::before{left:50%;top:-8px;width:2px;height:44px;margin-left:-1px}
+.map-xhair::after{top:50%;left:-8px;height:2px;width:44px;margin-top:-1px}
+.map-undo{position:absolute;left:8px;right:8px;top:8px;z-index:5;background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:var(--float)}
+.map-undo span{flex:1;font-size:16px}
+.map-undo button{color:#fff;text-decoration:underline;font-weight:700;min-height:44px;padding:0 8px}
+#s-map.drawing .map-canvas{height:58dvh}
+.map-conflict{display:grid;gap:8px;margin:10px 0;padding:12px;border:1px solid #eab3c6;border-radius:12px;background:var(--flam-soft)}
+.map-split .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
 .mapv .m-me{fill:#2457c5;stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke}
 .mapv .m-acc{fill:rgba(36,87,197,.14);stroke:rgba(36,87,197,.5);stroke-width:1;vector-effect:non-scaling-stroke}
 .mapz{position:absolute;right:10px;top:10px;display:grid;gap:6px}
@@ -772,6 +791,7 @@ ul.chk li.good{border-color:#b9dcc8;background:var(--ok-soft);color:#0e5f3a}
   /* map screen: big map, side panel */
   .map-work{flex-direction:row;gap:20px;padding-bottom:24px}
   .map-canvas{flex:1;height:auto;margin:0}
+  #s-map.drawing .map-canvas{height:auto}
   .map-panel{width:420px;flex:none;padding:0 4px 24px}
   #s-team .scroll{max-width:1180px}
   .sheet{left:calc(50% + 120px)}
@@ -1710,7 +1730,46 @@ T.wo = {
  "tourSkip": "Jéggi wone gi",
  "tourHelp": "Wone gi",
  "fdH": "Yi bees",
- "sbH": "Yónnee kayit bi"
+ "sbH": "Yónnee kayit bi",
+ "drawBanner": "Laal kaart bi ngir teg tomb yi. Tomb : {n}",
+ "drawCancel": "Neenal",
+ "drawPrecise": "Jumtukaay bu jub",
+ "drawPlace": "Teg fii",
+ "drawPreciseHint": "Toxal kaart bi ci suufu jumtukaay bi, te laal Teg fii.",
+ "delPt": "Far tomb bii",
+ "editUndo": "Neenal coppite bi",
+ "editRedo": "Defaat",
+ "lineGone": "Far nañu yoon wi",
+ "draftUnsent": "Brouillon bi yónnee wuñu ko",
+ "draftSend": "Yónnee brouillon bi",
+ "addMe": "Yokk sama bérab (ci tool yi)",
+ "gpsDenied": "ñanguñu localisation. Laal kaart bi ngir teg tomb yi.",
+ "gpsNoDev": "Jumtukaay bii joxewul bérab. Laal kaart bi ngir teg tomb yi.",
+ "gpsBadAcc": "Bérab bi leerul ({a} m). Dañuy laaj lu gën 50 m, walla laal kaart bi.",
+ "gpsFarPark": "Yaa ngi {d} km ci parc bi. Laal kaart bi ngir teg tomb yi ci biro bi.",
+ "pasteH": "Taf ay coordonnées",
+ "pasteGo": "Yokk tomb yi",
+ "importH": "Dugal ab fichier",
+ "importGo": "Tànn ab fichier GPX, KML walla GeoJSON",
+ "importKeep": "Denc forme yi ñu tànn",
+ "exportGj": "Yebbi ci GeoJSON",
+ "exportKml": "Yebbi ci KML",
+ "splitH": "Séddale ndoxu secteur bi ci…",
+ "splitGo": "Joxe zone yi",
+ "splitKeep": "Denc zone yi",
+ "splitNeedCap": "Zone secteur bi ñu ko rëddagul. Colonel bi moo koy rëdd ci kaart bi.",
+ "needPts": "Yoon dafa soxla 2 tomb. Zone dafa soxla 3.",
+ "warnPark": "{a} génn na parc bi. Xoolal rëdd bi. Dara duñu tere.",
+ "warnCross": "{a} dafay jaare ci boppam.",
+ "fixHull": "Jël kontur bi",
+ "confH": "Ñaari nit ñoo soppi secteur bii",
+ "confMine": "Denc samay yoon",
+ "confTheirs": "Jël yu serveur bi",
+ "versH": "Versions",
+ "versRestore": "Delloo",
+ "satOffline": "Satellite bi amul te réseau amul : kaart bi mooy des.",
+ "chkEmpty": "Yoon yu amul kenn : {n}",
+ "chkMoved": "{c} nekkulati ci secteur bii, walla kontam tëju na. Yoonam faru na."
 }
 ;   // Wolof: a cross-checked draft (i18n/wo_notes.md); any missing word falls back to French
 const LANGS = [["fr", "Français"], ["wo", "Wolof"], ["en", "English"]];
@@ -3086,6 +3145,118 @@ const GEO = (() => {
     return { waterHa:ha(water.size, c), coveredHa:ha(seen.size, c), share:water.size ? seen.size / water.size : 0, gaps, cell:c };
   }
 
+
+  /* ---------- automatic split of a sector's water between k people (balanced k-means, power diagram) ----------
+     Each water cell (50 m) goes to exactly one person, so zones never overlap. Plain k-means gives Voronoi cells of
+     very unequal size; here each centre j carries a weight w_j and a cell goes to the centre minimising
+     |x - c_j|^2 - w_j (a power diagram). Weights are raised for centres that are short of their target load and
+     lowered for those above it, until the loads are within a few percent. Loads are areas by default, or expected
+     birds when a weight per cell is given (e.g. last month's counts). Power cells are convex, so the convex hulls
+     of the groups do not overlap either. Deterministic: same input, same zones. */
+  function partition(area, k, map, opt = {}){
+    const c = opt.cell || 50;
+    if (!area || area.length < 3 || !(k >= 1)) return null;
+    const keys = [...cells(bboxOf(area), p => inRing(p, area) && (!map || isWater(p, map)), c)];
+    if (keys.length < k) return { zones:[], cells:keys.length, note:"not enough water" };
+    const P = keys.map(s => { const [i, j] = s.split(",").map(Number); return [(i + 0.5) * c, (j + 0.5) * c]; });
+    const wt = P.map((p, i) => opt.weight ? Math.max(0, opt.weight(ll(p), keys[i])) : 1), total = wt.reduce((a, b) => a + b, 0) || 1;
+    // k-means++ seeding with a fixed pseudo-random sequence, or the given starting points (embarkation points, posts)
+    let seed = 12345; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const C = opt.starts && opt.starts.length === k ? opt.starts.map(xy) : [P[Math.floor(rnd() * P.length)]];
+    while (C.length < k){
+      const d = P.map(p => Math.min(...C.map(q => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2)));
+      let r = rnd() * d.reduce((a, b) => a + b, 0), i = 0; while (i < d.length - 1 && (r -= d[i]) > 0) i++;
+      C.push(P[i].slice());
+    }
+    const W = new Array(k).fill(0), A = new Int32Array(P.length), target = total / k;
+    let load = new Array(k).fill(0), spread = 0;
+    for (let it = 0; it < 150; it++){
+      load = new Array(k).fill(0);
+      for (let i = 0; i < P.length; i++){
+        let b = 0, bd = Infinity;
+        for (let j = 0; j < k; j++){ const d = (P[i][0] - C[j][0]) ** 2 + (P[i][1] - C[j][1]) ** 2 - W[j]; if (d < bd){ bd = d; b = j; } }
+        A[i] = b; load[b] += wt[i];
+      }
+      spread = (Math.max(...load) - Math.min(...load)) / target;
+      let md = 0; for (let i = 0; i < P.length; i++) md += (P[i][0] - C[A[i]][0]) ** 2 + (P[i][1] - C[A[i]][1]) ** 2; md /= P.length;
+      // centres move to their group's weighted mean; weights move against the load gap (step in m², shrinking)
+      for (let j = 0; j < k; j++){
+        let sx = 0, sy = 0, sw = 0; for (let i = 0; i < P.length; i++) if (A[i] === j){ sx += P[i][0] * wt[i]; sy += P[i][1] * wt[i]; sw += wt[i]; }
+        if (sw > 0 && !opt.fixStarts && it < 60){ C[j][0] = sx / sw; C[j][1] = sy / sw; }
+        W[j] += (target - load[j]) / target * md * 0.5 * (1 - it / 160);
+      }
+      if (spread < 0.03 && it > 20) break;
+    }
+    /* outline of the owned cells, not their convex hull: neighbouring hulls can overlap even when the cells do not.
+       A zone can own several separate patches of water; they are joined by zero-width bridges so one ring still covers them. */
+    function cellRings(owned){
+      const set = new Set(owned), edges = [];
+      for (const key of owned){
+        const [i, j] = key.split(",").map(Number);
+        if (!set.has(i + "," + (j - 1))) edges.push([[i, j], [i + 1, j]]);
+        if (!set.has((i + 1) + "," + j)) edges.push([[i + 1, j], [i + 1, j + 1]]);
+        if (!set.has(i + "," + (j + 1))) edges.push([[i + 1, j + 1], [i, j + 1]]);
+        if (!set.has((i - 1) + "," + j)) edges.push([[i, j + 1], [i, j]]);
+      }
+      const from = new Map();
+      for (const e of edges){ const k0 = e[0][0] + "," + e[0][1]; if (!from.has(k0)) from.set(k0, []); from.get(k0).push(e); }
+      const id = e => e[0][0] + "," + e[0][1] + ">" + e[1][0] + "," + e[1][1];
+      const used = new Set(), rings = [];
+      for (const e0 of edges){
+        if (used.has(id(e0))) continue;
+        const ring = [e0[0]]; let e = e0, guard = 0;
+        while (guard++ < edges.length + 2){
+          used.add(id(e)); ring.push(e[1]);
+          if (e[1][0] === e0[0][0] && e[1][1] === e0[0][1]) break;
+          const opts = (from.get(e[1][0] + "," + e[1][1]) || []).filter(x => !used.has(id(x)));
+          if (!opts.length) break;
+          const dx = e[1][0] - e[0][0], dy = e[1][1] - e[0][1];
+          opts.sort((a, b) => {
+            const turn = q => { const ex = q[1][0] - q[0][0], ey = q[1][1] - q[0][1]; return Math.atan2(dx * ey - dy * ex, dx * ex + dy * ey); };
+            return turn(b) - turn(a);
+          });
+          e = opts[0];
+        }
+        if (ring.length >= 4) rings.push(ring);
+      }
+      rings.sort((a, b) => b.length - a.length);
+      return rings;
+    }
+    function joinRings(rings){
+      if (!rings.length) return [];
+      let out = rings[0].slice(0, -1);
+      for (let r = 1; r < rings.length; r++){
+        const add = rings[r].slice(0, -1);
+        let bi = 0, bj = 0, bd = Infinity;
+        for (let i = 0; i < out.length; i++) for (let j = 0; j < add.length; j++){
+          const d = (out[i][0] - add[j][0]) ** 2 + (out[i][1] - add[j][1]) ** 2;
+          if (d < bd){ bd = d; bi = i; bj = j; }
+        }
+        const bridge = add.slice(bj).concat(add.slice(0, bj + 1));
+        out = out.slice(0, bi + 1).concat(bridge, [out[bi]], out.slice(bi + 1));
+      }
+      return out;
+    }
+    function simplifyRing(pts){
+      const simp = [];
+      for (let i = 0; i < pts.length; i++){
+        const a = pts[(i + pts.length - 1) % pts.length], b = pts[i], d = pts[(i + 1) % pts.length];
+        if ((b[0] - a[0]) * (d[1] - b[1]) !== (b[1] - a[1]) * (d[0] - b[0])) simp.push(b);
+      }
+      return simp.length >= 3 ? simp : pts;
+    }
+    const zones = [];
+    for (let j = 0; j < k; j++){
+      const mineIdx = []; for (let i = 0; i < P.length; i++) if (A[i] === j) mineIdx.push(i);
+      if (!mineIdx.length) continue;
+      const owned = mineIdx.map(i => keys[i]);
+      const grid = joinRings(cellRings(owned));
+      const ring = simplifyRing(grid.map(([i, jj]) => [i * c, jj * c])).map(ll);
+      zones.push({ ring, waterHa:ha(mineIdx.length, c), load:load[j], centre:ll(C[j]) });
+    }
+    return { zones, cells:P.length, waterHa:ha(P.length, c), spread, target };
+  }
+
   /* lines leaving their sector: share of the strip outside the sector's area */
   function outside(line, area, c = 25){
     if (!area || area.length < 3) return 0;
@@ -3162,8 +3333,37 @@ const GEO = (() => {
     return [...L, ...Rr.slice().reverse(), L[0]];
   }
 
-  return { O, xy, ll, dist, bearing, angDiff, near, pathLength, inStrip, inRing, bboxOf, cells, stripCells, overlaps, isWater, coverage, outside,
-    hfov, wedge, inWedge, wedgeRing, checkPhoto, wedgeOverlap, stripRing, ha };
+  const orient = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  function segCross(a, b, c, d){
+    const o1 = orient(a, b, c), o2 = orient(a, b, d), o3 = orient(c, d, a), o4 = orient(c, d, b);
+    return o1 * o2 < 0 && o3 * o4 < 0;
+  }
+  /* a closed ring whose edges cross themselves (a bow-tie). Shared vertices of neighbouring edges are ignored. */
+  function selfCross(ring){
+    if (!ring || ring.length < 4) return false;
+    const r = (ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) ? ring.slice(0, -1) : ring.slice();
+    const n = r.length; if (n < 4) return false;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++){
+      if ((j + 1) % n === i || (i + 1) % n === j) continue;
+      if (i === 0 && j === n - 1) continue;
+      if (segCross(r[i], r[(i + 1) % n], r[j], r[(j + 1) % n])) return true;
+    }
+    return false;
+  }
+  function hull(pts){
+    pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (pts.length < 3) return pts;
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    for (const p of pts){ while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--){ const p = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+  function parkRing(map){ const f = map && map.f && map.f.find(x => x.k === "park"); return f && f.l && f.l[0] || null; }
+  function inPark(p, map){ const r = parkRing(map); return !!(r && r.length >= 3 && inRing(p, r)); }
+
+  return { O, xy, ll, dist, bearing, angDiff, near, pathLength, inStrip, inRing, bboxOf, cells, stripCells, overlaps, isWater, coverage, partition, outside,
+    hfov, wedge, inWedge, wedgeRing, checkPhoto, wedgeOverlap, stripRing, ha, selfCross, hull, inPark, parkRing };
 })();
 if (typeof module !== "undefined") module.exports = GEO;
 </script>
@@ -5740,8 +5940,8 @@ const TEAM = (() => {
       return { ok:true, code, temporary_passcode:"482917", status:200 };
     }
     if (p === "/people/reset") return { ok:true, code:body.code, temporary_passcode:"391746", status:200 };
-    if (p === "/people/active"){ const x = d.people.find(z => z.code === body.code); if (x) x.active = !!body.active; return { ok:true, status:200 }; }
-    if (p === "/people/move"){ const x = d.people.find(z => z.code === body.code); if (x) x.sector = body.sector; return { ok:true, status:200 }; }
+    if (p === "/people/active"){ const x = d.people.find(z => z.code === body.code); if (x){ x.active = !!body.active; if (!x.active) delete d.assign[x.code]; } return { ok:true, status:200 }; }
+    if (p === "/people/move"){ const x = d.people.find(z => z.code === body.code); if (x){ x.sector = body.sector; delete d.assign[x.code]; } return { ok:true, status:200 }; }
     if (p === "/team"){
       const people = {};
       for (const s of demoScope(d.sessions, "s").filter(inDay)){
@@ -5763,8 +5963,39 @@ const TEAM = (() => {
     if (p === "/records/exclude"){ const r = d.records.find(x => x.id === body.id); if (r) r.excluded = !!body.excluded; return { ok:true, status:200 }; }
     if (p === "/storage") return { ok:true, used_bytes:d.storage.used_bytes, limit_bytes:d.storage.limit_bytes, pruned_photos:d.storage.pruned_photos, sessions:d.sessions.length, status:200 };
     if (p === "/audit") return { ok:true, audit:d.audit, status:200 };
-    if (p === "/lines" && method === "GET"){ const a = {}; for (const c in d.assign){ const x = d.people.find(z => z.code === c); if (u.role === "admin" || u.role === "colonel" || (u.role === "captain" && x && x.sector === u.sector) || c === u.code) a[c] = d.assign[c]; } return { ok:true, lines:JSON.parse(JSON.stringify(d.lines)), assign:a, status:200 }; }
-    if (p === "/lines" && method === "POST"){ const sec = u.role === "captain" ? u.sector : body.sector; d.lines = d.lines.filter(l => l.sector !== sec).concat((body.lines || []).map(l => Object.assign({}, l, { sector:sec }))); return demoApi("GET", "/lines"); }
+    if (p === "/lines" && method === "GET"){
+      const a = {}; for (const c in d.assign){ const x = d.people.find(z => z.code === c); if (u.role === "admin" || u.role === "colonel" || (u.role === "captain" && x && x.sector === u.sector) || c === u.code) a[c] = d.assign[c]; }
+      if (!d.linesVer) d.linesVer = {};
+      const versions = Object.assign({ S1:d.linesVer.S1 || 0, S2:d.linesVer.S2 || 0 }, d.linesVer);
+      return { ok:true, lines:JSON.parse(JSON.stringify(d.lines)), assign:a, versions, version:u.role === "captain" ? (versions[u.sector] || 0) : undefined, status:200 };
+    }
+    if (p === "/lines" && method === "POST"){
+      const sec = u.role === "captain" ? u.sector : body.sector;
+      if (!d.linesVer) d.linesVer = {};
+      const cur = d.linesVer[sec] || 0;
+      if (body.version != null && Number(body.version) !== cur){
+        const a = {}; for (const c in d.assign) a[c] = d.assign[c];
+        return { ok:false, error:"lines changed", lines:JSON.parse(JSON.stringify(d.lines.filter(l => l.sector === sec))), version:cur, assign:a, status:409 };
+      }
+      if (!d.history) d.history = [];
+      d.history.unshift({ id:"h" + (d.history.length + 1), sector:sec, at:new Date().toISOString(), by:u.code, version:cur, lines:JSON.parse(JSON.stringify(d.lines.filter(l => l.sector === sec))) });
+      d.lines = d.lines.filter(l => l.sector !== sec).concat((body.lines || []).map(l => Object.assign({}, l, { sector:sec })));
+      d.linesVer[sec] = cur + 1;
+      const ids = new Set(d.lines.filter(l => l.sector === sec).map(l => l.id));
+      for (const c of Object.keys(d.assign)){ const x = d.people.find(z => z.code === c); if (x && x.sector === sec && !ids.has(d.assign[c])) delete d.assign[c]; }
+      return demoApi("GET", "/lines");
+    }
+    if (p === "/lines/history" && method === "GET"){
+      const sec = u.role === "captain" ? u.sector : (q.get("sector") || "");
+      const hist = (d.history || []).filter(h => h.sector === sec).map(h => Object.assign({}, h, { n:(h.lines || []).length }));
+      return { ok:true, sector:sec, version:(d.linesVer && d.linesVer[sec]) || 0, history:hist, status:200 };
+    }
+    if (p === "/lines/restore" && method === "POST"){
+      const sec = u.role === "captain" ? u.sector : body.sector;
+      const row = (d.history || []).find(h => h.id === body.id && h.sector === sec);
+      if (!row) return { ok:false, error:"not found", status:404 };
+      return demoApi("POST", "/lines", { sector:sec, lines:row.lines, version:body.version });
+    }
     if (p === "/assign"){ if (body.line) d.assign[body.code] = body.line; else delete d.assign[body.code]; return { ok:true, status:200 }; }
     if (p === "/sectors/geo"){ const s = d.sectors.find(x => x.id === body.id); if (s) s.geo = body.area ? { area:body.area } : null; return { ok:true, sectors:d.sectors, status:200 }; }
     if (p === "/auth/logout") return { ok:true, status:200 };
@@ -6489,8 +6720,27 @@ const SECT = (() => {
       lineReach:"Distance comptée", fanFrom:"Regarde de", fanTo:"à", fanAll:"Tout autour",
       drawHint:"Touchez la carte pour poser les points du parcours, dans l'ordre. Ou marchez la ligne et touchez « Ajouter ma position » à chaque coude.",
       drawHintPost:"Touchez la carte à l'endroit du poste, ou « Ajouter ma position » sur place.",
-      addMe:"Ajouter ma position", undoPt:"Retirer le dernier point", donePts:"Terminer", assignTo:"Suivie par", nobody:"Personne",
+      addMe:"Ajouter ma position (sur le terrain)", undoPt:"Retirer le dernier point", donePts:"Terminer", assignTo:"Suivie par", nobody:"Personne",
       saveLines:"Enregistrer les lignes", savedLines:"Lignes enregistrées", unsaved:"Modifications non enregistrées",
+      drawBanner:"Touchez la carte pour poser les points. Points : {n}", drawCancel:"Annuler", drawPrecise:"Mode précis", drawPlace:"Poser ici",
+      drawPreciseHint:"Déplacez la carte sous le viseur, puis Poser ici.", delPt:"Supprimer ce point", editUndo:"Annuler l'édition", editRedo:"Refaire",
+      lineGone:"Ligne supprimée", draftUnsent:"Brouillon non envoyé", draftSend:"Envoyer le brouillon",
+      gpsDenied:"La localisation a été refusée. Touchez la carte pour poser les points.", gpsNoDev:"Cet appareil ne donne pas la position. Touchez la carte pour poser les points.",
+      gpsBadAcc:"Position trop imprécise ({a} m). Il faut mieux que 50 m, ou touchez la carte.", gpsFarPark:"Vous êtes à {d} km du parc. Touchez la carte pour poser les points depuis le bureau.",
+      pasteH:"Coller des coordonnées", pastePh:"Une position par ligne. Exemple : 16.3841, -16.2870", pasteGo:"Ajouter ces points", pasteBad:"Aucune position lue. Écrivez latitude puis longitude, ou l'inverse, une par ligne.",
+      importH:"Importer un fichier", importGo:"Choisir un fichier GPX, KML ou GeoJSON", importNone:"Aucune forme lue dans ce fichier.", importPrev:"Formes lues : {n}. Choisissez ce que chacune devient.",
+      asLine:"Ligne", asZone:"Zone", asArea:"Zone du secteur", asSkip:"Ignorer", importKeep:"Garder les formes choisies",
+      exportH:"Exporter le secteur", exportGj:"Télécharger en GeoJSON", exportKml:"Télécharger en KML",
+      splitH:"Partager l'eau du secteur entre…", splitN:"Nombre de personnes", splitBirds:"Équilibrer par oiseaux du dernier comptage", splitGo:"Proposer les zones",
+      splitNeed:"Dessinez d'abord la zone du secteur.", splitNeedCap:"La zone du secteur n'est pas encore dessinée. Le colonel la dessine sur la carte.",
+      splitKeep:"Garder ces zones", splitRedo:"Proposer à nouveau", splitHa:"{ha} ha d'eau", splitFew:"Pas assez d'eau dans ce secteur pour ce nombre de personnes.",
+      needPts:"Une ligne a besoin d'au moins 2 points. Une zone en a besoin d'au moins 3.",
+      warnPark:"{a} sort du parc. Vérifiez le tracé. Rien n'est bloqué.", warnCross:"{a} se croise elle-même.", fixHull:"Prendre son contour",
+      confH:"Deux personnes ont modifié ce secteur", confMine:"Garder les miennes", confTheirs:"Prendre celles du serveur",
+      versH:"Versions", versNone:"Aucune version précédente.", versRestore:"Rétablir", versBy:"{d}, {c}",
+      chkEmpty:"Lignes sans personne : {n}", chkMoved:"{c} n'est plus dans ce secteur, ou son compte est fermé. Sa ligne a été retirée.",
+      satOffline:"Pas de satellite gardé et pas de signal : le fond reste la carte.",
+      assignBtn:"Attribuer",
       areaH:"Zone du secteur", areaDraw:"Dessiner la zone", areaRedo:"Redessiner la zone", areaHint:"Touchez la carte pour poser les coins de la zone, dans l'ordre, puis Terminer.", areaSave:"Enregistrer la zone", areaNone:"Zone pas encore dessinée.", areaSaved:"Zone enregistrée",
       chkH:"Vérification", chkOk:"Aucun chevauchement entre les lignes.", chkOv:"{a} et {b} couvrent la même eau : {ha} ha. Les oiseaux de cette partie seraient comptés deux fois.",
       chkCov:"Eau du secteur couverte : {p} % ({c} ha sur {w} ha).", chkGap:"Eau que personne ne couvre : {ha} ha, en rouge sur la carte.", chkOut:"{a} sort du secteur : {p} % de sa bande.",
@@ -6503,7 +6753,11 @@ const SECT = (() => {
         ["Pourquoi éviter les chevauchements ?","Deux personnes qui couvrent la même eau comptent les mêmes oiseaux deux fois. La carte mesure chaque chevauchement en hectares : réduisez la distance comptée ou déplacez la ligne jusqu'à ce qu'il disparaisse, ou décidez qui compte cette partie."],
         ["Et l'eau non couverte ?","La carte hachure en rouge l'eau du secteur qu'aucune bande ne touche. Ce sont des oiseaux qui manqueront au total. L'eau vient d'OpenStreetMap ; les plans d'eau changent avec les saisons, fiez-vous aussi au terrain."],
         ["Comment la photo est-elle vérifiée ?","Si l'appareil photo enregistre la position (et mieux, la direction), l'outil mesure la distance entre la photo et la ligne de son auteur, et regarde si la photo vise la bande d'un autre. Le capitaine voit ces repères dans À valider. Rien n'est bloqué : ce sont des indices."],
-        ["Les cartes officielles du DPN ?","Quand le DPN partage les cartes des secteurs et des lignes, redessinez-les ici, ou envoyez-les à l'administrateur. Le fond de carte vient d'OpenStreetMap, sous licence ODbL."]]
+        ["Les cartes officielles du DPN ?","Quand le DPN partage les cartes des secteurs et des lignes, redessinez-les ici, ou envoyez-les à l'administrateur. Le fond de carte vient d'OpenStreetMap, sous licence ODbL."],
+        ["Comment dessiner une ligne depuis le bureau ?","Touchez Ajouter une ligne, puis la carte. Le bandeau sur la carte compte les points. Mode précis : déplacez la carte sous le viseur et touchez Poser ici. Ajouter ma position sert seulement sur le terrain."],
+        ["Comment corriger un tracé ?","Glissez un point pour le déplacer. Touchez un point puis Supprimer ce point. Le petit carré au milieu d'un côté ajoute un point. Annuler l'édition revient en arrière."],
+        ["Peut-on coller ou importer un tracé ?","Oui : collez des coordonnées, ou importez un fichier GPX, KML ou GeoJSON. Vous choisissez ensuite ce qui devient une ligne, une zone ou la zone du secteur. L'export GeoJSON et KML marche aussi."],
+        ["Que fait Partager l'eau du secteur ?","L'outil découpe l'eau du secteur en zones qui ne se chevauchent pas, une par personne. Vous pouvez déplacer les coins, puis garder ces zones et les attribuer."]]
     },
     en: {
       mapT:"Map", mapTD:"Sectors and lines of sight", tabMap:"Map",
@@ -6528,8 +6782,27 @@ const SECT = (() => {
       lineReach:"Distance counted", fanFrom:"Looks from", fanTo:"to", fanAll:"All around",
       drawHint:"Tap the map to place the path's points, in order. Or walk the line and tap \"Add my position\" at each bend.",
       drawHintPost:"Tap the map where the post is, or \"Add my position\" on the spot.",
-      addMe:"Add my position", undoPt:"Remove the last point", donePts:"Done", assignTo:"Followed by", nobody:"Nobody",
+      addMe:"Add my position (in the field)", undoPt:"Remove the last point", donePts:"Done", assignTo:"Followed by", nobody:"Nobody",
       saveLines:"Save the lines", savedLines:"Lines saved", unsaved:"Unsaved changes",
+      drawBanner:"Tap the map to place the points. Points: {n}", drawCancel:"Cancel", drawPrecise:"Precise mode", drawPlace:"Place here",
+      drawPreciseHint:"Move the map under the crosshair, then Place here.", delPt:"Delete this point", editUndo:"Undo the edit", editRedo:"Redo",
+      lineGone:"Line deleted", draftUnsent:"Draft not sent", draftSend:"Send the draft",
+      gpsDenied:"Location was refused. Tap the map to place the points.", gpsNoDev:"This device does not give a position. Tap the map to place the points.",
+      gpsBadAcc:"Position too imprecise ({a} m). It needs to be better than 50 m, or tap the map.", gpsFarPark:"You are {d} km from the park. Tap the map to place the points from the office.",
+      pasteH:"Paste coordinates", pastePh:"One position per line. Example: 16.3841, -16.2870", pasteGo:"Add these points", pasteBad:"No position read. Write latitude then longitude, or the reverse, one per line.",
+      importH:"Import a file", importGo:"Choose a GPX, KML or GeoJSON file", importNone:"No shape read in this file.", importPrev:"Shapes read: {n}. Choose what each one becomes.",
+      asLine:"Line", asZone:"Zone", asArea:"Sector area", asSkip:"Skip", importKeep:"Keep the chosen shapes",
+      exportH:"Export the sector", exportGj:"Download as GeoJSON", exportKml:"Download as KML",
+      splitH:"Share the sector's water between…", splitN:"Number of people", splitBirds:"Balance by birds of the last count", splitGo:"Propose the zones",
+      splitNeed:"Draw the sector's area first.", splitNeedCap:"The sector's area is not drawn yet. The colonel draws it on the map.",
+      splitKeep:"Keep these zones", splitRedo:"Propose again", splitHa:"{ha} ha of water", splitFew:"Not enough water in this sector for that number of people.",
+      needPts:"A line needs at least 2 points. A zone needs at least 3.",
+      warnPark:"{a} leaves the park. Check the drawing. Nothing is blocked.", warnCross:"{a} crosses itself.", fixHull:"Take its outline",
+      confH:"Two people edited this sector", confMine:"Keep mine", confTheirs:"Take the server's",
+      versH:"Versions", versNone:"No previous version.", versRestore:"Restore", versBy:"{d}, {c}",
+      chkEmpty:"Lines with nobody: {n}", chkMoved:"{c} is no longer in this sector, or the account is closed. Their line was cleared.",
+      satOffline:"Satellite not kept and no signal: the background stays the map.",
+      assignBtn:"Assign",
       areaH:"Sector area", areaDraw:"Draw the area", areaRedo:"Redraw the area", areaHint:"Tap the map to place the area's corners, in order, then Done.", areaSave:"Save the area", areaNone:"Area not drawn yet.", areaSaved:"Area saved",
       chkH:"Check", chkOk:"No overlap between the lines.", chkOv:"{a} and {b} cover the same water: {ha} ha. Birds there would be counted twice.",
       chkCov:"Sector water covered: {p} % ({c} ha of {w} ha).", chkGap:"Water nobody covers: {ha} ha, in red on the map.", chkOut:"{a} leaves the sector: {p} % of its strip.",
@@ -6542,7 +6815,11 @@ const SECT = (() => {
         ["Why avoid overlaps?","Two people covering the same water count the same birds twice. The map measures each overlap in hectares: shorten the distance counted or move the line until it goes, or decide who counts that part."],
         ["And water not covered?","The map hatches in red the sector's water that no strip reaches. Those birds will be missing from the total. The water comes from OpenStreetMap; water bodies change with the seasons, so trust the field too."],
         ["How is a photo checked?","If the camera records the position (and better, the direction), the tool measures the distance from the photo to its author's line, and whether it looks into someone else's strip. The captain sees these hints under To validate. Nothing is blocked: they are hints."],
-        ["The DPN's official maps?","When the DPN shares the maps of sectors and lines, redraw them here, or send them to the administrator. The base map comes from OpenStreetMap, under the ODbL licence."]]
+        ["The DPN's official maps?","When the DPN shares the maps of sectors and lines, redraw them here, or send them to the administrator. The base map comes from OpenStreetMap, under the ODbL licence."],
+        ["How do I draw a line from the office?","Tap Add a line, then the map. The banner on the map counts the points. Precise mode: move the map under the crosshair and tap Place here. Add my position is only for the field."],
+        ["How do I correct a drawing?","Drag a point to move it. Tap a point then Delete this point. The small square in the middle of a side adds a point. Undo the edit goes back."],
+        ["Can I paste or import a drawing?","Yes: paste coordinates, or import a GPX, KML or GeoJSON file. You then choose what becomes a line, a zone or the sector area. GeoJSON and KML export work too."],
+        ["What does Share the sector's water do?","The tool splits the sector's water into zones that do not overlap, one per person. You can move the corners, then keep these zones and assign them."]]
     }
   };
   for (const k of ["fr", "en"]){ const { mapHelp, ...w } = L[k]; Object.assign(T[k], w); T[k].help = Object.assign({}, T[k].help, { map:mapHelp }); }
@@ -6550,7 +6827,7 @@ const SECT = (() => {
   const COLORS = ["#0f7c8a", "#c4511a", "#6b3fc9", "#2a7a2e", "#a86a00", "#b3246a", "#2457c5", "#5b6b00", "#7a4b2a", "#0a5e4f"];
   const DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
   const compass = b => t("dir_" + DIRS[Math.round(((b % 360) + 360) % 360 / 45) % 8]);
-  let LINES = JSON.parse(ls("flock.lines") || "[]"), ASSIGN = JSON.parse(ls("flock.assign") || "{}");
+  let LINES = JSON.parse(ls("flock.lines") || "[]"), ASSIGN = JSON.parse(ls("flock.assign") || "{}"), VERS = JSON.parse(ls("flock.linesVer") || "{}");
   const me = () => window.__chainMe || (AUTH && AUTH.user && !AUTH.user.must_change ? AUTH.user : null);
   const sectors = () => TEAM.sectors();
   const secOf = id => sectors().find(s => s.id === id);
@@ -6579,8 +6856,9 @@ const SECT = (() => {
     const j = await TEAM.api("GET", "/lines");
     if (!j.ok) return;
     LINES = j.lines; ASSIGN = j.assign || {};
-    if (!window.__tourDemo){ ls("flock.lines", JSON.stringify(LINES)); ls("flock.assign", JSON.stringify(ASSIGN)); }
-    paintPost(); if (SCREEN === "map") render();
+    VERS = j.versions || {};
+    if (!window.__tourDemo){ ls("flock.lines", JSON.stringify(LINES)); ls("flock.assign", JSON.stringify(ASSIGN)); ls("flock.linesVer", JSON.stringify(VERS)); }
+    paintPost(); if (SCREEN === "map"){ if (M.edit && !M.dirty && !readDraft(M.sector)) startEdit(); render(); }
     loadPeople();
   }
 
@@ -6617,10 +6895,11 @@ const SECT = (() => {
       return { done, bad };
     }
     const savedAt = () => { try { return localStorage.getItem("flock.satAt") || ""; } catch(e){ return ""; } };
-    return { on, set, tiles, download, savedAt, count:z => { const r = range(z, BOX); return (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1); } };
+    const live = () => on() && !(!savedAt() && navigator.onLine === false);
+    return { on, set, tiles, download, savedAt, live, count:z => { const r = range(z, BOX); return (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1); } };
   })();
   function MapView(el, opt = {}){
-    const V = { el, vb:null, layers:{}, onTap:opt.onTap || null, interactive:opt.interactive !== false, uid:"h" + Math.random().toString(36).slice(2, 8) };
+    const V = { el, vb:null, layers:{}, onTap:opt.onTap || null, onVtx:opt.onVtx || null, onDrag:opt.onDrag || null, onMid:opt.onMid || null, interactive:opt.interactive !== false, uid:"h" + Math.random().toString(36).slice(2, 8), crosshair:false };
     el.classList.add("mapv"); el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>${V.interactive ? `<div class="mapz"><button type="button" data-z="1" aria-label="+">+</button><button type="button" data-z="-1" aria-label="-">−</button></div>` : ""}`;
     const svg = el.querySelector("svg");
     const P = p => { const q = GEO.xy(p); return [q[0], -q[1]]; };
@@ -6644,8 +6923,8 @@ const SECT = (() => {
       svg.setAttribute("viewBox", V.vb.map(v => v.toFixed(1)).join(" "));
       out.push(`<defs><pattern id="${V.uid}" width="${8 * m}" height="${8 * m}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${8 * m}" height="${8 * m}" fill="rgba(217,58,114,.16)"/><line x1="0" y1="0" x2="0" y2="${8 * m}" stroke="#d93a72" stroke-width="${2.2 * m}"/></pattern></defs>`);
       out.push(`<rect x="${V.vb[0] - V.vb[2]}" y="${V.vb[1] - V.vb[3]}" width="${V.vb[2] * 3}" height="${V.vb[3] * 3}" class="m-land"/>`);
-      el.classList.toggle("sat", SAT.on());
-      if (SAT.on()) for (const tl of SAT.tiles(V.vb, m)){ const a = P([tl.w, tl.n]), b = P([tl.e, tl.s]); out.push(`<image href="${tl.url}" x="${a[0].toFixed(1)}" y="${a[1].toFixed(1)}" width="${(b[0] - a[0]).toFixed(1)}" height="${(b[1] - a[1]).toFixed(1)}" preserveAspectRatio="none"/>`); }
+      el.classList.toggle("sat", SAT.live());
+      if (SAT.live()) for (const tl of SAT.tiles(V.vb, m)){ const a = P([tl.w, tl.n]), b = P([tl.e, tl.s]); out.push(`<image href="${tl.url}" x="${a[0].toFixed(1)}" y="${a[1].toFixed(1)}" width="${(b[0] - a[0]).toFixed(1)}" height="${(b[1] - a[1]).toFixed(1)}" preserveAspectRatio="none"/>`); }
       for (const f of MAP.f){
         if (f.k === "water" || f.k === "wetland") out.push(`<path class="m-${f.k}" d="${f.l.map(r => ring(r, true)).join("")}"/>`);
         else if (f.k !== "park") out.push(`<path class="m-chan m-${f.k}" d="${f.l.map(r => ring(r)).join("")}"/>`);
@@ -6671,30 +6950,53 @@ const SECT = (() => {
         const q = P(w.w.o); out.push(`<circle class="m-cam${w.flag ? " flag" : ""}" cx="${q[0]}" cy="${q[1]}" r="${5 * m}"${w.id ? ` data-ses="${esc(w.id)}"` : ""}/>`);
       }
       if (Ls.draft && Ls.draft.length){ out.push(`<path class="m-draft" d="${ring(Ls.draft, Ls.draftClosed)}"/>`); for (const p of Ls.draft){ const q = P(p); out.push(`<circle class="m-dpt" cx="${q[0]}" cy="${q[1]}" r="${5 * m}"/>`); } }
+      for (const z of Ls.split || []){ const col = z.color || "#0f7c8a"; if (z.ring && z.ring.length) out.push(`<path class="m-strip sel" d="${ring(z.ring, true)}" style="fill:${col};stroke:${col}"/>`); }
+      if (Ls.edit && Ls.edit.path && Ls.edit.path.length){
+        const path = Ls.edit.path, n = path.length, closed = !!Ls.edit.closed;
+        for (let i = 0; i < n; i++){ const q = P(path[i]); out.push(`<circle class="m-hnd${Ls.edit.selVtx === i ? " on" : ""}" cx="${q[0]}" cy="${q[1]}" r="${8 * m}" data-vtx="${i}"/>`); }
+        const last = closed ? n : n - 1;
+        for (let i = 0; i < last && n >= 2; i++){ const a = path[i], b = path[(i + 1) % n], q = P([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); out.push(`<rect class="m-mid" x="${q[0] - 5 * m}" y="${q[1] - 5 * m}" width="${10 * m}" height="${10 * m}" data-mid="${i}"/>`); }
+      }
       for (const p of Ls.points || []){ const q = P(p.p); out.push(`<circle class="m-poi" cx="${q[0]}" cy="${q[1]}" r="${3.5 * m}"/><text class="m-poit" x="${q[0] + 6 * m}" y="${q[1] + 4 * m}" style="font-size:${11 * m}px;stroke-width:${3 * m}px">${esc(p.n)}</text>`); }
       if (Ls.me){ const q = P(Ls.me.p); out.push(`<circle class="m-acc" cx="${q[0]}" cy="${q[1]}" r="${Math.max(Ls.me.acc || 0, 4 * m)}"/><circle class="m-me" cx="${q[0]}" cy="${q[1]}" r="${7 * m}"/>`); }
       svg.innerHTML = out.join("");
     };
     if (V.interactive){
-      const pts = new Map(); let start = null, moved = false, pinch = null;
+      const pts = new Map(); let start = null, moved = false, pinch = null, drag = null;
       const toM = (cx, cy) => { const r = el.getBoundingClientRect(); return [V.vb[0] + (cx - r.left) / r.width * V.vb[2], V.vb[1] + (cy - r.top) / r.height * V.vb[3]]; };
+      V.toLL = (cx, cy) => { const [mx, my] = toM(cx, cy); return GEO.ll([mx, -my]); };
+      V.centreLL = () => V.vb ? GEO.ll([V.vb[0] + V.vb[2] / 2, -(V.vb[1] + V.vb[3] / 2)]) : null;
+      V.screenOf = p => { const r = el.getBoundingClientRect(), q = P(p); return [r.left + (q[0] - V.vb[0]) / V.vb[2] * r.width, r.top + (q[1] - V.vb[1]) / V.vb[3] * r.height]; };
+      const hitAt = (cx, cy) => {
+        const ed = V.layers.edit; if (!ed || !ed.path || !ed.path.length || !V.vb) return null;
+        for (let i = 0; i < ed.path.length; i++){ const [x, y] = V.screenOf(ed.path[i]); if (Math.hypot(cx - x, cy - y) <= 22) return { k:"vtx", i }; }
+        const n = ed.path.length, last = ed.closed ? n : n - 1;
+        for (let i = 0; i < last && n >= 2; i++){ const a = ed.path[i], b = ed.path[(i + 1) % n], [x, y] = V.screenOf([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); if (Math.hypot(cx - x, cy - y) <= 16) return { k:"mid", i }; }
+        return null;
+      };
       const zoom = (k, cx, cy) => { V.userMoved = true; const [mx, my] = toM(cx, cy); const w = Math.min(60000, Math.max(150, V.vb[2] * k)), h = w * V.vb[3] / V.vb[2]; V.vb = [mx - (mx - V.vb[0]) * w / V.vb[2], my - (my - V.vb[1]) * h / V.vb[3], w, h]; V.draw(); };
-      svg.addEventListener("pointerdown", e => { svg.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1){ start = { x:e.clientX, y:e.clientY, vb:V.vb.slice(), t:Date.now() }; moved = false; } else if (pts.size === 2){ const [a, b] = [...pts.values()]; pinch = { d:Math.hypot(a[0] - b[0], a[1] - b[1]), vb:V.vb.slice() }; moved = true; } });
+      svg.addEventListener("pointerdown", e => { svg.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1){ const h = hitAt(e.clientX, e.clientY); start = { x:e.clientX, y:e.clientY, vb:V.vb.slice(), t:Date.now(), hit:h }; moved = false; drag = h && h.k === "vtx" ? { i:h.i } : null; } else if (pts.size === 2){ const [a, b] = [...pts.values()]; pinch = { d:Math.hypot(a[0] - b[0], a[1] - b[1]), vb:V.vb.slice() }; moved = true; drag = null; } });
       svg.addEventListener("pointermove", e => {
         if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
         if (pts.size === 2 && pinch){ const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); V.vb = pinch.vb.slice(); zoom(pinch.d / Math.max(1, d), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); return; }
         if (!start) return; const dx = e.clientX - start.x, dy = e.clientY - start.y; if (Math.hypot(dx, dy) > 6) moved = true;
+        if (drag && moved && V.onDrag){ V.onDrag(drag.i, V.toLL(e.clientX, e.clientY)); return; }
         if (moved){ V.userMoved = true; const r = el.getBoundingClientRect(); V.vb = [start.vb[0] - dx / r.width * start.vb[2], start.vb[1] - dy / r.height * start.vb[3], start.vb[2], start.vb[3]]; V.draw(); }
       });
       const up = e => {
         if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
         if (pts.size < 2) pinch = null;
-        if (!pts.size && start && !moved && Date.now() - start.t < 600){
-          const cam = e.target.closest && e.target.closest("[data-ses]");
-          if (cam && opt.onPhoto){ opt.onPhoto(cam.dataset.ses); }
-          else if (V.onTap){ const [mx, my] = toM(e.clientX, e.clientY); V.onTap(GEO.ll([mx, -my])); }
+        if (!pts.size && start && Date.now() - start.t < 800){
+          if (drag && moved){ drag = null; start = null; return; }
+          if (!moved && start.hit && start.hit.k === "vtx" && V.onVtx){ V.onVtx(start.hit.i); drag = null; start = null; return; }
+          if (!moved && start.hit && start.hit.k === "mid" && V.onMid){ V.onMid(start.hit.i); drag = null; start = null; return; }
+          if (!moved){
+            const cam = e.target.closest && e.target.closest("[data-ses]");
+            if (cam && opt.onPhoto){ opt.onPhoto(cam.dataset.ses); }
+            else if (V.onTap && !V.crosshair){ const [mx, my] = toM(e.clientX, e.clientY); V.onTap(GEO.ll([mx, -my])); }
+          }
         }
-        if (!pts.size) start = null;
+        if (!pts.size){ start = null; drag = null; }
       };
       svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
       svg.addEventListener("wheel", e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.25 : 0.8, e.clientX, e.clientY); }, { passive:false });
@@ -6745,17 +7047,150 @@ const SECT = (() => {
       <div class="map-panel scroll" id="mapPanel"></div>
     </div>
   </section>`);
-  const M = { view:null, sector:"", edit:null, sel:-1, mode:"view", draft:[], me:null, photos:null, showPhotos:false, dirty:false, check:null };
+  const M = { view:null, sector:"", edit:null, sel:-1, mode:"view", draft:[], me:null, photos:null, showPhotos:false, dirty:false, check:null, version:0, selVtx:-1, split:null, splitSel:-1, importShapes:null, conflict:null, history:null, moved:[], gpsTxt:"", draftOn:false };
+  const HIST = { undo:[], redo:[] };
+  let DEL = null, dragArmed = false;
   function editable(sec){ const u = me(); return !!u && !!sec && (u.role === "admin" || u.role === "colonel" || (u.role === "captain" && u.sector === sec)); }
+  const draftKey = sec => "flock.linesDraft." + sec;
+  function readDraft(sec){ try { const s = ls(draftKey(sec)); return s ? JSON.parse(s) : null; } catch(e){ return null; } }
+  function persistDraft(){
+    if (!M.edit || !M.sector) return;
+    if (!M.dirty){ try { localStorage.removeItem(draftKey(M.sector)); } catch(e){} M.draftOn = false; return; }
+    ls(draftKey(M.sector), JSON.stringify({ lines:M.edit.lines, assign:M.edit.assign, version:M.version, at:Date.now() }));
+    if (navigator.onLine === false) M.draftOn = true;
+  }
+  function snapState(){ return JSON.stringify({ edit:M.edit, draft:M.draft, sel:M.sel, mode:M.mode, split:M.split, selVtx:M.selVtx, splitSel:M.splitSel }); }
+  function pushHist(){ if (!M.edit) return; HIST.undo.push(snapState()); if (HIST.undo.length > 50) HIST.undo.shift(); HIST.redo = []; }
+  function applySnap(s){ const o = JSON.parse(s); M.edit = o.edit; M.draft = o.draft || []; M.sel = o.sel; M.mode = o.mode; M.split = o.split; M.selVtx = o.selVtx; M.splitSel = o.splitSel; M.dirty = true; persistDraft(); recheck(); paintPanel(); paintMap(); paintDraw(); }
+  function undoEdit(){ if (!HIST.undo.length) return; HIST.redo.push(snapState()); applySnap(HIST.undo.pop()); }
+  function redoEdit(){ if (!HIST.redo.length) return; HIST.undo.push(snapState()); applySnap(HIST.redo.pop()); }
+  function drawing(){ return M.mode === "draw" || M.mode === "area" || (M.mode === "split" && M.split); }
+  function ptsNow(){
+    if (M.mode === "area") return M.draft;
+    if (M.mode === "split" && M.split && M.splitSel >= 0) return M.split.zones[M.splitSel].ring;
+    if (M.mode === "draw" && M.sel >= 0 && M.edit) return M.edit.lines[M.sel].path;
+    return [];
+  }
+  function setPts(path){
+    if (M.mode === "area") M.draft = path;
+    else if (M.mode === "split" && M.split && M.splitSel >= 0) M.split.zones[M.splitSel].ring = path;
+    else if (M.sel >= 0 && M.edit) M.edit.lines[M.sel].path = path;
+  }
+  function shapeNeed(l){ if (!l) return 0; if (l.fan) return 1; if (l.side === "area") return 3; return 2; }
+  function shapeOk(l){ return l && l.path && l.path.length >= shapeNeed(l); }
+  function parkOf(p){ return GEO.inPark(p, MAP); }
+  function ensureChrome(){
+    const el = $("#mapCanvas"); if (!el || $("#mapDraw")) return;
+    el.insertAdjacentHTML("beforeend", `<div class="map-xhair" id="mapXhair" hidden></div>
+      <div class="map-undo" id="mapUndo" hidden><span id="mapUndoTxt"></span><button type="button" id="mapUndoGo">${t("drawCancel")}</button></div>
+      <div class="map-draw" id="mapDraw" hidden>
+        <p id="mapDrawTxt"></p>
+        <div class="tm-row"><button type="button" class="btn line sm" id="dwCancel">${t("drawCancel")}</button><button type="button" class="btn line sm" id="dwUndo">${t("undoPt")}</button><button type="button" class="btn primary sm" id="dwDone">${t("donePts")}</button></div>
+        <div class="tm-row"><button type="button" class="btn text sm" id="dwPrecise">${t("drawPrecise")}</button><button type="button" class="btn line sm" id="dwPlace" hidden>${t("drawPlace")}</button><button type="button" class="btn text sm" id="dwDelPt" hidden>${t("delPt")}</button></div>
+        <div class="tm-row"><button type="button" class="btn text sm" id="edUndo">${t("editUndo")}</button><button type="button" class="btn text sm" id="edRedo">${t("editRedo")}</button></div>
+      </div>`);
+    $("#dwCancel").onclick = cancelDraw;
+    $("#dwUndo").onclick = popPt;
+    $("#dwDone").onclick = finishDraw;
+    $("#dwPrecise").onclick = () => { M.view.crosshair = !M.view.crosshair; paintDraw(); };
+    $("#dwPlace").onclick = () => { const p = M.view.centreLL(); if (p) onTap(p); };
+    $("#dwDelPt").onclick = delSelPt;
+    $("#edUndo").onclick = undoEdit;
+    $("#edRedo").onclick = redoEdit;
+    $("#mapUndoGo").onclick = () => { if (DEL){ applySnap(DEL); DEL = null; } $("#mapUndo").hidden = true; };
+  }
+  function paintDraw(){
+    ensureChrome();
+    const on = drawing(), map = $("#s-map"); if (map) map.classList.toggle("drawing", on);
+    const ban = $("#mapDraw"), xh = $("#mapXhair"); if (!ban) return;
+    ban.hidden = !on; if (xh) xh.hidden = !(on && M.view && M.view.crosshair);
+    if (!on){ if (M.view) M.view.crosshair = false; return; }
+    const n = ptsNow().length;
+    $("#mapDrawTxt").textContent = (M.view && M.view.crosshair ? t("drawPreciseHint") + " " : "") + t("drawBanner", { n });
+    $("#dwPlace").hidden = !(M.view && M.view.crosshair);
+    $("#dwDelPt").hidden = M.selVtx < 0;
+    $("#dwUndo").disabled = !n;
+    $("#edUndo").disabled = !HIST.undo.length; $("#edRedo").disabled = !HIST.redo.length;
+    $("#mapCanvas").scrollIntoView({ block:"nearest" });
+  }
+  function beginDraw(){
+    M.selVtx = -1;
+    if (window.innerWidth < 900 && M.view) M.view.crosshair = false;
+    paintDraw();
+    const path = ptsNow();
+    if (path.length >= 2 && M.view) M.view.fit(GEO.bboxOf(path), 0.25);
+    requestAnimationFrame(() => { const c = $("#mapCanvas"); if (c) c.scrollIntoView({ block:"start" }); });
+  }
+  function cancelDraw(){
+    if (M.mode === "area"){ M.mode = "view"; M.draft = []; }
+    else if (M.mode === "split"){ M.split = null; M.mode = "view"; }
+    else if (M.sel >= 0 && M.edit){
+      const l = M.edit.lines[M.sel];
+      if (l && !l.path.length){ M.edit.lines.splice(M.sel, 1); M.dirty = true; persistDraft(); }
+      M.sel = -1; M.mode = "view";
+    }
+    M.selVtx = -1; paintPanel(); paintMap(); paintDraw();
+  }
+  function popPt(){
+    pushHist();
+    if (M.mode === "area") M.draft.pop();
+    else { const p = ptsNow().slice(); p.pop(); setPts(p); M.dirty = true; persistDraft(); }
+    recheck(); paintPanel(); paintMap(); paintDraw();
+  }
+  function finishDraw(){
+    if (M.mode === "area"){ if (M.draft.length < 3){ toast(t("needPts")); return; } $("#arSave") && $("#arSave").click(); return; }
+    if (M.mode === "split"){ M.mode = "view"; paintPanel(); paintMap(); paintDraw(); return; }
+    const l = M.sel >= 0 && M.edit && M.edit.lines[M.sel];
+    if (l && !shapeOk(l)){ toast(t("needPts")); return; }
+    M.sel = -1; M.mode = "view"; M.selVtx = -1; paintPanel(); paintMap(); paintDraw();
+  }
+  function delSelPt(){
+    if (M.selVtx < 0) return;
+    const p = ptsNow().slice(); if (M.selVtx >= p.length) return;
+    pushHist(); p.splice(M.selVtx, 1); setPts(p); M.selVtx = -1; M.dirty = true; persistDraft();
+    recheck(); paintPanel(); paintMap(); paintDraw();
+  }
+  function onVtx(i){ M.selVtx = i; paintMap(); paintDraw(); paintPanel(); }
+  function onDrag(i, ll){
+    if (!dragArmed){ pushHist(); dragArmed = true; }
+    const p = ptsNow().slice(); if (i < 0 || i >= p.length) return;
+    p[i] = ll; setPts(p); M.dirty = true; M.selVtx = i; paintMap();
+  }
+  function onMid(i){
+    const p = ptsNow().slice(); if (p.length < 2) return;
+    const a = p[i], b = p[(i + 1) % p.length], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    pushHist(); p.splice(i + 1, 0, mid); setPts(p); M.dirty = true; persistDraft();
+    recheck(); paintPanel(); paintMap(); paintDraw();
+  }
   function render(){
     const u = me();
-    if (!M.view) M.view = MapView($("#mapCanvas"), { onTap, onPhoto:id => TEAM.viewSession(id) });
+    if (!M.view){
+      M.view = MapView($("#mapCanvas"), { onTap, onPhoto:id => TEAM.viewSession(id), onVtx, onDrag, onMid });
+      M.view.onDrag = onDrag; M.view.onVtx = onVtx; M.view.onMid = onMid;
+    }
+    ensureChrome();
     if (u && !M.sector) M.sector = u.sector || "";
     if (!M.edit || M.edit.sector !== M.sector){ startEdit(); if (M.sector && me().role !== "ranger") recheck(); }
-    paintPanel(); paintMap(true);
+    paintPanel(); paintMap(true); paintDraw();
     if (u && u.role === "ranger" && !M.mineLoading){ M.mineLoading = true; loadPhotos().then(() => { M.mineLoading = false; if (SCREEN === "map"){ paintPanel(); paintMap(); } }).catch(() => { M.mineLoading = false; }); }
   }
-  function startEdit(){ M.edit = { sector:M.sector, lines:JSON.parse(JSON.stringify(LINES.filter(l => l.sector === M.sector))), assign:Object.assign({}, ASSIGN) }; M.sel = -1; M.mode = "view"; M.draft = []; M.dirty = false; M.check = null; }
+  function startEdit(){
+    const d = M.sector ? readDraft(M.sector) : null;
+    if (d && d.lines){ M.edit = { sector:M.sector, lines:d.lines, assign:d.assign || {} }; M.version = d.version || 0; M.dirty = true; M.draftOn = true; }
+    else { M.edit = { sector:M.sector, lines:JSON.parse(JSON.stringify(LINES.filter(l => l.sector === M.sector))), assign:Object.assign({}, ASSIGN) }; M.version = VERS[M.sector] || 0; M.dirty = false; M.draftOn = false; }
+    M.sel = -1; M.mode = "view"; M.draft = []; M.check = null; M.selVtx = -1; M.split = null; M.conflict = null; HIST.undo = []; HIST.redo = [];
+    reconcileAssign();
+  }
+  function reconcileAssign(){
+    if (!M.edit) return;
+    M.moved = [];
+    for (const c of Object.keys(M.edit.assign)){
+      const p = TEAM_PEOPLE.find(x => x.code === c);
+      if (!p) continue;
+      if (!p.active || p.sector !== M.sector){ delete M.edit.assign[c]; M.moved.push(c); M.dirty = true; }
+    }
+    if (M.moved.length) persistDraft();
+  }
   function curLines(){ return M.sector && M.edit ? M.edit.lines.concat(LINES.filter(l => l.sector !== M.sector)) : LINES; }
   function paintMap(refit){
     const u = me(), own = myLine(), sec = M.sector, lines = curLines();
@@ -6764,15 +7199,19 @@ const SECT = (() => {
       lines:lines.map(l => ({ ...l, color:colorOf(l), dim:sec && l.sector !== sec, sel:(M.edit && M.edit.lines[M.sel] === l) || (!M.edit?.lines.length && own && l.id === own.id), label:!sec || l.sector === sec ? (l.name || l.id) : "" })),
       gaps:M.check && M.check.cov ? M.check.cov.gaps.map(p => ({ p, cell:M.check.cov.cell })) : [],
       points:MAP.p.filter(p => !lines.some(l => l.name && l.name === p.n)), me:M.me, draft:M.mode === "area" || M.mode === "draw" ? M.draft : [], draftClosed:M.mode === "area",
-      wedges:(M.showPhotos || (me() && me().role === "ranger")) && M.photos ? M.photos : []
+      wedges:(M.showPhotos || (me() && me().role === "ranger")) && M.photos ? M.photos : [],
+      split:M.split ? M.split.zones.map((z, i) => ({ ring:z.ring, color:COLORS[i % COLORS.length] })) : [],
+      edit:null
     };
-    if (M.mode === "draw" && M.sel >= 0){ const l = M.edit.lines[M.sel]; layers.draft = l.path; }
+    if (M.mode === "draw" && M.sel >= 0){ const l = M.edit.lines[M.sel]; layers.draft = l.path; layers.draftClosed = l.side === "area"; layers.edit = { path:l.path, closed:l.side === "area", selVtx:M.selVtx }; }
+    if (M.mode === "area") layers.edit = { path:M.draft, closed:true, selVtx:M.selVtx };
+    if (M.mode === "split" && M.split && M.splitSel >= 0) layers.edit = { path:M.split.zones[M.splitSel].ring, closed:true, selVtx:M.selVtx };
     M.view.set(layers);
     if (refit){ const box = sec && areaOf(sec) ? GEO.bboxOf(areaOf(sec)) : (sec ? boxOfLines(lines.filter(l => l.sector === sec)) : null) || (own ? boxOfLines([own]) : null) || PARKBOX; M.view.fit(box); }
   }
   function onTap(p){
-    if (M.mode === "area"){ M.draft.push(p); paintMap(); paintPanel(); return; }
-    if (M.mode === "draw" && M.sel >= 0){ const l = M.edit.lines[M.sel]; if (l.fan) l.path = [p]; else l.path.push(p); M.dirty = true; recheck(); paintMap(); paintPanel(); }
+    if (M.mode === "area"){ pushHist(); M.draft.push(p); M.selVtx = -1; paintMap(); paintPanel(); paintDraw(); return; }
+    if (M.mode === "draw" && M.sel >= 0){ pushHist(); const l = M.edit.lines[M.sel]; if (l.fan) l.path = [p]; else l.path.push(p); M.dirty = true; persistDraft(); M.selVtx = -1; recheck(); paintMap(); paintPanel(); paintDraw(); }
   }
   let chkTimer = null;
   function recheck(){
@@ -6782,7 +7221,9 @@ const SECT = (() => {
       const ov = ls_.length > 1 ? GEO.overlaps(ls_) : [];
       const cross = M.sector ? GEO.overlaps(ls_.concat(LINES.filter(l => l.sector !== M.sector && l.path.length))).filter(o => (ls_.some(l => l.id === o.a) !== ls_.some(l => l.id === o.b))) : [];
       const out = area ? ls_.map(l => ({ id:l.id, p:GEO.outside(l, area) })).filter(o => o.p > 0.1) : [];
-      M.check = { ov, cross, out, cov:null };
+      const park = ls_.filter(l => l.path.some(p => !parkOf(p))).map(l => l.id);
+      const bows = ls_.filter(l => l.side === "area" && GEO.selfCross(l.path)).map(l => l.id);
+      M.check = { ov, cross, out, cov:null, park, bows };
       paintPanel(); paintMap();
       if (area) setTimeout(() => { M.check.cov = GEO.coverage(area, ls_, MAP, 50); paintPanel(); paintMap(); }, 30);
     }, 120);
@@ -6794,28 +7235,73 @@ const SECT = (() => {
     lines.push(c.ov.length ? c.ov.map(o => `<li class="bad">${t("chkOv", { a:esc(lineLabel(o.a)), b:esc(lineLabel(o.b)), ha:o.ha.toFixed(1).replace(".", FRISH() ? "," : ".") })}</li>`).join("") : `<li class="good">${t("chkOk")}</li>`);
     for (const o of c.cross) lines.push(`<li class="bad">${t("chkCross", { a:esc(lineLabel(o.a)), b:esc(lineLabel(o.b)), s1:esc(((secOf((lineById(o.a) || M.edit.lines.find(l => l.id === o.a) || {}).sector) || {}).name) || ""), s2:esc(((secOf((lineById(o.b) || M.edit.lines.find(l => l.id === o.b) || {}).sector) || {}).name) || ""), ha:o.ha.toFixed(1).replace(".", FRISH() ? "," : ".") })}</li>`);
     for (const o of c.out) lines.push(`<li class="bad">${t("chkOut", { a:esc(lineLabel(o.id)), p:Math.round(o.p * 100) })}</li>`);
+    for (const id of c.park || []) lines.push(`<li class="bad">${t("warnPark", { a:esc(lineLabel(id)) })}</li>`);
+    for (const id of c.bows || []) lines.push(`<li class="bad">${t("warnCross", { a:esc(lineLabel(id)) })} <button class="btn text sm" data-hull="${esc(id)}">${t("fixHull")}</button></li>`);
     if (!areaOf(M.sector)) lines.push(`<li>${t("chkNoArea")}</li>`);
     else if (!c.cov) lines.push(`<li>${t("chkFast")}</li>`);
     else { lines.push(`<li class="${c.cov.share >= 0.95 ? "good" : ""}">${t("chkCov", { p:Math.round(c.cov.share * 100), c:fmt(Math.round(c.cov.coveredHa)), w:fmt(Math.round(c.cov.waterHa)) })}</li>`); if (c.cov.gaps.length) lines.push(`<li class="bad">${t("chkGap", { ha:fmt(Math.round(c.cov.waterHa - c.cov.coveredHa)) })}</li>`); }
+    if (M.edit){
+      const empty = M.edit.lines.filter(l => !Object.values(M.edit.assign).includes(l.id));
+      if (empty.length) lines.push(`<li class="bad">${t("chkEmpty", { n:empty.length })} ${empty.map(l => `<button class="btn text sm" data-pick="${esc(l.id)}">${esc(l.name || l.id)}</button>`).join(" ")}</li>`);
+      const free = TEAM_PEOPLE.filter(x => x.sector === M.sector && x.role === "ranger" && x.active !== false && !M.edit.assign[x.code]);
+      if (free.length) lines.push(`<li>${t("chkFree", { n:free.length })} ${free.map(r => `<button class="btn text sm" data-free="${esc(r.code)}">${esc(r.code)}</button>`).join(" ")}</li>`);
+      for (const c0 of M.moved) lines.push(`<li class="bad">${t("chkMoved", { c:esc(c0) })}</li>`);
+    }
     return `<div class="sec">${t("chkH")}</div><ul class="chk">${lines.join("")}</ul>`;
   }
   const legend = () => `<details class="more map-leg"><summary>${t("legend")}</summary><ul>
       <li><i class="lg water"></i>${t("lgWater")}</li><li><i class="lg park"></i>${t("lgPark")}</li><li><i class="lg sector"></i>${t("lgSector")}</li>
       <li><i class="lg line"></i>${t("lgLine")}</li><li><i class="lg gap"></i>${t("lgGap")}</li><li><i class="lg cam"></i>${t("lgPhoto")}</li><li><i class="lg me"></i>${t("lgMe")}</li></ul>
       <small class="note">© OpenStreetMap contributors, ODbL${SAT.on() ? ". " + t("satCredit") : ""}</small></details>`;
-  const baseHtml = () => `<div class="map-base"><div class="chips" id="mBase"><button data-v="map" class="${SAT.on() ? "" : "on"}">${t("baseMap")}</button><button data-v="sat" class="${SAT.on() ? "on" : ""}">${t("baseSat")}</button></div>${SAT.on() ? `<button class="btn text sm" id="mSatDl">${t("satDl")}</button><small class="note" id="mSatTxt">${SAT.savedAt() ? t("satSaved", { d:SAT.savedAt().slice(0, 10) }) : t("satNot")}</small>` : ""}</div>`;
+  const satNote = () => SAT.on() && !SAT.live() ? `<small class="note">${t("satOffline")}</small>` : "";
+  const baseHtml = () => `<div class="map-base"><div class="chips" id="mBase"><button data-v="map" class="${SAT.on() ? "" : "on"}">${t("baseMap")}</button><button data-v="sat" class="${SAT.on() ? "on" : ""}">${t("baseSat")}</button></div>${SAT.on() ? `<button class="btn text sm" id="mSatDl">${t("satDl")}</button><small class="note" id="mSatTxt">${SAT.savedAt() ? t("satSaved", { d:SAT.savedAt().slice(0, 10) }) : t("satNot")}</small>${satNote()}` : ""}</div>`;
   function bindBase(){
     document.querySelectorAll("#mBase [data-v]").forEach(b => b.onclick = () => { SAT.set(b.dataset.v === "sat"); paintPanel(); paintMap(); if (M.view) M.view.draw(); });
     const dl = $("#mSatDl"); if (dl) dl.onclick = async () => { dl.disabled = true; const txt = $("#mSatTxt");
       const r = await SAT.download((d, n) => { if (txt) txt.textContent = t("satProg", { d, n }); });
       if (txt) txt.textContent = r.bad ? t("satBad", { n:r.bad }) : t("satSaved", { d:SAT.savedAt().slice(0, 10) }); dl.disabled = false; };
   }
+  function extraHtml(u, canEdit, high){
+    let h = "";
+    if (M.draftOn) h += `<p class="note unsaved" id="draftNote">${t("draftUnsent")}</p><button class="btn line" id="draftSend">${t("draftSend")}</button>`;
+    if (M.conflict){
+      const mine = (M.edit && M.edit.lines || []).map(l => esc(l.name || l.id)).join(", ");
+      const theirs = (M.conflict.lines || []).map(l => esc(l.name || l.id)).join(", ");
+      h += `<div class="map-conflict" id="mapConflict"><b>${t("confH")}</b><p>${mine}</p><p>${theirs}</p><button class="btn primary" id="cfMine">${t("confMine")}</button><button class="btn line" id="cfTheirs">${t("confTheirs")}</button></div>`;
+    }
+    if (canEdit){
+      h += `<div class="sec">${t("pasteH")}</div><textarea id="pasteBox" rows="3" placeholder="${esc(t("pastePh"))}"></textarea><button class="btn line sm" id="pasteGo">${t("pasteGo")}</button>`;
+      h += `<div class="sec">${t("importH")}</div><input type="file" id="impFile" accept=".gpx,.kml,.geojson,.json,.xml" hidden><button class="btn line sm" id="impGo">${t("importGo")}</button>`;
+      if (M.importShapes){
+        h += `<p class="note">${t("importPrev", { n:M.importShapes.length })}</p>` + M.importShapes.map((s, i) => `<label class="field"><span>${esc(s.name || ("#" + (i + 1)))}</span><select data-imp="${i}"><option value="skip">${t("asSkip")}</option><option value="line"${s.role === "line" ? " selected" : ""}>${t("asLine")}</option><option value="zone"${s.role === "zone" ? " selected" : ""}>${t("asZone")}</option>${high ? `<option value="area"${s.role === "area" ? " selected" : ""}>${t("asArea")}</option>` : ""}</select></label>`).join("") + `<button class="btn primary sm" id="impKeep">${t("importKeep")}</button>`;
+      }
+      h += `<div class="sec">${t("exportH")}</div><div class="tm-row"><button class="btn line sm" id="exGj">${t("exportGj")}</button><button class="btn line sm" id="exKml">${t("exportKml")}</button></div>`;
+      const freeN = TEAM_PEOPLE.filter(x => x.sector === M.sector && x.role === "ranger" && x.active !== false && !(M.edit && M.edit.assign[x.code])).length;
+      const k0 = M.splitK || freeN || 2;
+      h += `<div class="sec">${t("splitH")}</div>`;
+      if (!areaOf(M.sector)) h += `<p class="note">${u.role === "captain" ? t("splitNeedCap") : t("splitNeed")}</p>`;
+      else {
+        h += `<label class="field"><span>${t("splitN")}</span><input type="number" id="splitN" min="1" max="20" value="${k0}"></label>
+          <label class="rv-okonly"><input type="checkbox" id="splitBirds"${M.splitBirds ? " checked" : ""}><span>${t("splitBirds")}</span></label>
+          <button class="btn line" id="splitGo">${t("splitGo")}</button>`;
+        if (M.split){
+          h += `<div class="map-split">${M.split.zones.map((z, i) => `<p><i class="sw" style="background:${COLORS[i % COLORS.length]}"></i>${t("splitHa", { ha:fmt(Math.round(z.waterHa || 0)) })} <button class="btn text sm" data-zsel="${i}">${t("editLine")}</button></p>`).join("")}</div>
+            <button class="btn line" id="splitRedo">${t("splitRedo")}</button><button class="btn primary" id="splitKeep">${t("splitKeep")}</button>`;
+        }
+      }
+      h += `<div class="sec">${t("versH")}</div><button class="btn line sm" id="versLoad">${t("versH")}</button>`;
+      if (M.history){
+        if (!M.history.length) h += `<p class="note">${t("versNone")}</p>`;
+        else h += M.history.map(v => `<div class="ln"><span class="t"><b>${t("versBy", { d:esc((v.at || "").slice(0, 16).replace("T", " ")), c:esc(v.by) })}</b><span>${fmt(v.n || (v.lines || []).length)}</span></span><button class="btn text sm" data-restore="${esc(v.id)}">${t("versRestore")}</button></div>`).join("");
+      }
+    }
+    return h;
+  }
   function paintPanel(){
     const u = me(), p = $("#mapPanel"), own = myLine(), canEdit = editable(M.sector), high = u && (u.role === "colonel" || u.role === "admin");
     let h = "";
     if (!u){ p.innerHTML = `${baseHtml()}<p class="note">${t("postTry")}</p><button class="btn line" id="mWhere">${t("whereAmI")}</button><p class="note" id="mGps"></p>${legend()}`; bindWhere(); bindBase(); return; }
     if (high) h += `<label class="field"><span>${t("secPick")}</span><select id="mSec"><option value="">${t("parkAll")}</option>${sectors().map(s => `<option value="${esc(s.id)}"${s.id === M.sector ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>`;
-    // an eco guard: his line and how to follow it
     if (own && (!canEdit || u.role === "ranger")){
       h += `<div class="card post-own"><small>${t("postH")}</small><b>${esc(own.name || own.id)}</b><span>${esc((secOf(own.sector) || {}).name || own.sector)}. ${esc(describe(own))}</span></div>
         <div class="sec">${t("howH")}</div><ol class="how">${(own.side === "area" ? ((T[LANG] && T[LANG].howZone) || T.fr.howZone) : ((T[LANG] && T[LANG].how) || T.fr.how)).map(x => `<li>${esc(x.replace("{r}", fmt(own.reach)).replace("{side}", own.fan || own.path.length === 1 ? compass(own.fan ? own.fan[0] : 0) + "–" + compass(own.fan ? own.fan[1] : 0) : sideWords(own)))}</li>`).join("")}</ol>`;
@@ -6826,7 +7312,7 @@ const SECT = (() => {
     }
     h += `<div class="map-where"><button class="btn line" id="mWhere">${t("whereAmI")}</button><p class="note" id="mGps">${M.gpsTxt || ""}</p></div>`;
     if (canEdit && M.edit){
-      const e = M.edit, rangers = TEAM_PEOPLE.filter(x => x.sector === M.sector && (x.role === "ranger" || x.code === u.code));
+      const e = M.edit, rangers = TEAM_PEOPLE.filter(x => x.sector === M.sector && (x.role === "ranger" || x.code === u.code) && x.active !== false);
       h += `<div class="sec">${t("linesH")}</div>`;
       h += `<div class="lines-list">${e.lines.map((l, i) => {
         const who = Object.keys(e.assign).filter(c => e.assign[c] === l.id);
@@ -6845,11 +7331,10 @@ const SECT = (() => {
           <div class="tm-row"><button class="btn primary sm" id="lnDone">${t("donePts")}</button><button class="btn text sm danger" id="lnDel">${t("delLine")}</button></div></div>`;
       }
       h += `<div class="ln-add"><button class="btn line sm" id="lnAdd">+ ${t("addLine")}</button><button class="btn line sm" id="lnAddPost">+ ${t("addPost")}</button><button class="btn line sm" id="lnAddZone">+ ${t("addZone")}</button></div>`;
-      const free = rangers.filter(r => r.role === "ranger" && !e.assign[r.code]).length;
-      if (free) h += `<p class="note">${t("chkFree", { n:free })}</p>`;
+      h += extraHtml(u, canEdit, high);
       h += checkHtml();
       h += `<p class="tm-err" id="lnErr"></p><button class="btn primary" id="lnSave"${M.dirty ? "" : " disabled"}>${t("saveLines")}</button>${M.dirty ? `<p class="note unsaved">${t("unsaved")}</p>` : ""}`;
-    }
+    } else if (high) h += extraHtml(u, false, high);
     if (high && M.sector){
       const a = areaOf(M.sector);
       h += `<div class="sec">${t("areaH")}</div>${M.mode === "area" ? `<p class="note">${t("areaHint")}</p><div class="tm-row"><button class="btn text sm" id="arUndo"${M.draft.length ? "" : " disabled"}>${t("undoPt")}</button><button class="btn primary sm" id="arSave"${M.draft.length >= 3 ? "" : " disabled"}>${t("areaSave")}</button></div>`
@@ -6859,70 +7344,290 @@ const SECT = (() => {
       h += `<div class="sec">${t("photosH")}</div><label class="rv-okonly"><input type="checkbox" id="mPhotos"${M.showPhotos ? " checked" : ""}><span><b>${t("photosShow")}</b><small id="mPhotosN">${M.photosTxt || ""}</small></span></label>`;
     }
     h = baseHtml() + h + legend();
-    p.innerHTML = h; bind(); bindBase();
+    p.innerHTML = h; bind(); bindBase(); paintDraw();
+  }
+  function parkCentre(){ return [(PARKBOX[0] + PARKBOX[2]) / 2, (PARKBOX[1] + PARKBOX[3]) / 2]; }
+  function gpsFail(err){
+    if (!navigator.geolocation) return t("gpsNoDev");
+    if (err && err.code === 1) return t("gpsDenied");
+    return t("gpsNo");
+  }
+  function askGps(then, field){
+    if (!navigator.geolocation){ M.gpsTxt = t("gpsNoDev"); const g = $("#mGps"); if (g) g.textContent = M.gpsTxt; M.pendMe = null; return; }
+    M.gpsTxt = t("gpsWait"); const g0 = $("#mGps"); if (g0) g0.textContent = M.gpsTxt;
+    navigator.geolocation.getCurrentPosition(pos => {
+      const p = [pos.coords.longitude, pos.coords.latitude], acc = Math.round(pos.coords.accuracy || 0), own = myLine();
+      if (field){
+        if (acc > 50){ M.gpsTxt = t("gpsBadAcc", { a:fmt(acc) }); const g = $("#mGps"); if (g) g.textContent = M.gpsTxt; M.pendMe = null; return; }
+        const dPark = GEO.dist(p, parkCentre());
+        if (dPark > 20000){ M.gpsTxt = t("gpsFarPark", { d:fmt(Math.round(dPark / 1000)) }); const g = $("#mGps"); if (g) g.textContent = M.gpsTxt; M.pendMe = null; return; }
+      }
+      M.me = { p, acc }; let s = "";
+      const dPark = GEO.dist(p, parkCentre());
+      if (dPark > 30000) s = t("gpsFar", { d:fmt(Math.round(dPark / 1000)) });
+      else if (own){ const d = own.path.length === 1 ? GEO.dist(own.path[0], p) : GEO.near(p, own).d; s = t(GEO.inStrip(p, own) ? "gpsIn" : "gpsOut", { d:fmt(Math.round(d)) }); }
+      M.gpsTxt = s + (acc ? " " + t("gpsAcc", { a:fmt(acc) }) : ""); const g = $("#mGps"); if (g) g.textContent = M.gpsTxt;
+      if (then) then(p); else if (M.pendMe){ const f = M.pendMe; M.pendMe = null; f(p); }
+      paintMap();
+    }, err => { M.gpsTxt = gpsFail(err); const g = $("#mGps"); if (g) g.textContent = M.gpsTxt; M.pendMe = null; }, { enableHighAccuracy:true, timeout:15000, maximumAge:5000 });
   }
   function bindWhere(){
-    $("#mWhere").onclick = () => {
-      if (!navigator.geolocation){ $("#mGps").textContent = t("gpsNo"); return; }
-      $("#mGps").textContent = t("gpsWait");
-      navigator.geolocation.getCurrentPosition(pos => {
-        const p = [pos.coords.longitude, pos.coords.latitude], acc = Math.round(pos.coords.accuracy || 0), own = myLine();
-        M.me = { p, acc }; let s = "";
-        const dPark = GEO.dist(p, [(PARKBOX[0] + PARKBOX[2]) / 2, (PARKBOX[1] + PARKBOX[3]) / 2]);
-        if (dPark > 30000) s = t("gpsFar", { d:fmt(Math.round(dPark / 1000)) });
-        else if (own){ const d = own.path.length === 1 ? GEO.dist(own.path[0], p) : GEO.near(p, own).d; s = t(GEO.inStrip(p, own) ? "gpsIn" : "gpsOut", { d:fmt(Math.round(d)) }); }
-        M.gpsTxt = s + (acc ? " " + t("gpsAcc", { a:fmt(acc) }) : ""); $("#mGps").textContent = M.gpsTxt;
-        if (M.pendMe){ const f = M.pendMe; M.pendMe = null; f(p); }
-        paintMap();
-      }, () => { $("#mGps").textContent = t("gpsNo"); M.pendMe = null; }, { enableHighAccuracy:true, timeout:15000, maximumAge:5000 });
-    };
+    const b = $("#mWhere"); if (!b) return;
+    b.onclick = () => askGps(null, false);
+  }
+  /* coordinates: decimal or degrees-minutes-seconds, lat-lon or lon-lat from the park range */
+  function dms1(s){
+    const m = String(s).trim().match(/^(-?\d+(?:\.\d+)?)\s*[°:\s]\s*(\d+(?:\.\d+)?)?\s*['′:\s]?\s*(\d+(?:\.\d+)?)?\s*["″]?\s*([NSEW])?$/i);
+    if (!m) return null;
+    let v = Math.abs(+m[1]) + (+m[2] || 0) / 60 + (+m[3] || 0) / 3600;
+    if (m[1][0] === "-" || /[SW]/i.test(m[4] || "")) v = -v;
+    return v;
+  }
+  function parsePair(a, b){
+    const inLat = v => v > 12 && v < 17, inLon = v => v > -18.5 && v < -11;
+    if (inLat(a) && inLon(b)) return [b, a];
+    if (inLon(a) && inLat(b)) return [a, b];
+    if (inLat(b) && !inLat(a)) return [a, b];
+    return [b, a];
+  }
+  function parseCoords(text){
+    const out = [];
+    for (const raw of String(text || "").split(/\n+/)){
+      const line = raw.trim(); if (!line) continue;
+      let a = null, b = null;
+      const dec = line.match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
+      if (dec && !/[°'"]/.test(line)){ a = +dec[1]; b = +dec[2]; }
+      else {
+        const parts = line.split(/[,;]/).map(x => x.trim()).filter(Boolean);
+        if (parts.length >= 2){ a = dms1(parts[0]); b = dms1(parts[1]); }
+      }
+      if (a == null || b == null || !Number.isFinite(a) || !Number.isFinite(b)) continue;
+      out.push(parsePair(a, b));
+    }
+    return out;
+  }
+  function xmlDoc(txt){ return new DOMParser().parseFromString(txt, "application/xml"); }
+  const xmlAll = (root, name) => [...(root.getElementsByTagName(name) || [])];
+  const xmlText = (el, name) => { const n = el.getElementsByTagName(name)[0]; return n && n.textContent || ""; };
+  function parseGpx(txt){
+    const d = xmlDoc(txt), shapes = [];
+    const ptsOf = (nodes) => [...nodes].map(n => [+n.getAttribute("lon"), +n.getAttribute("lat")]).filter(p => p.every(Number.isFinite));
+    for (const trk of xmlAll(d, "trk")){ const pts = ptsOf(trk.getElementsByTagName("trkpt")); if (pts.length) shapes.push({ name:xmlText(trk, "name") || "GPX", kind:pts.length >= 3 ? "zone" : "line", pts, role:pts.length >= 3 ? "zone" : "line" }); }
+    for (const rte of xmlAll(d, "rte")){ const pts = ptsOf(rte.getElementsByTagName("rtept")); if (pts.length) shapes.push({ name:xmlText(rte, "name") || "GPX", kind:"line", pts, role:"line" }); }
+    const w = ptsOf(d.getElementsByTagName("wpt")); if (w.length) shapes.push({ name:"points", kind:"line", pts:w, role:"line" });
+    return shapes;
+  }
+  function kmlCoords(txt){
+    return String(txt || "").trim().split(/\s+/).map(s => { const a = s.split(","); return [+a[0], +a[1]]; }).filter(p => p.every(Number.isFinite));
+  }
+  function parseKml(txt){
+    const d = xmlDoc(txt), shapes = [];
+    for (const pm of xmlAll(d, "Placemark")){
+      const name = xmlText(pm, "name") || "KML";
+      const poly = pm.getElementsByTagName("Polygon")[0];
+      const line = pm.getElementsByTagName("LineString")[0];
+      const pt = pm.getElementsByTagName("Point")[0];
+      const coordsOf = el => { const c = el && el.getElementsByTagName("coordinates")[0]; return c ? kmlCoords(c.textContent) : []; };
+      if (poly){ const pts = coordsOf(poly); if (pts.length) shapes.push({ name, kind:"zone", pts:pts.length > 1 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1] ? pts.slice(0, -1) : pts, role:"zone" }); }
+      else if (line){ const pts = coordsOf(line); if (pts.length) shapes.push({ name, kind:"line", pts, role:"line" }); }
+      else if (pt){ const pts = coordsOf(pt); if (pts.length) shapes.push({ name, kind:"line", pts, role:"line" }); }
+    }
+    return shapes;
+  }
+  function parseGj(txt){
+    let j; try { j = JSON.parse(txt); } catch(e){ return []; }
+    const feats = j.type === "FeatureCollection" ? j.features || [] : j.type === "Feature" ? [j] : [{ geometry:j, properties:{} }];
+    const shapes = [];
+    for (const f of feats){
+      const g = f.geometry || f, name = (f.properties && (f.properties.name || f.properties.id)) || "GeoJSON";
+      if (!g) continue;
+      if (g.type === "Point") shapes.push({ name, kind:"line", pts:[g.coordinates.slice(0, 2)], role:"line" });
+      else if (g.type === "LineString") shapes.push({ name, kind:"line", pts:g.coordinates.map(c => c.slice(0, 2)), role:"line" });
+      else if (g.type === "Polygon"){ let pts = (g.coordinates[0] || []).map(c => c.slice(0, 2)); if (pts.length > 1 && pts[0][0] === pts[pts.length - 1][0]) pts = pts.slice(0, -1); shapes.push({ name, kind:"zone", pts, role:"zone" }); }
+      else if (g.type === "MultiLineString") for (const line of g.coordinates) shapes.push({ name, kind:"line", pts:line.map(c => c.slice(0, 2)), role:"line" });
+      else if (g.type === "MultiPolygon") for (const poly of g.coordinates){ let pts = (poly[0] || []).map(c => c.slice(0, 2)); if (pts.length > 1 && pts[0][0] === pts[pts.length - 1][0]) pts = pts.slice(0, -1); shapes.push({ name, kind:"zone", pts, role:"zone" }); }
+    }
+    return shapes;
+  }
+  function parseImport(name, txt){
+    const n = (name || "").toLowerCase();
+    if (n.endsWith(".gpx") || /<gpx[\s>]/i.test(txt)) return parseGpx(txt);
+    if (n.endsWith(".kml") || /<kml[\s>]/i.test(txt)) return parseKml(txt);
+    return parseGj(txt);
+  }
+  function download(name, text, mime){
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type:mime })); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function sectorShapes(){
+    const lines = (M.edit && M.edit.lines) || LINES.filter(l => l.sector === M.sector);
+    const feats = [];
+    const area = areaOf(M.sector); if (area) feats.push({ type:"Feature", properties:{ name:M.sector, role:"area" }, geometry:{ type:"Polygon", coordinates:[area[0] && area[0][0] === area[area.length - 1][0] ? area : area.concat([area[0]])] } });
+    for (const l of lines){
+      if (l.side === "area"){ const ring = l.path.concat(l.path.length && (l.path[0][0] !== l.path[l.path.length - 1][0] || l.path[0][1] !== l.path[l.path.length - 1][1]) ? [l.path[0]] : []); feats.push({ type:"Feature", properties:{ id:l.id, name:l.name, role:"zone" }, geometry:{ type:"Polygon", coordinates:[ring] } }); }
+      else if (l.path.length === 1) feats.push({ type:"Feature", properties:{ id:l.id, name:l.name, role:"post" }, geometry:{ type:"Point", coordinates:l.path[0] } });
+      else feats.push({ type:"Feature", properties:{ id:l.id, name:l.name, role:"line" }, geometry:{ type:"LineString", coordinates:l.path } });
+    }
+    return feats;
+  }
+  function exportGj(){ download(`secteur-${M.sector || "parc"}.geojson`, JSON.stringify({ type:"FeatureCollection", features:sectorShapes() }), "application/geo+json"); }
+  function exportKml(){
+    const pms = sectorShapes().map(f => {
+      const n = esc(f.properties.name || f.properties.id || "");
+      if (f.geometry.type === "Point") return `<Placemark><name>${n}</name><Point><coordinates>${f.geometry.coordinates.join(",")}</coordinates></Point></Placemark>`;
+      if (f.geometry.type === "LineString") return `<Placemark><name>${n}</name><LineString><coordinates>${f.geometry.coordinates.map(c => c.join(",")).join(" ")}</coordinates></LineString></Placemark>`;
+      return `<Placemark><name>${n}</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${f.geometry.coordinates[0].map(c => c.join(",")).join(" ")}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`;
+    }).join("");
+    download(`secteur-${M.sector || "parc"}.kml`, `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>${pms}</Document></kml>`, "application/vnd.google-earth.kml+xml");
+  }
+  async function birdWeightFn(){
+    const j = await TEAM.api("GET", `/data?from=2000-01-01&to=2999-12-31&sector=${encodeURIComponent(M.sector)}`);
+    if (!j.ok) return null;
+    const ok = (j.sessions || []).filter(s => s.review === "ok" && s.photo && s.photo.lat != null);
+    if (!ok.length) return null;
+    const last = ok.map(s => s.day).sort().pop();
+    const samples = ok.filter(s => s.day === last).map(s => ({ p:[s.photo.lon, s.photo.lat], n:s.total || 0 }));
+    const area = areaOf(M.sector); if (!area) return null;
+    const keys = [...GEO.cells(GEO.bboxOf(area), p => GEO.inRing(p, area) && GEO.isWater(p, MAP), 50)];
+    const raw = p => samples.reduce((s, x) => s + (GEO.dist(p, x.p) <= 500 ? x.n : 0), 0);
+    const wts = keys.map(k => { const [i, jj] = k.split(",").map(Number); return raw(GEO.ll([(i + 0.5) * 50, (jj + 0.5) * 50])); });
+    const pos = wts.filter(x => x > 0).sort((a, b) => a - b), med = pos.length ? pos[Math.floor(pos.length / 2)] : 1;
+    const mapw = new Map(keys.map((k, i) => [k, wts[i] > 0 ? wts[i] : med]));
+    return (p, key) => mapw.has(key) ? mapw.get(key) : med;
+  }
+  async function runSplit(){
+    const area = areaOf(M.sector);
+    if (!area){ toast(me() && me().role === "captain" ? t("splitNeedCap") : t("splitNeed")); return; }
+    const k = Math.max(1, Math.min(20, +($("#splitN") && $("#splitN").value) || 1));
+    M.splitK = k; M.splitBirds = !!( $("#splitBirds") && $("#splitBirds").checked );
+    let weight = null;
+    if (M.splitBirds) weight = await birdWeightFn();
+    const r = GEO.partition(area, k, MAP, weight ? { weight } : {});
+    if (!r || !r.zones.length){ toast(t("splitFew")); return; }
+    pushHist(); M.split = r; M.splitSel = 0; M.mode = "split"; M.dirty = true;
+    paintPanel(); paintMap(); paintDraw(); beginDraw();
+  }
+  function keepSplit(){
+    if (!M.split) return;
+    pushHist();
+    const used = new Set(LINES.map(l => l.id).concat(M.edit.lines.map(l => l.id)));
+    const nid = () => { for (let i = 1; ; i++){ const id = `${M.sector}-Z${i}`; if (!used.has(id)){ used.add(id); return id; } } };
+    M.split.zones.forEach((z, i) => { M.edit.lines.push({ id:nid(), sector:M.sector, name:t("kindZone") + " " + (i + 1), path:z.ring, side:"area", reach:20, fan:null, notes:"" }); });
+    M.split = null; M.mode = "view"; M.sel = M.edit.lines.length - 1; M.dirty = true; persistDraft();
+    recheck(); paintPanel(); paintMap(); paintDraw();
+    const who = $("#lnWho"); if (who) who.focus();
+  }
+  function showDelToast(){
+    ensureChrome();
+    $("#mapUndoTxt").textContent = t("lineGone"); $("#mapUndoGo").textContent = t("drawCancel");
+    $("#mapUndo").hidden = false;
+    clearTimeout(showDelToast._t); showDelToast._t = setTimeout(() => { $("#mapUndo").hidden = true; DEL = null; }, 8000);
+  }
+  function payloadLines(){
+    return M.edit.lines.map(l => ({ id:l.id, name:l.name, path:l.path, side:l.side, reach:l.side === "area" ? 20 : l.reach, fan:l.fan && !(l.fan[0] === 0 && l.fan[1] === 360) ? l.fan : null, notes:l.notes }));
   }
   function bind(){
     const on = (s, ev, f) => { const x = $(s); if (x) x[ev] = f; };
     bindWhere();
     on("#mSec", "onchange", e => { M.sector = e.target.value; startEdit(); recheck(); paintPanel(); paintMap(true); });
-    document.querySelectorAll("#mapPanel [data-edit], #mapPanel .ln").forEach(b => b.onclick = ev => { ev.stopPropagation(); const i = +(b.dataset.edit ?? b.dataset.i); M.sel = M.sel === i && !b.dataset.edit ? -1 : i; M.mode = M.sel >= 0 ? "draw" : "view"; paintPanel(); paintMap(); });
+    document.querySelectorAll("#mapPanel [data-edit], #mapPanel .ln").forEach(b => b.onclick = ev => { ev.stopPropagation(); const i = +(b.dataset.edit ?? b.dataset.i); if (Number.isNaN(i)) return; M.sel = M.sel === i && !b.dataset.edit ? -1 : i; M.mode = M.sel >= 0 ? "draw" : "view"; if (M.mode === "draw") beginDraw(); paintPanel(); paintMap(); paintDraw(); });
     const newId = pre => { const used = new Set(LINES.map(l => l.id).concat(M.edit.lines.map(l => l.id))); for (let i = 1; ; i++){ const id = `${M.sector}-${pre}${i}`; if (!used.has(id)) return id; } };
-    on("#lnAdd", "onclick", () => { M.edit.lines.push({ id:newId("L"), sector:M.sector, name:"", path:[], side:"both", reach:200, fan:null, notes:"" }); M.sel = M.edit.lines.length - 1; M.mode = "draw"; M.dirty = true; paintPanel(); paintMap(); });
-    on("#lnAddZone", "onclick", () => { M.edit.lines.push({ id:newId("Z"), sector:M.sector, name:"", path:[], side:"area", reach:0, fan:null, notes:"" }); M.sel = M.edit.lines.length - 1; M.mode = "draw"; M.dirty = true; paintPanel(); paintMap(); });
-    on("#lnAddPost", "onclick", () => { M.edit.lines.push({ id:newId("P"), sector:M.sector, name:"", path:[], side:"both", reach:500, fan:[0, 360], notes:"" }); M.sel = M.edit.lines.length - 1; M.mode = "draw"; M.dirty = true; paintPanel(); paintMap(); });
+    const addNew = (pre, extra) => { pushHist(); M.edit.lines.push(Object.assign({ id:newId(pre), sector:M.sector, name:"", path:[], side:"both", reach:200, fan:null, notes:"" }, extra)); M.sel = M.edit.lines.length - 1; M.mode = "draw"; M.dirty = true; persistDraft(); paintPanel(); paintMap(); beginDraw(); };
+    on("#lnAdd", "onclick", () => addNew("L", {}));
+    on("#lnAddZone", "onclick", () => addNew("Z", { side:"area", reach:20 }));
+    on("#lnAddPost", "onclick", () => addNew("P", { reach:500, fan:[0, 360] }));
     const L_ = () => M.edit.lines[M.sel];
-    on("#lnName", "oninput", e => { L_().name = e.target.value; M.dirty = true; $("#lnSave").disabled = false; });
+    on("#lnName", "oninput", e => { L_().name = e.target.value; M.dirty = true; persistDraft(); $("#lnSave").disabled = false; });
     on("#lnName", "onchange", () => paintPanel());
-    on("#lnUndo", "onclick", () => { L_().path.pop(); M.dirty = true; recheck(); paintPanel(); paintMap(); });
-    on("#lnMe", "onclick", () => { M.pendMe = p => onTap(p); $("#mWhere").click(); });
-    on("#lnReach", "oninput", e => { L_().reach = +e.target.value; $("#lnReachV").textContent = fmt(+e.target.value) + " m"; M.dirty = true; paintMap(); recheck(); });
-    on("#lnF0", "onchange", e => { L_().fan[0] = +e.target.value; M.dirty = true; paintMap(); recheck(); });
-    on("#lnF1", "onchange", e => { const v = +e.target.value; L_().fan[1] = v === 360 ? L_().fan[0] + 360 : v; if (v === 360) L_().fan = [0, 360]; M.dirty = true; paintMap(); recheck(); });
-    document.querySelectorAll("#lnSide [data-v]").forEach(b => b.onclick = () => { L_().side = b.dataset.v; M.dirty = true; paintPanel(); paintMap(); recheck(); });
-    on("#lnWho", "onchange", e => { const l = L_(); for (const c in M.edit.assign) if (M.edit.assign[c] === l.id) delete M.edit.assign[c]; if (e.target.value) M.edit.assign[e.target.value] = l.id; M.dirty = true; paintPanel(); });
-    on("#lnDone", "onclick", () => { const l = L_(); if (l && l.side === "area" && l.path.length < 3){ toast(t("zoneNeed")); return; } M.sel = -1; M.mode = "view"; paintPanel(); paintMap(); });
-    on("#lnDel", "onclick", () => { const l = L_(); M.edit.lines.splice(M.sel, 1); for (const c in M.edit.assign) if (M.edit.assign[c] === l.id) delete M.edit.assign[c]; M.sel = -1; M.mode = "view"; M.dirty = true; recheck(); paintPanel(); paintMap(); });
+    on("#lnUndo", "onclick", popPt);
+    on("#lnMe", "onclick", () => { M.pendMe = p => onTap(p); askGps(p => onTap(p), true); });
+    on("#lnReach", "oninput", e => { L_().reach = +e.target.value; $("#lnReachV").textContent = fmt(+e.target.value) + " m"; M.dirty = true; persistDraft(); paintMap(); recheck(); });
+    on("#lnF0", "onchange", e => { pushHist(); L_().fan[0] = +e.target.value; M.dirty = true; persistDraft(); paintMap(); recheck(); });
+    on("#lnF1", "onchange", e => { pushHist(); const v = +e.target.value; L_().fan[1] = v === 360 ? L_().fan[0] + 360 : v; if (v === 360) L_().fan = [0, 360]; M.dirty = true; persistDraft(); paintMap(); recheck(); });
+    document.querySelectorAll("#lnSide [data-v]").forEach(b => b.onclick = () => { pushHist(); L_().side = b.dataset.v; M.dirty = true; persistDraft(); paintPanel(); paintMap(); recheck(); });
+    on("#lnWho", "onchange", e => { pushHist(); const l = L_(); for (const c in M.edit.assign) if (M.edit.assign[c] === l.id) delete M.edit.assign[c]; if (e.target.value){ for (const c in M.edit.assign) if (c === e.target.value) delete M.edit.assign[c]; M.edit.assign[e.target.value] = l.id; } M.dirty = true; persistDraft(); paintPanel(); });
+    on("#lnDone", "onclick", finishDraw);
+    on("#lnDel", "onclick", () => { const snap = snapState(); pushHist(); const l = L_(); M.edit.lines.splice(M.sel, 1); for (const c in M.edit.assign) if (M.edit.assign[c] === l.id) delete M.edit.assign[c]; M.sel = -1; M.mode = "view"; M.dirty = true; persistDraft(); DEL = snap; recheck(); paintPanel(); paintMap(); paintDraw(); showDelToast(); });
     on("#lnSave", "onclick", saveLines);
-    on("#arDraw", "onclick", () => { M.mode = "area"; M.draft = []; M.sel = -1; paintPanel(); paintMap(); });
-    on("#arUndo", "onclick", () => { M.draft.pop(); paintPanel(); paintMap(); });
+    on("#draftSend", "onclick", saveLines);
+    on("#arDraw", "onclick", () => { pushHist(); M.mode = "area"; M.draft = []; M.sel = -1; paintPanel(); paintMap(); beginDraw(); });
+    on("#arUndo", "onclick", popPt);
     on("#arSave", "onclick", async () => {
       const ring = M.draft.concat([M.draft[0]]), j = await TEAM.api("POST", "/sectors/geo", { id:M.sector, area:ring });
       if (!j.ok) return toast(j.error || "error");
-      TEAM.setSectors(j.sectors.filter(s => s.active)); M.mode = "view"; M.draft = []; toast(t("areaSaved")); recheck(); paintPanel(); paintMap(true);
+      TEAM.setSectors(j.sectors.filter(s => s.active)); M.mode = "view"; M.draft = []; toast(t("areaSaved")); recheck(); paintPanel(); paintMap(true); paintDraw();
     });
     on("#mPhotos", "onchange", async e => { M.showPhotos = e.target.checked; if (M.showPhotos) await loadPhotos(); paintPanel(); paintMap(); });
+    on("#pasteGo", "onclick", () => {
+      const pts = parseCoords($("#pasteBox") && $("#pasteBox").value);
+      if (!pts.length){ toast(t("pasteBad")); return; }
+      if (M.mode !== "draw" && M.mode !== "area"){ toast(t("drawBanner", { n:0 })); return; }
+      pushHist();
+      if (M.mode === "area") M.draft = M.draft.concat(pts);
+      else { const l = L_(); if (l.fan) l.path = [pts[0]]; else l.path = l.path.concat(pts); }
+      M.dirty = true; persistDraft(); recheck(); paintPanel(); paintMap(); paintDraw();
+    });
+    on("#impGo", "onclick", () => $("#impFile") && $("#impFile").click());
+    on("#impFile", "onchange", async e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const txt = await f.text(), shapes = parseImport(f.name, txt);
+      if (!shapes.length){ toast(t("importNone")); return; }
+      M.importShapes = shapes; paintPanel();
+    });
+    document.querySelectorAll("[data-imp]").forEach(s => s.onchange = () => { M.importShapes[+s.dataset.imp].role = s.value; });
+    on("#impKeep", "onclick", async () => {
+      if (!M.importShapes) return;
+      pushHist();
+      const newId2 = pre => { const used = new Set(LINES.map(l => l.id).concat(M.edit.lines.map(l => l.id))); for (let i = 1; ; i++){ const id = `${M.sector}-${pre}${i}`; if (!used.has(id)) return id; } };
+      for (const s of M.importShapes){
+        if (s.role === "skip" || !s.role) continue;
+        if (s.role === "area" && (me().role === "colonel" || me().role === "admin")){
+          const ring = s.pts.concat([s.pts[0]]); const j = await TEAM.api("POST", "/sectors/geo", { id:M.sector, area:ring });
+          if (j.ok) TEAM.setSectors(j.sectors.filter(x => x.active));
+        } else if (s.role === "zone") M.edit.lines.push({ id:newId2("Z"), sector:M.sector, name:s.name || "", path:s.pts, side:"area", reach:20, fan:null, notes:"" });
+        else M.edit.lines.push({ id:newId2("L"), sector:M.sector, name:s.name || "", path:s.pts, side:"both", reach:200, fan:s.pts.length === 1 ? [0, 360] : null, notes:"" });
+      }
+      M.importShapes = null; M.dirty = true; persistDraft(); recheck(); paintPanel(); paintMap();
+    });
+    on("#exGj", "onclick", exportGj); on("#exKml", "onclick", exportKml);
+    on("#splitGo", "onclick", runSplit); on("#splitRedo", "onclick", runSplit); on("#splitKeep", "onclick", keepSplit);
+    document.querySelectorAll("[data-zsel]").forEach(b => b.onclick = () => { M.splitSel = +b.dataset.zsel; M.mode = "split"; paintMap(); paintDraw(); });
+    document.querySelectorAll("[data-hull]").forEach(b => b.onclick = () => { const l = M.edit.lines.find(x => x.id === b.dataset.hull); if (!l) return; pushHist(); l.path = GEO.hull(l.path); M.dirty = true; persistDraft(); recheck(); paintPanel(); paintMap(); });
+    document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { const i = M.edit.lines.findIndex(x => x.id === b.dataset.pick); if (i >= 0){ M.sel = i; M.mode = "draw"; paintPanel(); paintMap(); beginDraw(); } });
+    document.querySelectorAll("[data-free]").forEach(b => b.onclick = () => { const empty = M.edit.lines.find(l => !Object.values(M.edit.assign).includes(l.id)); if (empty){ pushHist(); M.edit.assign[b.dataset.free] = empty.id; M.dirty = true; persistDraft(); paintPanel(); } });
+    on("#versLoad", "onclick", async () => { const j = await TEAM.api("GET", "/lines/history?sector=" + encodeURIComponent(M.sector)); M.history = j.ok ? (j.history || []) : []; paintPanel(); });
+    document.querySelectorAll("[data-restore]").forEach(b => b.onclick = async () => {
+      const j = await TEAM.api("POST", "/lines/restore", { id:b.dataset.restore, sector:M.sector, version:M.version });
+      if (j.status === 409 || j.error === "lines changed"){ M.conflict = j; paintPanel(); return; }
+      if (!j.ok){ toast(j.error || "error"); return; }
+      try { localStorage.removeItem(draftKey(M.sector)); } catch(e){}
+      await load(); startEdit(); recheck(); paintPanel(); paintMap();
+    });
+    on("#cfMine", "onclick", async () => { M.version = M.conflict.version; M.conflict = null; await saveLines(); });
+    on("#cfTheirs", "onclick", async () => { try { localStorage.removeItem(draftKey(M.sector)); } catch(e){} M.conflict = null; M.dirty = false; await load(); startEdit(); recheck(); paintPanel(); paintMap(); });
   }
   async function saveLines(){
-    const e = M.edit, bad = e.lines.find(l => !l.path.length);
-    if (bad){ $("#lnErr").textContent = `${lineLabel(bad.id)} : ${t("drawHint")}`; return; }
-    $("#lnSave").disabled = true;
-    const j = await TEAM.api("POST", "/lines", { sector:M.sector, lines:e.lines.map(l => ({ id:l.id, name:l.name, path:l.path, side:l.side, reach:l.reach, fan:l.fan && !(l.fan[0] === 0 && l.fan[1] === 360) ? l.fan : null, notes:l.notes })) });
-    if (!j.ok){ $("#lnErr").textContent = j.error || "error"; $("#lnSave").disabled = false; return; }
-    // assignments that changed, one call each (the server checks each person and line)
+    const e = M.edit, bad = e.lines.find(l => !shapeOk(l));
+    if (bad){ $("#lnErr").textContent = `${lineLabel(bad.id)} : ${t("needPts")}`; return; }
+    persistDraft();
+    if (navigator.onLine === false){ M.draftOn = true; paintPanel(); toast(t("draftUnsent")); return; }
+    const saveBtn = $("#lnSave"); if (saveBtn) saveBtn.disabled = true;
+    const j = await TEAM.api("POST", "/lines", { sector:M.sector, lines:payloadLines(), version:M.version });
+    if (j.status === 409 || j.error === "lines changed"){ M.conflict = j; paintPanel(); return; }
+    if (!j.ok){ if (j.error === "network"){ M.draftOn = true; paintPanel(); toast(t("draftUnsent")); return; } $("#lnErr") && ($("#lnErr").textContent = j.error || "error"); if (saveBtn) saveBtn.disabled = false; return; }
     const before = ASSIGN, after = e.assign, codes = new Set([...Object.keys(before), ...Object.keys(after)]);
     for (const c of codes){
       const b = before[c] || "", a = after[c] || "";
       if (a === b || !TEAM_PEOPLE.some(p => p.code === c && p.sector === M.sector)) continue;
-      const r = await TEAM.api("POST", "/assign", { code:c, line:a }); if (!r.ok){ $("#lnErr").textContent = `${c} : ${r.error}`; }
+      const r = await TEAM.api("POST", "/assign", { code:c, line:a }); if (!r.ok){ $("#lnErr") && ($("#lnErr").textContent = `${c} : ${r.error}`); }
     }
-    await load(); startEdit(); recheck(); toast(t("savedLines")); paintPanel(); paintMap();
+    try { localStorage.removeItem(draftKey(M.sector)); } catch(err){}
+    M.dirty = false; M.draftOn = false; M.conflict = null;
+    await load(); startEdit(); recheck(); toast(t("savedLines")); paintPanel(); paintMap(); paintDraw();
   }
+  addEventListener("online", () => { if (M.draftOn && SCREEN === "map") saveLines(); });
+  addEventListener("pointerup", () => { if (dragArmed){ dragArmed = false; persistDraft(); recheck(); paintPanel(); paintDraw(); } });
+
 
   /* ---------- photos of the day on the map, and the checks used on the captain's screen ---------- */
   function photoCheck(s){
@@ -6980,7 +7685,7 @@ const SECT = (() => {
   const _renderHome = renderHome; renderHome = function(){ _renderHome(); paintPost(); };
   const _setLang = setLang; setLang = function(l){ _setLang(l); paintPost(); if (SCREEN === "map") render(); };
   addEventListener("resize", () => { if (SCREEN === "map" && M.view) M.view.draw(); });
-  async function loadPeople(){ const u = me(); if (!u || u.role === "ranger") return; const j = await TEAM.api("GET", "/people"); if (j.ok) TEAM_PEOPLE = j.people; if (SCREEN === "map") paintPanel(); paintPost(); }
+  async function loadPeople(){ const u = me(); if (!u || u.role === "ranger") return; const j = await TEAM.api("GET", "/people"); if (j.ok) TEAM_PEOPLE = j.people; if (M.edit) reconcileAssign(); if (SCREEN === "map") paintPanel(); paintPost(); }
   function afterSignIn(){ load(); }
   if (me()) afterSignIn();
   paintPost();

@@ -61,6 +61,8 @@ export default {
         case "POST /sectors/geo": return sectorGeo(me, await body(req), env);
         case "GET /lines": return linesList(me, env);
         case "POST /lines": return linesSave(me, await body(req), env);
+        case "GET /lines/history": return linesHistory(me, url, env);
+        case "POST /lines/restore": return linesRestore(me, await body(req), env);
         case "POST /assign": return assign(me, await body(req), env);
         case "GET /people": return people(me, env);
         case "POST /people/create": return peopleCreate(me, await body(req), env);
@@ -118,10 +120,11 @@ async function ensureSchema(env) {
   const s = await cols("sessions"), r = await cols("records"), sec = await cols("sectors"), q = [];
   if (!u.has("line")) q.push("ALTER TABLE users ADD COLUMN line TEXT NOT NULL DEFAULT ''");
   if (!sec.has("geo")) q.push("ALTER TABLE sectors ADD COLUMN geo TEXT NOT NULL DEFAULT ''");
+  if (!sec.has("lines_ver")) q.push("ALTER TABLE sectors ADD COLUMN lines_ver INTEGER NOT NULL DEFAULT 0");
   for (const c of ["review", "review_by", "review_at", "review_reason", "review_note"]) if (!s.has(c)) q.push(`ALTER TABLE sessions ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`);
   if (!r.has("excluded")) q.push("ALTER TABLE records ADD COLUMN excluded INTEGER NOT NULL DEFAULT 0");
   if (!r.has("excluded_by")) q.push("ALTER TABLE records ADD COLUMN excluded_by TEXT NOT NULL DEFAULT ''");
-  q.push(LINES_SQL, EVENTS_SQL, EVENTS_AT, EVENTS_SEC, EVENTS_TO, SUBS_SQL, SUBS_AT, USAGE_SQL, USAGE_CODE);
+  q.push(LINES_SQL, LINES_HIST_SQL, LINES_HIST_SEC, EVENTS_SQL, EVENTS_AT, EVENTS_SEC, EVENTS_TO, SUBS_SQL, SUBS_AT, USAGE_SQL, USAGE_CODE);
   for (const x of q) await env.DB.prepare(x).run();
   SCHEMA_OK = true;
 }
@@ -129,6 +132,10 @@ const LINES_SQL = `CREATE TABLE IF NOT EXISTS lines (
   id TEXT PRIMARY KEY, sector TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', path TEXT NOT NULL DEFAULT '[]',
   side TEXT NOT NULL DEFAULT 'both', reach INTEGER NOT NULL DEFAULT 200, fan TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '',
   active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0, updated_by TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT '')`;
+const LINES_HIST_SQL = `CREATE TABLE IF NOT EXISTS lines_history (
+  id TEXT PRIMARY KEY, sector TEXT NOT NULL, at TEXT NOT NULL, by TEXT NOT NULL,
+  version INTEGER NOT NULL, lines TEXT NOT NULL DEFAULT '[]')`;
+const LINES_HIST_SEC = `CREATE INDEX IF NOT EXISTS lines_history_sec ON lines_history(sector, at)`;
 const EVENTS_SQL = `CREATE TABLE IF NOT EXISTS events (
   id TEXT PRIMARY KEY, at TEXT NOT NULL, sector TEXT NOT NULL DEFAULT '', code_from TEXT NOT NULL DEFAULT '',
   code_to TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL, ref TEXT NOT NULL DEFAULT '', data TEXT NOT NULL DEFAULT '{}')`;
@@ -421,46 +428,93 @@ async function sectorGeo(me, d, env) {
   await log(env, me.code, "sector area", id, area ? `${area.length} points` : "removed");
   return sectorsList(env);
 }
+async function sectorLines(env, sector) {
+  const l = await env.DB.prepare("SELECT id, sector, name, path, side, reach, fan, notes, updated_by, updated_at FROM lines WHERE active = 1 AND sector = ? ORDER BY sort, id").bind(sector).all();
+  return (l.results || []).map(x => ({ ...x, path: JSON.parse(x.path || "[]"), fan: x.fan ? JSON.parse(x.fan) : null }));
+}
+async function sectorVer(env, sector) {
+  const r = await env.DB.prepare("SELECT lines_ver FROM sectors WHERE id = ?").bind(sector).first();
+  return r && r.lines_ver ? r.lines_ver : 0;
+}
 async function linesList(me, env) {
   const l = await env.DB.prepare("SELECT id, sector, name, path, side, reach, fan, notes, updated_by, updated_at FROM lines WHERE active = 1 ORDER BY sector, sort, id").all();
   const s = scope(me);
   const a = await env.DB.prepare(`SELECT code, line FROM users WHERE line <> '' AND active = 1 AND ${s.sql}`).bind(...s.args).all();
+  const vers = await env.DB.prepare("SELECT id, lines_ver FROM sectors").all();
+  const versions = Object.fromEntries((vers.results || []).map(x => [x.id, x.lines_ver || 0]));
   return out({ ok: true, lines: l.results.map(x => ({ ...x, path: JSON.parse(x.path || "[]"), fan: x.fan ? JSON.parse(x.fan) : null })),
-    assign: Object.fromEntries(a.results.map(x => [x.code, x.line])) });
+    assign: Object.fromEntries(a.results.map(x => [x.code, x.line])), versions,
+    version: me.role === "captain" ? (versions[me.sector] || 0) : undefined });
+}
+function cleanLines(list) {
+  if (!Array.isArray(list) || list.length > 60) return { error: "bad list" };
+  const clean = [];
+  for (const x of list) {
+    const id = String(x.id || "").trim().toUpperCase(), path = x.path;
+    if (!/^[A-Z0-9-]{1,16}$/.test(id)) return { error: "bad line id" };
+    if (!Array.isArray(path) || !path.length || path.length > 400 || !path.every(okLonLat)) return { error: "bad path" };
+    const side = ["both", "left", "right", "area"].includes(x.side) ? x.side : "both";
+    if (side === "area" && path.length < 3) return { error: "a zone needs at least 3 points" };
+    const fan = Array.isArray(x.fan) && x.fan.length === 2 && x.fan.every(v => Number.isFinite(v) && v >= 0 && v <= 360) ? x.fan.map(v => Math.round(v)) : null;
+    if (side !== "area" && !fan && path.length < 2) return { error: "a path needs at least 2 points" };
+    const reach = Math.round(Number(x.reach)); if (!(reach >= 20 && reach <= 3000) && side !== "area") return { error: "bad reach" };
+    clean.push({ id, name: String(x.name || "").trim().slice(0, 60), path: path.map(p => [r5(p[0]), r5(p[1])]), side, reach: side === "area" ? (reach >= 20 ? reach : 20) : reach, fan, notes: String(x.notes || "").slice(0, 300) });
+  }
+  if (new Set(clean.map(x => x.id)).size !== clean.length) return { error: "two lines have the same id" };
+  return { clean };
+}
+async function writeLines(me, env, sector, clean, expectVer) {
+  const cur = await sectorVer(env, sector);
+  if (expectVer != null && Number(expectVer) !== cur) {
+    const s = scope(me);
+    const a = await env.DB.prepare(`SELECT code, line FROM users WHERE line <> '' AND active = 1 AND ${s.sql}`).bind(...s.args).all();
+    return out({ ok: false, error: "lines changed", lines: await sectorLines(env, sector), version: cur,
+      assign: Object.fromEntries((a.results || []).map(x => [x.code, x.line])) }, 409);
+  }
+  if (clean.length) {
+    const other = await env.DB.prepare(`SELECT id FROM lines WHERE sector <> ? AND id IN (${clean.map(() => "?").join(",")})`).bind(sector, ...clean.map(x => x.id)).first();
+    if (other) return fail("this line id belongs to another sector", 409);
+  }
+  const prev = await sectorLines(env, sector), t = iso();
+  const stmts = [
+    env.DB.prepare("INSERT INTO lines_history (id, sector, at, by, version, lines) VALUES (?,?,?,?,?,?)")
+      .bind(randHex(8), sector, t, me.code, cur, JSON.stringify(prev.map(x => ({ id: x.id, name: x.name, path: x.path, side: x.side, reach: x.reach, fan: x.fan, notes: x.notes })))),
+    env.DB.prepare("UPDATE lines SET active = 0 WHERE sector = ?").bind(sector)
+  ];
+  clean.forEach((x, i) => stmts.push(env.DB.prepare(`INSERT INTO lines (id, sector, name, path, side, reach, fan, notes, active, sort, updated_by, updated_at) VALUES (?,?,?,?,?,?,?,?,1,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET sector = excluded.sector, name = excluded.name, path = excluded.path, side = excluded.side, reach = excluded.reach, fan = excluded.fan,
+      notes = excluded.notes, active = 1, sort = excluded.sort, updated_by = excluded.updated_by, updated_at = excluded.updated_at`)
+    .bind(x.id, sector, x.name, JSON.stringify(x.path), x.side, x.reach, x.fan ? JSON.stringify(x.fan) : "", x.notes, i + 1, me.code, t)));
+  stmts.push(env.DB.prepare("UPDATE users SET line = '' WHERE sector = ? AND line <> '' AND line NOT IN (SELECT id FROM lines WHERE active = 1)").bind(sector));
+  stmts.push(env.DB.prepare("UPDATE sectors SET lines_ver = ? WHERE id = ?").bind(cur + 1, sector));
+  stmts.push(evStmt(env, t, sector, me.code, "", "line", sector, { n: clean.length, ids: clean.map(x => x.id) }));
+  await env.DB.batch(stmts);
+  await log(env, me.code, "lines", sector, clean.map(x => x.id).join(","));
+  return linesList(me, env);
 }
 async function linesSave(me, d, env) {
   if (RANK[me.role] < RANK.captain) return fail("not allowed", 403);
   const sector = me.role === "captain" ? me.sector : String(d && d.sector || "").trim().toUpperCase();
   if (!(await sectorExists(env, sector))) return fail("choose a sector");
-  const list = d && d.lines;
-  if (!Array.isArray(list) || list.length > 60) return fail("bad list");
-  const clean = [];
-  for (const x of list) {
-    const id = String(x.id || "").trim().toUpperCase(), path = x.path;
-    if (!/^[A-Z0-9-]{1,16}$/.test(id)) return fail("bad line id");
-    if (!Array.isArray(path) || !path.length || path.length > 200 || !path.every(okLonLat)) return fail("bad path");
-    const side = ["both", "left", "right", "area"].includes(x.side) ? x.side : "both";
-    if (side === "area" && path.length < 3) return fail("a zone needs at least 3 points");
-    const reach = Math.round(Number(x.reach)); if (!(reach >= 20 && reach <= 3000)) return fail("bad reach");
-    const fan = Array.isArray(x.fan) && x.fan.length === 2 && x.fan.every(v => Number.isFinite(v) && v >= 0 && v <= 360) ? x.fan.map(v => Math.round(v)) : null;
-    clean.push({ id, name: String(x.name || "").trim().slice(0, 60), path: path.map(p => [r5(p[0]), r5(p[1])]), side, reach, fan, notes: String(x.notes || "").slice(0, 300) });
-  }
-  if (new Set(clean.map(x => x.id)).size !== clean.length) return fail("two lines have the same id");
-  if (clean.length) {
-    const other = await env.DB.prepare(`SELECT id FROM lines WHERE sector <> ? AND id IN (${clean.map(() => "?").join(",")})`).bind(sector, ...clean.map(x => x.id)).first();
-    if (other) return fail("this line id belongs to another sector", 409);
-  }
-  const t = iso(), stmts = [env.DB.prepare("UPDATE lines SET active = 0 WHERE sector = ?").bind(sector)];
-  clean.forEach((x, i) => stmts.push(env.DB.prepare(`INSERT INTO lines (id, sector, name, path, side, reach, fan, notes, active, sort, updated_by, updated_at) VALUES (?,?,?,?,?,?,?,?,1,?,?,?)
-      ON CONFLICT(id) DO UPDATE SET sector = excluded.sector, name = excluded.name, path = excluded.path, side = excluded.side, reach = excluded.reach, fan = excluded.fan,
-      notes = excluded.notes, active = 1, sort = excluded.sort, updated_by = excluded.updated_by, updated_at = excluded.updated_at`)
-    .bind(x.id, sector, x.name, JSON.stringify(x.path), x.side, x.reach, x.fan ? JSON.stringify(x.fan) : "", x.notes, i + 1, me.code, t)));
-  // an eco guard whose line was removed no longer follows a line
-  stmts.push(env.DB.prepare("UPDATE users SET line = '' WHERE sector = ? AND line <> '' AND line NOT IN (SELECT id FROM lines WHERE active = 1)").bind(sector));
-  stmts.push(evStmt(env, t, sector, me.code, "", "line", sector, { n: clean.length, ids: clean.map(x => x.id) }));
-  await env.DB.batch(stmts);
-  await log(env, me.code, "lines", sector, clean.map(x => x.id).join(","));
-  return linesList(me, env);
+  const got = cleanLines(d && d.lines); if (got.error) return fail(got.error);
+  return writeLines(me, env, sector, got.clean, d && d.version != null ? d.version : null);
+}
+async function linesHistory(me, url, env) {
+  if (RANK[me.role] < RANK.captain) return fail("not allowed", 403);
+  const sector = me.role === "captain" ? me.sector : String(url.searchParams.get("sector") || "").trim().toUpperCase();
+  if (!(await sectorExists(env, sector))) return fail("choose a sector");
+  const r = await env.DB.prepare("SELECT id, sector, at, by, version, lines FROM lines_history WHERE sector = ? ORDER BY at DESC LIMIT 40").bind(sector).all();
+  return out({ ok: true, sector, version: await sectorVer(env, sector),
+    history: (r.results || []).map(x => ({ id: x.id, sector: x.sector, at: x.at, by: x.by, version: x.version, n: JSON.parse(x.lines || "[]").length, lines: JSON.parse(x.lines || "[]") })) });
+}
+async function linesRestore(me, d, env) {
+  if (RANK[me.role] < RANK.captain) return fail("not allowed", 403);
+  const sector = me.role === "captain" ? me.sector : String(d && d.sector || "").trim().toUpperCase();
+  if (!(await sectorExists(env, sector))) return fail("choose a sector");
+  const row = await env.DB.prepare("SELECT id, sector, lines FROM lines_history WHERE id = ?").bind(String(d && d.id || "")).first();
+  if (!row || row.sector !== sector) return fail("not found", 404);
+  const got = cleanLines(JSON.parse(row.lines || "[]")); if (got.error) return fail(got.error);
+  return writeLines(me, env, sector, got.clean, d && d.version != null ? d.version : null);
 }
 async function assign(me, d, env) {
   const code = String(d && d.code || "").trim().toUpperCase(), line = String(d && d.line || "").trim().toUpperCase(), u = await user(env, code);
@@ -531,7 +585,10 @@ async function peopleActive(me, d, env) {
   if (u.code === me.code) return fail("you cannot disable yourself");
   if (!canManage(me, u, "active")) return fail("not allowed", 403);
   const stmts = [env.DB.prepare("UPDATE users SET active = ?, updated_at = ? WHERE code = ?").bind(on ? 1 : 0, iso(), code)];
-  if (!on) stmts.push(env.DB.prepare("DELETE FROM tokens WHERE code = ?").bind(code));
+  if (!on) {
+    stmts.push(env.DB.prepare("DELETE FROM tokens WHERE code = ?").bind(code));
+    stmts.push(env.DB.prepare("UPDATE users SET line = '' WHERE code = ?").bind(code));
+  }
   await env.DB.batch(stmts);
   await log(env, me.code, on ? "enable" : "disable", code);
   return out({ ok: true });

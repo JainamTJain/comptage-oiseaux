@@ -1056,8 +1056,8 @@ const TEAM = (() => {
       return { ok:true, code, temporary_passcode:"482917", status:200 };
     }
     if (p === "/people/reset") return { ok:true, code:body.code, temporary_passcode:"391746", status:200 };
-    if (p === "/people/active"){ const x = d.people.find(z => z.code === body.code); if (x) x.active = !!body.active; return { ok:true, status:200 }; }
-    if (p === "/people/move"){ const x = d.people.find(z => z.code === body.code); if (x) x.sector = body.sector; return { ok:true, status:200 }; }
+    if (p === "/people/active"){ const x = d.people.find(z => z.code === body.code); if (x){ x.active = !!body.active; if (!x.active) delete d.assign[x.code]; } return { ok:true, status:200 }; }
+    if (p === "/people/move"){ const x = d.people.find(z => z.code === body.code); if (x){ x.sector = body.sector; delete d.assign[x.code]; } return { ok:true, status:200 }; }
     if (p === "/team"){
       const people = {};
       for (const s of demoScope(d.sessions, "s").filter(inDay)){
@@ -1079,8 +1079,39 @@ const TEAM = (() => {
     if (p === "/records/exclude"){ const r = d.records.find(x => x.id === body.id); if (r) r.excluded = !!body.excluded; return { ok:true, status:200 }; }
     if (p === "/storage") return { ok:true, used_bytes:d.storage.used_bytes, limit_bytes:d.storage.limit_bytes, pruned_photos:d.storage.pruned_photos, sessions:d.sessions.length, status:200 };
     if (p === "/audit") return { ok:true, audit:d.audit, status:200 };
-    if (p === "/lines" && method === "GET"){ const a = {}; for (const c in d.assign){ const x = d.people.find(z => z.code === c); if (u.role === "admin" || u.role === "colonel" || (u.role === "captain" && x && x.sector === u.sector) || c === u.code) a[c] = d.assign[c]; } return { ok:true, lines:JSON.parse(JSON.stringify(d.lines)), assign:a, status:200 }; }
-    if (p === "/lines" && method === "POST"){ const sec = u.role === "captain" ? u.sector : body.sector; d.lines = d.lines.filter(l => l.sector !== sec).concat((body.lines || []).map(l => Object.assign({}, l, { sector:sec }))); return demoApi("GET", "/lines"); }
+    if (p === "/lines" && method === "GET"){
+      const a = {}; for (const c in d.assign){ const x = d.people.find(z => z.code === c); if (u.role === "admin" || u.role === "colonel" || (u.role === "captain" && x && x.sector === u.sector) || c === u.code) a[c] = d.assign[c]; }
+      if (!d.linesVer) d.linesVer = {};
+      const versions = Object.assign({ S1:d.linesVer.S1 || 0, S2:d.linesVer.S2 || 0 }, d.linesVer);
+      return { ok:true, lines:JSON.parse(JSON.stringify(d.lines)), assign:a, versions, version:u.role === "captain" ? (versions[u.sector] || 0) : undefined, status:200 };
+    }
+    if (p === "/lines" && method === "POST"){
+      const sec = u.role === "captain" ? u.sector : body.sector;
+      if (!d.linesVer) d.linesVer = {};
+      const cur = d.linesVer[sec] || 0;
+      if (body.version != null && Number(body.version) !== cur){
+        const a = {}; for (const c in d.assign) a[c] = d.assign[c];
+        return { ok:false, error:"lines changed", lines:JSON.parse(JSON.stringify(d.lines.filter(l => l.sector === sec))), version:cur, assign:a, status:409 };
+      }
+      if (!d.history) d.history = [];
+      d.history.unshift({ id:"h" + (d.history.length + 1), sector:sec, at:new Date().toISOString(), by:u.code, version:cur, lines:JSON.parse(JSON.stringify(d.lines.filter(l => l.sector === sec))) });
+      d.lines = d.lines.filter(l => l.sector !== sec).concat((body.lines || []).map(l => Object.assign({}, l, { sector:sec })));
+      d.linesVer[sec] = cur + 1;
+      const ids = new Set(d.lines.filter(l => l.sector === sec).map(l => l.id));
+      for (const c of Object.keys(d.assign)){ const x = d.people.find(z => z.code === c); if (x && x.sector === sec && !ids.has(d.assign[c])) delete d.assign[c]; }
+      return demoApi("GET", "/lines");
+    }
+    if (p === "/lines/history" && method === "GET"){
+      const sec = u.role === "captain" ? u.sector : (q.get("sector") || "");
+      const hist = (d.history || []).filter(h => h.sector === sec).map(h => Object.assign({}, h, { n:(h.lines || []).length }));
+      return { ok:true, sector:sec, version:(d.linesVer && d.linesVer[sec]) || 0, history:hist, status:200 };
+    }
+    if (p === "/lines/restore" && method === "POST"){
+      const sec = u.role === "captain" ? u.sector : body.sector;
+      const row = (d.history || []).find(h => h.id === body.id && h.sector === sec);
+      if (!row) return { ok:false, error:"not found", status:404 };
+      return demoApi("POST", "/lines", { sector:sec, lines:row.lines, version:body.version });
+    }
     if (p === "/assign"){ if (body.line) d.assign[body.code] = body.line; else delete d.assign[body.code]; return { ok:true, status:200 }; }
     if (p === "/sectors/geo"){ const s = d.sectors.find(x => x.id === body.id); if (s) s.geo = body.area ? { area:body.area } : null; return { ok:true, sectors:d.sectors, status:200 }; }
     if (p === "/auth/logout") return { ok:true, status:200 };

@@ -162,15 +162,72 @@ const GEO = (() => {
       }
       if (spread < 0.03 && it > 20) break;
     }
-    const hull = pts => { pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-      const lo = [], up = []; for (const p of pts){ while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
-      for (let i = pts.length - 1; i >= 0; i--){ const p = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
-      return lo.slice(0, -1).concat(up.slice(0, -1)); };
+    /* outline of the owned cells, not their convex hull: neighbouring hulls can overlap even when the cells do not.
+       A zone can own several separate patches of water; they are joined by zero-width bridges so one ring still covers them. */
+    function cellRings(owned){
+      const set = new Set(owned), edges = [];
+      for (const key of owned){
+        const [i, j] = key.split(",").map(Number);
+        if (!set.has(i + "," + (j - 1))) edges.push([[i, j], [i + 1, j]]);
+        if (!set.has((i + 1) + "," + j)) edges.push([[i + 1, j], [i + 1, j + 1]]);
+        if (!set.has(i + "," + (j + 1))) edges.push([[i + 1, j + 1], [i, j + 1]]);
+        if (!set.has((i - 1) + "," + j)) edges.push([[i, j + 1], [i, j]]);
+      }
+      const from = new Map();
+      for (const e of edges){ const k0 = e[0][0] + "," + e[0][1]; if (!from.has(k0)) from.set(k0, []); from.get(k0).push(e); }
+      const id = e => e[0][0] + "," + e[0][1] + ">" + e[1][0] + "," + e[1][1];
+      const used = new Set(), rings = [];
+      for (const e0 of edges){
+        if (used.has(id(e0))) continue;
+        const ring = [e0[0]]; let e = e0, guard = 0;
+        while (guard++ < edges.length + 2){
+          used.add(id(e)); ring.push(e[1]);
+          if (e[1][0] === e0[0][0] && e[1][1] === e0[0][1]) break;
+          const opts = (from.get(e[1][0] + "," + e[1][1]) || []).filter(x => !used.has(id(x)));
+          if (!opts.length) break;
+          const dx = e[1][0] - e[0][0], dy = e[1][1] - e[0][1];
+          opts.sort((a, b) => {
+            const turn = q => { const ex = q[1][0] - q[0][0], ey = q[1][1] - q[0][1]; return Math.atan2(dx * ey - dy * ex, dx * ex + dy * ey); };
+            return turn(b) - turn(a);
+          });
+          e = opts[0];
+        }
+        if (ring.length >= 4) rings.push(ring);
+      }
+      rings.sort((a, b) => b.length - a.length);
+      return rings;
+    }
+    function joinRings(rings){
+      if (!rings.length) return [];
+      let out = rings[0].slice(0, -1);
+      for (let r = 1; r < rings.length; r++){
+        const add = rings[r].slice(0, -1);
+        let bi = 0, bj = 0, bd = Infinity;
+        for (let i = 0; i < out.length; i++) for (let j = 0; j < add.length; j++){
+          const d = (out[i][0] - add[j][0]) ** 2 + (out[i][1] - add[j][1]) ** 2;
+          if (d < bd){ bd = d; bi = i; bj = j; }
+        }
+        const bridge = add.slice(bj).concat(add.slice(0, bj + 1));
+        out = out.slice(0, bi + 1).concat(bridge, [out[bi]], out.slice(bi + 1));
+      }
+      return out;
+    }
+    function simplifyRing(pts){
+      const simp = [];
+      for (let i = 0; i < pts.length; i++){
+        const a = pts[(i + pts.length - 1) % pts.length], b = pts[i], d = pts[(i + 1) % pts.length];
+        if ((b[0] - a[0]) * (d[1] - b[1]) !== (b[1] - a[1]) * (d[0] - b[0])) simp.push(b);
+      }
+      return simp.length >= 3 ? simp : pts;
+    }
     const zones = [];
     for (let j = 0; j < k; j++){
-      const mine = P.filter((p, i) => A[i] === j); if (!mine.length) continue;
-      const h = c * 0.5, corners = []; for (const p of mine) corners.push([p[0] - h, p[1] - h], [p[0] + h, p[1] - h], [p[0] + h, p[1] + h], [p[0] - h, p[1] + h]);
-      zones.push({ ring:hull(corners).map(ll), waterHa:ha(mine.length, c), load:load[j], centre:ll(C[j]) });
+      const mineIdx = []; for (let i = 0; i < P.length; i++) if (A[i] === j) mineIdx.push(i);
+      if (!mineIdx.length) continue;
+      const owned = mineIdx.map(i => keys[i]);
+      const grid = joinRings(cellRings(owned));
+      const ring = simplifyRing(grid.map(([i, jj]) => [i * c, jj * c])).map(ll);
+      zones.push({ ring, waterHa:ha(mineIdx.length, c), load:load[j], centre:ll(C[j]) });
     }
     return { zones, cells:P.length, waterHa:ha(P.length, c), spread, target };
   }
@@ -251,7 +308,36 @@ const GEO = (() => {
     return [...L, ...Rr.slice().reverse(), L[0]];
   }
 
+  const orient = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  function segCross(a, b, c, d){
+    const o1 = orient(a, b, c), o2 = orient(a, b, d), o3 = orient(c, d, a), o4 = orient(c, d, b);
+    return o1 * o2 < 0 && o3 * o4 < 0;
+  }
+  /* a closed ring whose edges cross themselves (a bow-tie). Shared vertices of neighbouring edges are ignored. */
+  function selfCross(ring){
+    if (!ring || ring.length < 4) return false;
+    const r = (ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) ? ring.slice(0, -1) : ring.slice();
+    const n = r.length; if (n < 4) return false;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++){
+      if ((j + 1) % n === i || (i + 1) % n === j) continue;
+      if (i === 0 && j === n - 1) continue;
+      if (segCross(r[i], r[(i + 1) % n], r[j], r[(j + 1) % n])) return true;
+    }
+    return false;
+  }
+  function hull(pts){
+    pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (pts.length < 3) return pts;
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    for (const p of pts){ while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--){ const p = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+  function parkRing(map){ const f = map && map.f && map.f.find(x => x.k === "park"); return f && f.l && f.l[0] || null; }
+  function inPark(p, map){ const r = parkRing(map); return !!(r && r.length >= 3 && inRing(p, r)); }
+
   return { O, xy, ll, dist, bearing, angDiff, near, pathLength, inStrip, inRing, bboxOf, cells, stripCells, overlaps, isWater, coverage, partition, outside,
-    hfov, wedge, inWedge, wedgeRing, checkPhoto, wedgeOverlap, stripRing, ha };
+    hfov, wedge, inWedge, wedgeRing, checkPhoto, wedgeOverlap, stripRing, ha, selfCross, hull, inPark, parkRing };
 })();
 if (typeof module !== "undefined") module.exports = GEO;

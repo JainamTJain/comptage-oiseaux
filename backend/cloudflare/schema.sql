@@ -1,6 +1,8 @@
 -- Comptage Djoudj, team version: the D1 database (free plan). Run once in the D1 console, or with
 --   npx wrangler d1 execute comptage-db --local --file=schema.sql      (local tests)
 -- Every statement is safe to run twice.
+-- Since 1 January 2027 the Worker adds missing columns and tables itself when it starts (ensureSchema in worker.js),
+-- so the ALTER TABLE lines below are only needed if you want to run them by hand; running them twice fails harmlessly.
 -- Databases made before 26 December 2026 need, once: ALTER TABLE records ADD COLUMN excluded INTEGER NOT NULL DEFAULT 0;
 --                                                  ALTER TABLE records ADD COLUMN excluded_by TEXT NOT NULL DEFAULT '';
 -- Databases made before 1 January 2027 need, once (captain validation of photos):
@@ -15,6 +17,7 @@ CREATE TABLE IF NOT EXISTS users (
   name         TEXT NOT NULL DEFAULT '',
   role         TEXT NOT NULL CHECK (role IN ('admin','colonel','captain','ranger')),
   sector       TEXT NOT NULL DEFAULT '',   -- captains and rangers belong to one sector
+  line         TEXT NOT NULL DEFAULT '',   -- the line of sight this eco guard follows (lines.id), set by the captain
   pass_hash    TEXT NOT NULL,              -- PBKDF2-SHA-256, hex
   salt         TEXT NOT NULL,              -- 16 random bytes, hex
   must_change  INTEGER NOT NULL DEFAULT 1, -- 1 until the person chooses their own passcode
@@ -40,7 +43,23 @@ CREATE TABLE IF NOT EXISTS sectors (
   site_code TEXT NOT NULL DEFAULT '',      -- IWC site code once the DPN shares it
   notes     TEXT NOT NULL DEFAULT '',
   active    INTEGER NOT NULL DEFAULT 1,
-  sort      INTEGER NOT NULL DEFAULT 0
+  sort      INTEGER NOT NULL DEFAULT 0,
+  geo       TEXT NOT NULL DEFAULT ''       -- JSON {area: [[lon, lat], ...]}, drawn by the colonel or an administrator
+);
+
+CREATE TABLE IF NOT EXISTS lines (         -- lines of sight: what one eco guard covers (src/geo.js)
+  id         TEXT PRIMARY KEY,             -- e.g. S1-L2
+  sector     TEXT NOT NULL,
+  name       TEXT NOT NULL DEFAULT '',
+  path       TEXT NOT NULL DEFAULT '[]',   -- JSON [[lon, lat], ...]: the path followed, or one point for a fixed post
+  side       TEXT NOT NULL DEFAULT 'both', -- both | left | right of the direction of travel
+  reach      INTEGER NOT NULL DEFAULT 200, -- metres seen from the path
+  fan        TEXT NOT NULL DEFAULT '',     -- fixed post: JSON [from, to] bearings in degrees, clockwise from north
+  notes      TEXT NOT NULL DEFAULT '',
+  active     INTEGER NOT NULL DEFAULT 1,
+  sort       INTEGER NOT NULL DEFAULT 0,
+  updated_by TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS sessions (      -- one dotted photo (one or more species)

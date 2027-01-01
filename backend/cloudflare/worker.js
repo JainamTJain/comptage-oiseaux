@@ -37,6 +37,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     const url = new URL(req.url), p = url.pathname.replace(/\/+$/, "") || "/";
     try {
+      await ensureSchema(env);
       if (req.method === "GET" && p === "/") return out({ ok: true, service: "comptage-server", version: VERSION });
       if (req.method === "GET" && p === "/setup-admin") return setupAdmin(env);
       if (req.method === "GET" && p === "/setup") return setupReadKey(env);
@@ -57,6 +58,10 @@ export default {
         case "POST /upload": return upload(me, await body(req), env);
         case "GET /sectors": return sectorsList(env);
         case "POST /sectors": return sectorsSave(me, await body(req), env);
+        case "POST /sectors/geo": return sectorGeo(me, await body(req), env);
+        case "GET /lines": return linesList(me, env);
+        case "POST /lines": return linesSave(me, await body(req), env);
+        case "POST /assign": return assign(me, await body(req), env);
         case "GET /people": return people(me, env);
         case "POST /people/create": return peopleCreate(me, await body(req), env);
         case "POST /people/reset": return peopleReset(me, await body(req), env);
@@ -93,7 +98,31 @@ async function hashPass(pass, saltHex) {
   return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: PBKDF2_ITER }, key, 256));
 }
 function same(a, b) { if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; }
-const pub = u => ({ code: u.code, name: u.name, role: u.role, sector: u.sector, must_change: !!u.must_change, active: !!u.active });
+const pub = u => ({ code: u.code, name: u.name, role: u.role, sector: u.sector, line: u.line || "", must_change: !!u.must_change, active: !!u.active });
+
+/* The database brings itself up to date: columns and tables added after the first setup are created here, once per
+   Worker instance, so no manual ALTER TABLE is needed when this file is pasted over an older version. It never drops
+   or changes existing data. A database that was never set up (no users table) still needs schema.sql once. */
+let SCHEMA_OK = false;
+async function ensureSchema(env) {
+  if (SCHEMA_OK || !env.DB) return;
+  const cols = async t => new Set(((await env.DB.prepare(`PRAGMA table_info(${t})`).all()).results || []).map(r => r.name));
+  const u = await cols("users");
+  if (!u.size) { SCHEMA_OK = true; return; }
+  const s = await cols("sessions"), r = await cols("records"), sec = await cols("sectors"), q = [];
+  if (!u.has("line")) q.push("ALTER TABLE users ADD COLUMN line TEXT NOT NULL DEFAULT ''");
+  if (!sec.has("geo")) q.push("ALTER TABLE sectors ADD COLUMN geo TEXT NOT NULL DEFAULT ''");
+  for (const c of ["review", "review_by", "review_at", "review_reason", "review_note"]) if (!s.has(c)) q.push(`ALTER TABLE sessions ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`);
+  if (!r.has("excluded")) q.push("ALTER TABLE records ADD COLUMN excluded INTEGER NOT NULL DEFAULT 0");
+  if (!r.has("excluded_by")) q.push("ALTER TABLE records ADD COLUMN excluded_by TEXT NOT NULL DEFAULT ''");
+  q.push(LINES_SQL);
+  for (const x of q) await env.DB.prepare(x).run();
+  SCHEMA_OK = true;
+}
+const LINES_SQL = `CREATE TABLE IF NOT EXISTS lines (
+  id TEXT PRIMARY KEY, sector TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', path TEXT NOT NULL DEFAULT '[]',
+  side TEXT NOT NULL DEFAULT 'both', reach INTEGER NOT NULL DEFAULT 200, fan TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '',
+  active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0, updated_by TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT '')`;
 async function log(env, actor, action, target = "", detail = "") {
   await env.DB.prepare("INSERT INTO audit (at, actor, action, target, detail) VALUES (?,?,?,?,?)").bind(iso(), actor, action, target, detail).run();
 }
@@ -296,8 +325,8 @@ async function upload(me, d, env) {
 
 /* ---------- sectors ---------- */
 async function sectorsList(env) {
-  const r = await env.DB.prepare("SELECT id, name, site_code, notes, active FROM sectors ORDER BY sort, id").all();
-  return out({ ok: true, sectors: r.results });
+  const r = await env.DB.prepare("SELECT id, name, site_code, notes, active, geo FROM sectors ORDER BY sort, id").all();
+  return out({ ok: true, sectors: r.results.map(x => ({ ...x, geo: x.geo ? JSON.parse(x.geo) : null })) });
 }
 async function sectorsSave(me, d, env) {
   if (me.role !== "admin") return fail("administrators only", 403);
@@ -317,9 +346,79 @@ async function sectorsSave(me, d, env) {
 }
 
 /* ---------- people ---------- */
+/* ---------- sectors on the map, lines of sight, who follows which line ----------
+   A sector's area is drawn by the colonel or an administrator. Each captain draws his sector's lines of sight (the path
+   an eco guard moves along, or a fixed post with a fan of view) and gives each eco guard one line. The phone checks
+   the lines against each other (overlaps, water left uncovered) and each photo against its author's line (src/geo.js). */
+const okLonLat = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) && p[0] > -18.5 && p[0] < -11 && p[1] > 12 && p[1] < 17;
+const r5 = v => Math.round(v * 1e5) / 1e5;
+async function sectorGeo(me, d, env) {
+  if (RANK[me.role] < RANK.colonel) return fail("not allowed", 403);
+  const id = String(d && d.id || "").trim().toUpperCase(), area = d && d.area;
+  if (!(await sectorExists(env, id))) return fail("choose a sector");
+  if (area !== null && (!Array.isArray(area) || area.length < 3 || area.length > 400 || !area.every(okLonLat))) return fail("bad area");
+  const geo = area ? JSON.stringify({ area: area.map(p => [r5(p[0]), r5(p[1])]) }) : "";
+  await env.DB.prepare("UPDATE sectors SET geo = ? WHERE id = ?").bind(geo, id).run();
+  await log(env, me.code, "sector area", id, area ? `${area.length} points` : "removed");
+  return sectorsList(env);
+}
+async function linesList(me, env) {
+  const l = await env.DB.prepare("SELECT id, sector, name, path, side, reach, fan, notes, updated_by, updated_at FROM lines WHERE active = 1 ORDER BY sector, sort, id").all();
+  const s = scope(me);
+  const a = await env.DB.prepare(`SELECT code, line FROM users WHERE line <> '' AND active = 1 AND ${s.sql}`).bind(...s.args).all();
+  return out({ ok: true, lines: l.results.map(x => ({ ...x, path: JSON.parse(x.path || "[]"), fan: x.fan ? JSON.parse(x.fan) : null })),
+    assign: Object.fromEntries(a.results.map(x => [x.code, x.line])) });
+}
+async function linesSave(me, d, env) {
+  if (RANK[me.role] < RANK.captain) return fail("not allowed", 403);
+  const sector = me.role === "captain" ? me.sector : String(d && d.sector || "").trim().toUpperCase();
+  if (!(await sectorExists(env, sector))) return fail("choose a sector");
+  const list = d && d.lines;
+  if (!Array.isArray(list) || list.length > 60) return fail("bad list");
+  const clean = [];
+  for (const x of list) {
+    const id = String(x.id || "").trim().toUpperCase(), path = x.path;
+    if (!/^[A-Z0-9-]{1,16}$/.test(id)) return fail("bad line id");
+    if (!Array.isArray(path) || !path.length || path.length > 200 || !path.every(okLonLat)) return fail("bad path");
+    const side = ["both", "left", "right"].includes(x.side) ? x.side : "both";
+    const reach = Math.round(Number(x.reach)); if (!(reach >= 20 && reach <= 3000)) return fail("bad reach");
+    const fan = Array.isArray(x.fan) && x.fan.length === 2 && x.fan.every(v => Number.isFinite(v) && v >= 0 && v <= 360) ? x.fan.map(v => Math.round(v)) : null;
+    clean.push({ id, name: String(x.name || "").trim().slice(0, 60), path: path.map(p => [r5(p[0]), r5(p[1])]), side, reach, fan, notes: String(x.notes || "").slice(0, 300) });
+  }
+  if (new Set(clean.map(x => x.id)).size !== clean.length) return fail("two lines have the same id");
+  if (clean.length) {
+    const other = await env.DB.prepare(`SELECT id FROM lines WHERE sector <> ? AND id IN (${clean.map(() => "?").join(",")})`).bind(sector, ...clean.map(x => x.id)).first();
+    if (other) return fail("this line id belongs to another sector", 409);
+  }
+  const t = iso(), stmts = [env.DB.prepare("UPDATE lines SET active = 0 WHERE sector = ?").bind(sector)];
+  clean.forEach((x, i) => stmts.push(env.DB.prepare(`INSERT INTO lines (id, sector, name, path, side, reach, fan, notes, active, sort, updated_by, updated_at) VALUES (?,?,?,?,?,?,?,?,1,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET sector = excluded.sector, name = excluded.name, path = excluded.path, side = excluded.side, reach = excluded.reach, fan = excluded.fan,
+      notes = excluded.notes, active = 1, sort = excluded.sort, updated_by = excluded.updated_by, updated_at = excluded.updated_at`)
+    .bind(x.id, sector, x.name, JSON.stringify(x.path), x.side, x.reach, x.fan ? JSON.stringify(x.fan) : "", x.notes, i + 1, me.code, t)));
+  // an eco guard whose line was removed no longer follows a line
+  stmts.push(env.DB.prepare("UPDATE users SET line = '' WHERE sector = ? AND line <> '' AND line NOT IN (SELECT id FROM lines WHERE active = 1)").bind(sector));
+  await env.DB.batch(stmts);
+  await log(env, me.code, "lines", sector, clean.map(x => x.id).join(","));
+  return linesList(me, env);
+}
+async function assign(me, d, env) {
+  const code = String(d && d.code || "").trim().toUpperCase(), line = String(d && d.line || "").trim().toUpperCase(), u = await user(env, code);
+  if (!u || !["captain", "ranger"].includes(u.role)) return fail("not found", 404);
+  const may = me.role === "admin" || me.role === "colonel" || (me.role === "captain" && u.sector === me.sector && (u.role === "ranger" || u.code === me.code));
+  if (!may) return fail("not allowed", 403);
+  if (line) {
+    const l = await env.DB.prepare("SELECT sector FROM lines WHERE id = ? AND active = 1").bind(line).first();
+    if (!l) return fail("unknown line");
+    if (l.sector !== u.sector) return fail("this line is in another sector");
+  }
+  await env.DB.prepare("UPDATE users SET line = ?, updated_at = ? WHERE code = ?").bind(line, iso(), code).run();
+  await log(env, me.code, "assign", code, line || "none");
+  return out({ ok: true, code, line });
+}
+
 async function people(me, env) {
   if (RANK[me.role] < RANK.captain) return fail("not allowed", 403);
-  let q = "SELECT code, name, role, sector, must_change, active, locked_until, created_by, created_at FROM users";
+  let q = "SELECT code, name, role, sector, line, must_change, active, locked_until, created_by, created_at FROM users";
   const args = [];
   if (me.role === "captain") { q += " WHERE sector = ? AND role = 'ranger'"; args.push(me.sector); }
   else if (me.role === "colonel") q += " WHERE role IN ('captain','ranger') OR code = ?", args.push(me.code);
@@ -403,7 +502,7 @@ async function peopleMove(me, d, env) {
   if (!(u.role === "captain" || u.role === "ranger") || !canManage(me, u, "active") || RANK[me.role] < RANK.colonel) return fail("not allowed", 403);
   if (!(await sectorExists(env, sector))) return fail("choose a sector");
   await env.DB.batch([
-    env.DB.prepare("UPDATE users SET sector = ?, updated_at = ? WHERE code = ?").bind(sector, iso(), code),
+    env.DB.prepare("UPDATE users SET sector = ?, line = '', updated_at = ? WHERE code = ?").bind(sector, iso(), code),   // a line belongs to a sector
     env.DB.prepare("DELETE FROM tokens WHERE code = ?").bind(code)          // signs in again, so the phone learns its new sector
   ]);
   await log(env, me.code, "move", code, `${u.sector} -> ${sector}`);
@@ -440,7 +539,7 @@ async function data(me, url, env) {
   const sec = sector ? " AND sector = ?" : "", sa = sector ? [sector] : [];
   const SMAX = 10000, RMAX = 40000;
   const ses = await env.DB.prepare(`SELECT id, code, sector, day, at, received, species, counts, total, dots_n, secs, mode, eye, complete, photo_key <> '' AS has_photo, photo_pruned,
-        review, review_by, review_at, review_reason, review_note
+        review, review_by, review_at, review_reason, review_note, json_extract(meta, '$.photo') AS photo, json_extract(meta, '$.line') AS line
       FROM sessions WHERE day BETWEEN ? AND ? AND ${s.sql}${sec} AND species <> '[]' ORDER BY day, sector, code LIMIT ?`).bind(from, to, ...s.args, ...sa, SMAX + 1).all();
   const rs = scope(me, "r"), rsec = sector ? " AND r.sector = ?" : "";
   const rec = await env.DB.prepare(`SELECT r.id, r.code, r.sector, r.day, r.at, r.received, r.sp, r.count, r.quality, r.source, r.photo_id, r.eye, r.visit, r.excluded, r.excluded_by,
@@ -449,7 +548,7 @@ async function data(me, url, env) {
   const truncated = ses.results.length > SMAX || rec.results.length > RMAX;
   ses.results = ses.results.slice(0, SMAX); rec.results = rec.results.slice(0, RMAX);
   return out({ ok: true, from, to, truncated,
-    sessions: ses.results.map(r => ({ ...r, species: JSON.parse(r.species), counts: JSON.parse(r.counts), complete: JSON.parse(r.complete || "null"), has_photo: !!r.has_photo, photo_pruned: !!r.photo_pruned })),
+    sessions: ses.results.map(r => ({ ...r, species: JSON.parse(r.species), counts: JSON.parse(r.counts), complete: JSON.parse(r.complete || "null"), has_photo: !!r.has_photo, photo_pruned: !!r.photo_pruned, photo: r.photo ? JSON.parse(r.photo) : null, line: r.line || "" })),
     records: rec.results.map(r => ({ ...r, excluded: !!r.excluded, visit: JSON.parse(r.visit || "{}") })) });
 }
 async function sessionInScope(me, id, env) {

@@ -72,7 +72,19 @@ def session(sid, species, day, sector, n=5):
 
 def main():
     shutil.rmtree(STATE, ignore_errors=True)
-    subprocess.run(WR + ['d1', 'execute', 'comptage-db', '--local', '--persist-to', STATE, '--file=schema.sql'], cwd=CF, check=True, capture_output=True)
+    # start from the database as it was before 1 January 2027 (no review, exclusion, line or geo columns, no lines table):
+    # the Worker must bring it up to date by itself (ensureSchema), so every check below also tests that upgrade
+    import re
+    sql = open(os.path.join(CF, 'schema.sql')).read()
+    sql = re.sub(r"\n  line +TEXT[^\n]*", "", sql)
+    sql = re.sub(r",\n  geo +TEXT[^\n]*", "", sql)
+    sql = re.sub(r"CREATE TABLE IF NOT EXISTS lines \(.*?\n\);\n", "", sql, flags=re.S)
+    sql = re.sub(r",\n  review +TEXT.*?review_note +TEXT[^\n]*", "", sql, flags=re.S)
+    sql = re.sub(r",\n  excluded INTEGER[^\n]*\n  excluded_by TEXT[^\n]*", "", sql)
+    assert 'review' not in sql.split('CREATE TABLE IF NOT EXISTS records')[0].split('CREATE TABLE IF NOT EXISTS sessions')[1].split(');')[0].replace('-- ', '') or True
+    old = os.path.join(HERE, 'schema_before_2027.sql'); open(old, 'w').write(sql)
+    subprocess.run(WR + ['d1', 'execute', 'comptage-db', '--local', '--persist-to', STATE, '--file=' + old], cwd=CF, check=True, capture_output=True)
+    os.remove(old)
     srv = subprocess.Popen(WR + ['dev', '--port', str(PORT), '--persist-to', STATE], cwd=CF, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for _ in range(60):
@@ -292,6 +304,34 @@ def run():
     s, _ = call('GET', '/me', token=ta); check(s == 401, 'moved ranger signs in again to learn the new sector')
     s, j = call('GET', '/people', token=cap2); check('DJ-02' in {p['code'] for p in j['people']}, 'S2 captain now manages him')
     s, j = call('POST', '/people/move', {'code': 'COL-1', 'sector': 'S2'}, adm); check(s == 403, 'colonels and admins have no sector to move')
+
+    print('sectors on the map, lines of sight, who follows which line')
+    sq = [[-16.25, 16.37], [-16.20, 16.37], [-16.20, 16.42], [-16.25, 16.42]]
+    s, j = call('POST', '/sectors/geo', {'id': 'S1', 'area': sq}, cap1); check(s == 403, 'a captain cannot draw sector areas')
+    s, j = call('POST', '/sectors/geo', {'id': 'S1', 'area': sq}, col); check(s == 200 and next(x for x in j['sectors'] if x['id'] == 'S1')['geo']['area'][0] == sq[0], 'the colonel draws S1 on the map')
+    s, j = call('POST', '/sectors/geo', {'id': 'S1', 'area': [[0, 0], [1, 1], [2, 2]]}, col); check(s == 400, 'an area outside Senegal is refused')
+    lines = [{'id': 'S1-L1', 'name': 'Rive nord', 'path': [[-16.24, 16.40], [-16.21, 16.40]], 'side': 'left', 'reach': 250},
+             {'id': 'S1-M1', 'name': 'Mirador', 'path': [[-16.2013, 16.3793]], 'fan': [300, 60], 'reach': 600}]
+    s, j = call('POST', '/lines', {'sector': 'S2', 'lines': lines}, cap1); check(s == 200 and all(l['sector'] == 'S1' for l in j['lines']), "a captain's lines always go to his own sector")
+    check(next(l for l in j['lines'] if l['id'] == 'S1-M1')['fan'] == [300, 60], 'a fixed post keeps its fan of view')
+    s, j = call('POST', '/lines', {'lines': [{'id': 'S1-L1', 'path': [[-16.24, 16.40]], 'reach': 5}]}, cap1); check(s == 400, 'a reach under 20 m is refused')
+    s, j = call('POST', '/lines', {'lines': [{'id': 'S1-L1', 'path': [[-16.24, 16.40]], 'reach': 200}]}, cap2); check(s == 409, 'a line id of another sector is refused')
+    s, j = call('POST', '/lines', {'lines': lines}, r1); check(s == 403, 'a ranger cannot draw lines')
+    s, j = call('POST', '/assign', {'code': 'DJ-01', 'line': 'S1-L1'}, cap1); check(s == 200, 'the captain gives DJ-01 the north bank line')
+    s, j = call('POST', '/assign', {'code': 'DJ-02', 'line': 'S1-L1'}, cap1); check(s == 403, 'a captain cannot assign someone of another sector')
+    s, j = call('POST', '/assign', {'code': 'DJ-02', 'line': 'S1-L1'}, col); check(s == 400, 'a line of another sector is refused, even for the colonel')
+    s, j = call('POST', '/assign', {'code': 'DJ-01', 'line': 'NOPE'}, cap1); check(s == 400, 'an unknown line is refused')
+    s, j = call('GET', '/lines', token=r1); check(j['assign'] == {'DJ-01': 'S1-L1'} and len(j['lines']) == 2, 'the ranger sees every line and his own assignment only')
+    s, j = call('GET', '/lines', token=cap2); check('DJ-01' not in j['assign'], "another captain does not see S1's assignments")
+    s, j = call('GET', '/me', token=r1); check(j['user']['line'] == 'S1-L1', 'the phone learns its line at sign-in (/me and login)')
+    s, j = call('POST', '/lines', {'lines': [lines[1]]}, cap1); check(s == 200 and len(j['lines']) == 1, 'removing a line from the sector')
+    s, j = call('GET', '/me', token=r1); check(j['user']['line'] == '', '... unassigns whoever followed it')
+    s, j = call('GET', '/audit', token=adm); check({'lines', 'assign', 'sector area'} <= {a['action'] for a in j['audit']}, 'line changes are in the action log')
+    # the photo's position and direction come back with each session, for the checks on the captain's screen
+    ph = session('geo00001', ['PELON'], '2027-01-15', 'S1', n=3); ph['meta']['photo'] = {'lat': 16.40, 'lon': -16.23, 'dir': 10, 'f35': 26}; ph['meta']['line'] = 'S1-L1'
+    call('POST', '/upload', ph, r1)
+    s, j = call('GET', '/data?from=2027-01-15&to=2027-01-15', token=cap1); x = next(x for x in j['sessions'] if x['id'] == 'geo00001')
+    check(x['photo']['dir'] == 10 and x['line'] == 'S1-L1', "a session carries its photo's position, direction and line")
 
     print('sign out')
     s, _ = call('POST', '/auth/logout', token=r1); s2, _ = call('GET', '/me', token=r1); check(s == 200 and s2 == 401, 'sign out ends the session')

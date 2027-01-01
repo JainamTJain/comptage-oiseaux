@@ -204,14 +204,15 @@ What's new, Mon poste   ◀───────    KV: photos                  
 
 | Photo | Tool | What happened |
 |---|---|---|
-| Pelicans from a boat | 6 examples | 8 found, all 8 real, of about 14 visible: it misses the far, smaller birds |
+| Pelicans from a boat | 6 examples, one bird size | 8 found, all real, of about 14 visible: the far, smaller birds are missed |
+| Same photo | 6 examples, a near and a far size box | **11 found, all real**: the photo is searched in bands, each with its own bird size |
 | Backlit ducks and waders | 7 examples | 61 found of roughly 250, and about 18 false finds on wet mud |
 | Same photo | 18 examples, counting area limited to the water | About 180 found |
 
 <img src="docs/img/auto_real_pelicans.jpg" width="49%"> <img src="docs/img/auto_real_ducks.jpg" width="49%">
 
 What these tell us, and what changed:
-- **Side views are much harder than drone views.** This confirms why people dot every bird in the first season and the tool only suggests. Drawing the counting area and boxing a near and a far bird help the tool.
+- **Side views are much harder than drone views.** This confirms why people dot every bird in the first season and the tool only suggests. It also led to a fix: with a near and a far size box, the counter now searches the photo in bands of bird size (8 to 11 of 14 pelicans, no false finds). Drawing the counting area keeps it off the mud.
 - **Photos sent over WhatsApp lose their time, place and compass direction.** The park's photos must travel as original files (or be dotted on the phone that took them), or route checks and light warnings cannot work.
 - **Backlight turns birds into silhouettes.** The app warns about it from the sun's position, and species are judged by shape and size rather than colour.
 

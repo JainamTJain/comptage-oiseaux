@@ -2373,6 +2373,25 @@ function autoBirds(img, W, H, o){
     if (dp / (mn + 1e-6) < q) pts.push([c[0], c[1], sp, +(dp / (mn + 1e-6)).toFixed(3)]); }
   return { pts, ready:true, candidates:C.length, R };
 }
+/* side views: birds shrink with distance, so one bird size does not fit the whole photo. With a near and a far
+   size box, the photo is cut into horizontal bands where the size changes by at most a quarter, and each band is
+   searched with its own size. On a Djoudj boat photo of about 14 pelicans: 8 found with one size, 11 with bands, all real. */
+function autoBirdsBanded(img, W, H, o){
+  const Rat = o.Rat; if (!Rat) return autoBirds(img, W, H, o);
+  const y0 = Math.max(0, Math.min(H, o.yNear != null ? o.yNear : H)), y1 = Math.max(0, Math.min(H, o.yFar != null ? o.yFar : 0));
+  const lo = Math.min(y0, y1), hi = Math.max(y0, y1), rA = Rat(lo), rB = Rat(hi);
+  const nb = Math.max(1, Math.min(6, Math.ceil(Math.log(Math.max(rA, rB) / Math.max(1, Math.min(rA, rB))) / Math.log(1.25))));
+  if (nb <= 1) return autoBirds(img, W, H, Object.assign({}, o, { R:Rat((lo + hi) / 2) }));
+  const cuts = [0]; for (let i = 1; i < nb; i++) cuts.push(lo + (hi - lo) * i / nb); cuts.push(H);
+  let pts = [], cands = 0, ready = true;
+  for (let i = 0; i < nb; i++){
+    const a = cuts[i], b = cuts[i + 1], mid = Math.max(lo, Math.min(hi, (a + b) / 2));
+    const r = autoBirds(img, W, H, Object.assign({}, o, { R:Rat(mid) }));
+    if (!r.ready){ ready = false; break; }
+    cands += r.candidates; pts = pts.concat(r.pts.filter(p => p[1] >= a && p[1] < b));
+  }
+  return ready ? { pts, ready:true, candidates:cands, bands:nb } : autoBirds(img, W, H, o);
+}
 /* the person and the counter as two observers of the same photo.
    The example birds given to the counter are found by both by construction, so they are set aside.
    The counter also finds things that are not birds, so the estimate waits for the person's review of
@@ -2391,7 +2410,7 @@ function autoCompare(person, auto, seeds, R, chap, o = {}){
   return { self:A1.length + k, auto:A2.length + k, both:m + k, onlyAuto, confirmed:conf, reviewed,
     est:e ? Math.round(e.N + k) : null, lo:e ? Math.floor(e.low95 + k) : null, hi:e ? Math.ceil(e.high95 + k) : null, seeds:k };
 }
-if (typeof module !== "undefined") Object.assign(module.exports || (module.exports = {}), { readExif, sunPosition, exifDate, photoContext, mergeViews, autoBirds, autoCompare });
+if (typeof module !== "undefined") Object.assign(module.exports || (module.exports = {}), { readExif, sunPosition, exifDate, photoContext, mergeViews, autoBirds, autoBirdsBanded, autoCompare });
 
 /* estimate.js: dots to counts, with honest uncertainty.
    Pure functions, no DOM, no network. Inlined after engine.js. Same numbers as backend/estimate.py.
@@ -3686,11 +3705,17 @@ function autoCount(loud){
   if (mine.length < 5){ if (loud) toast(t("auNeed")); return; }
   $("#busy").classList.add("on");
   setTimeout(() => {
-    const R = autoR(), r = autoBirds(V.data, V.W, V.H, { R, seeds:mine.slice(0, 8), known:V.pts });
+    const R = autoR(), r = autoBirdsBanded(V.data, V.W, V.H, autoOpts({ R, seeds:mine.slice(0, 8), known:V.pts }));
     const ok = r.pts.filter(q => (!V.zone || inRect(q, V.zone)) && !(V.masks || []).some(m => inRect(q, m)) && (!V.sample || inGrid(q, V.sample)) && !V.pts.some(p => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < R * R));
     pushUndo(); for (const q of ok) V.pts.push([q[0], q[1], ACTIVE, "a"]);
     $("#busy").classList.remove("on"); refreshCount(); draw(); toast(t("auAdded", { n:ok.length }));
   }, 30);
+}
+/* options for the automatic count: with a near and a far size box (side views), a bird size per height */
+function autoOpts(base){
+  const a = V.sizeBox, b = V.sizeBox2;
+  if (a && b) return Object.assign(base, { Rat:y => birdRAt(V.W / 2, y), yNear:a.y + a.h / 2, yFar:b.y + b.h / 2 });
+  return base;
 }
 /* the bird's radius for the automatic count: the size box if drawn, else half the usual gap between the person's dots */
 function autoR(){
@@ -3716,7 +3741,7 @@ function runAuto(){
   const person = V.pts.filter(p => !(V.masks || []).some(m => inRect(p, m)) && (!V.zone || inRect(p, V.zone)));
   if (person.length < 4){ F.auto = null; return; }
   const R = autoR(), seeds = person.slice(0, Math.min(8, Math.max(2, Math.floor(person.length / 3))));
-  const r = autoBirds(V.data, V.W, V.H, { R, seeds, known:person });
+  const r = autoBirdsBanded(V.data, V.W, V.H, autoOpts({ R, seeds, known:person }));
   const pts = r.pts.filter(q => (!V.zone || inRect(q, V.zone)) && !(V.masks || []).some(m => inRect(q, m)));
   const cmp = autoCompare(person, pts, seeds, R, chap);
   F.auto = { photoId:V.photoId, R, seeds, pts, person0:person.map(p => p.slice()), cmp };

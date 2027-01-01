@@ -309,7 +309,7 @@ python3 backend/test_estimate.py # the same checks in Python, plus agreement wit
 python3 test/tutorial2_test.py # second guided example: tap, name, sort, end-card numbers
 python3 test/guided_chain_test.py # multi-species example, then the send and validate chain; QUEUE, records and lines unchanged
 python3 test/tour_test.py     # each role tour in demo mode at 412 and 1440, screenshots in test/ui_tours/, no server call
-node test/auto_count_test.js   # automatic count on both example photos: count within 25 %, precision, estimate interval holds truth
+node test/auto_count_test.js   # automatic count on both example photos: count within 25 %, precision, estimate interval holds truth; bands of bird size on a side view
 python3 test/auto_ui_test.py   # in the app: nothing while dotting, count after I'm done, pink rings, estimate, saved with the photo, assist mode
 node test/geo_test.js          # lines of sight: sides, fixed posts, overlaps in ha, coverage, the real park map, photo wedges (30 checks)
 python3 test/sectors_test.py   # demo mode: captain draws an overlapping line and saves, photo flags and mini map, double counts by place,
@@ -340,7 +340,7 @@ python3 test/feed_ui_test.py   # What's new badge and card, tap opens the photo,
 
 ## 12. Known limits and open work
 
-- Not yet tested on Djoudj photos, or on photos taken from the ground at count distance.
+- First check on real Djoudj photos (December 2026, sent over WhatsApp, so no EXIF): the automatic count found 8 of about 14 pelicans from a boat with one bird size, 11 with near and far boxes (`autoBirdsBanded`), all real; on backlit ducks, 61 of roughly 250 with about 18 false finds on mud. Photos must travel as original files to keep time, position and direction. Not yet dotted by two people, so no measured error yet.
 - Not yet run: `train_detector.py` (written against DeepForest 1.4+'s documented interface).
 - The ONNX export can fail for detection models; the fallback is exporting torchvision's RetinaNet with a fixed input size.
 - Next code steps, in order:

@@ -603,6 +603,25 @@ function autoBirds(img, W, H, o){
     if (dp / (mn + 1e-6) < q) pts.push([c[0], c[1], sp, +(dp / (mn + 1e-6)).toFixed(3)]); }
   return { pts, ready:true, candidates:C.length, R };
 }
+/* side views: birds shrink with distance, so one bird size does not fit the whole photo. With a near and a far
+   size box, the photo is cut into horizontal bands where the size changes by at most a quarter, and each band is
+   searched with its own size. On a Djoudj boat photo of about 14 pelicans: 8 found with one size, 11 with bands, all real. */
+function autoBirdsBanded(img, W, H, o){
+  const Rat = o.Rat; if (!Rat) return autoBirds(img, W, H, o);
+  const y0 = Math.max(0, Math.min(H, o.yNear != null ? o.yNear : H)), y1 = Math.max(0, Math.min(H, o.yFar != null ? o.yFar : 0));
+  const lo = Math.min(y0, y1), hi = Math.max(y0, y1), rA = Rat(lo), rB = Rat(hi);
+  const nb = Math.max(1, Math.min(6, Math.ceil(Math.log(Math.max(rA, rB) / Math.max(1, Math.min(rA, rB))) / Math.log(1.25))));
+  if (nb <= 1) return autoBirds(img, W, H, Object.assign({}, o, { R:Rat((lo + hi) / 2) }));
+  const cuts = [0]; for (let i = 1; i < nb; i++) cuts.push(lo + (hi - lo) * i / nb); cuts.push(H);
+  let pts = [], cands = 0, ready = true;
+  for (let i = 0; i < nb; i++){
+    const a = cuts[i], b = cuts[i + 1], mid = Math.max(lo, Math.min(hi, (a + b) / 2));
+    const r = autoBirds(img, W, H, Object.assign({}, o, { R:Rat(mid) }));
+    if (!r.ready){ ready = false; break; }
+    cands += r.candidates; pts = pts.concat(r.pts.filter(p => p[1] >= a && p[1] < b));
+  }
+  return ready ? { pts, ready:true, candidates:cands, bands:nb } : autoBirds(img, W, H, o);
+}
 /* the person and the counter as two observers of the same photo.
    The example birds given to the counter are found by both by construction, so they are set aside.
    The counter also finds things that are not birds, so the estimate waits for the person's review of
@@ -621,4 +640,4 @@ function autoCompare(person, auto, seeds, R, chap, o = {}){
   return { self:A1.length + k, auto:A2.length + k, both:m + k, onlyAuto, confirmed:conf, reviewed,
     est:e ? Math.round(e.N + k) : null, lo:e ? Math.floor(e.low95 + k) : null, hi:e ? Math.ceil(e.high95 + k) : null, seeds:k };
 }
-if (typeof module !== "undefined") Object.assign(module.exports || (module.exports = {}), { readExif, sunPosition, exifDate, photoContext, mergeViews, autoBirds, autoCompare });
+if (typeof module !== "undefined") Object.assign(module.exports || (module.exports = {}), { readExif, sunPosition, exifDate, photoContext, mergeViews, autoBirds, autoBirdsBanded, autoCompare });

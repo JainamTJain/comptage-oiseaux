@@ -1185,11 +1185,17 @@ function autoCount(loud){
   if (mine.length < 5){ if (loud) toast(t("auNeed")); return; }
   $("#busy").classList.add("on");
   setTimeout(() => {
-    const R = autoR(), r = autoBirds(V.data, V.W, V.H, { R, seeds:mine.slice(0, 8), known:V.pts });
+    const R = autoR(), r = autoBirdsBanded(V.data, V.W, V.H, autoOpts({ R, seeds:mine.slice(0, 8), known:V.pts }));
     const ok = r.pts.filter(q => (!V.zone || inRect(q, V.zone)) && !(V.masks || []).some(m => inRect(q, m)) && (!V.sample || inGrid(q, V.sample)) && !V.pts.some(p => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < R * R));
     pushUndo(); for (const q of ok) V.pts.push([q[0], q[1], ACTIVE, "a"]);
     $("#busy").classList.remove("on"); refreshCount(); draw(); toast(t("auAdded", { n:ok.length }));
   }, 30);
+}
+/* options for the automatic count: with a near and a far size box (side views), a bird size per height */
+function autoOpts(base){
+  const a = V.sizeBox, b = V.sizeBox2;
+  if (a && b) return Object.assign(base, { Rat:y => birdRAt(V.W / 2, y), yNear:a.y + a.h / 2, yFar:b.y + b.h / 2 });
+  return base;
 }
 /* the bird's radius for the automatic count: the size box if drawn, else half the usual gap between the person's dots */
 function autoR(){
@@ -1215,7 +1221,7 @@ function runAuto(){
   const person = V.pts.filter(p => !(V.masks || []).some(m => inRect(p, m)) && (!V.zone || inRect(p, V.zone)));
   if (person.length < 4){ F.auto = null; return; }
   const R = autoR(), seeds = person.slice(0, Math.min(8, Math.max(2, Math.floor(person.length / 3))));
-  const r = autoBirds(V.data, V.W, V.H, { R, seeds, known:person });
+  const r = autoBirdsBanded(V.data, V.W, V.H, autoOpts({ R, seeds, known:person }));
   const pts = r.pts.filter(q => (!V.zone || inRect(q, V.zone)) && !(V.masks || []).some(m => inRect(q, m)));
   const cmp = autoCompare(person, pts, seeds, R, chap);
   F.auto = { photoId:V.photoId, R, seeds, pts, person0:person.map(p => p.slice()), cmp };

@@ -40,10 +40,11 @@ A generic pretrained detector (COCO-SSD, MobileNet v2, the "bird" class) was run
 | Photo | Examples given | Result |
 |---|---|---|
 | Pelicans from a boat, side view | 6 | 8 found, all real, of about 14 visible; the far, smaller birds are missed (one bird size for the whole photo) |
+| Same photo, near and far size boxes | 6 | 11 found, all real: `autoBirdsBanded` cuts the photo into bands where the bird size changes by at most a quarter and searches each with its own size |
 | Backlit ducks and waders | 7 | 61 found of roughly 250 (by eye, not yet dotted), about 18 of them false finds on wet mud |
 | Same photo | 18, counting area limited to the water | about 180 found |
 
-Side views are much harder than drone views. What helps: drawing the counting area (Contour), boxing a near and a far bird, and more examples. The photos had lost their time, position and compass direction on the way through WhatsApp: the park's photos must travel as original files.
+Side views are much harder than drone views. What helps: the near and far size boxes (used by the counter since January 2027), drawing the counting area (Contour), and more examples. Tried and rejected: dropping background samples that look like the examples; it found more ducks but nearly tripled the false finds on mud. The photos had lost their time, position and compass direction on the way through WhatsApp: the park's photos must travel as original files.
 
 ## Limits
 

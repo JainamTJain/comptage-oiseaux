@@ -567,7 +567,8 @@ const TEAM = (() => {
     const d = await api("GET", "/dots?id=" + encodeURIComponent(id)); if (!d.ok){ $("#viewBody").innerHTML = `<p class="tm-err">${esc(errText(d))}</p>`; return; }
     let imgUrl = null, gone = false;
     try {
-      if (DEMO){ imgUrl = URL.createObjectURL(demoJpeg()); }
+      if (DEMO && d.img){ imgUrl = d.img; const im = new Image(); await new Promise(r => { im.onload = r; im.onerror = r; im.src = d.img; }); d.w = im.naturalWidth; d.h = im.naturalHeight; }
+      else if (DEMO){ imgUrl = URL.createObjectURL(demoJpeg()); }
       else { const r = await fetch(base() + "/img?id=" + encodeURIComponent(id), { headers:{ "X-Token":AUTH.token } }); if (r.ok) imgUrl = URL.createObjectURL(await r.blob()); else gone = r.status === 410; }
     } catch(e){}
     const col = c => (d.colors && d.colors[c]) || PAL[Math.max(0, d.species.indexOf(c)) % PAL.length];
@@ -712,7 +713,7 @@ const TEAM = (() => {
     const sessions = [
       ses("d1", "DJ-01", "S1", { PELON:36 }, { eye:36, review:"ok", review_by:"CAP-N", at:day + "T07:00:00.000Z", received:day + "T07:00:00.000Z" }),
       ses("d2", "DJ-01", "S1", { PELON:22 }, { review:"back", review_by:"CAP-N", review_reason:"missed", review_note:"Le groupe à gauche n'est pas pointé.", at:t1, received:t1 }),
-      ses("d3", "DJ-02", "S1", { EGRAL:70 }, { eye:40, at:t1, received:t1 }),
+      ses("d3", "DJ-02", "S1", { EUDAL:42, EGRAL:8, AJAAJ:4 }, { eye:40, at:t1, received:t1 }),
       ses("d4", "DJ-02", "S1", { PELON:40 }, { secs:12, at:t2, received:t2 }),
       ses("d5", "DJ-03", "S2", { PHORU:18 }, { complete:null }),
       ses("d6", "DJ-01", "S1", { PELON:14 }, { at:t2, received:t2 }),
@@ -727,7 +728,7 @@ const TEAM = (() => {
     const records = [
       rec("r1", "DJ-01", "S1", "PELON", 36, "d1", { eye:36, review:"ok", at:day + "T07:00:00.000Z", received:day + "T07:00:00.000Z" }),
       rec("r2", "DJ-01", "S1", "PELON", 22, "d2", { review:"back", at:t1, received:t1 }),
-      rec("r3", "DJ-02", "S1", "EGRAL", 70, "d3", { eye:40 }),
+      rec("r3", "DJ-02", "S1", "EUDAL", 42, "d3", { eye:30 }), rec("r3b", "DJ-02", "S1", "EGRAL", 8, "d3", { eye:7 }), rec("r3c", "DJ-02", "S1", "AJAAJ", 4, "d3", { eye:3 }),
       rec("r4", "DJ-02", "S1", "PELON", 40, "d4"),
       rec("r5", "DJ-03", "S2", "PHORU", 18, "d5"),
       rec("r6", "DJ-01", "S1", "PELON", 14, "d6", { at:t2, received:t2 }),
@@ -737,13 +738,22 @@ const TEAM = (() => {
       rec("r10", "DJ-02", "S1", "EGRAL", 12, "d10", { eye:12 })
     ];
     // possible double count: DJ-01 and DJ-02, same sector, same species, within 60 minutes
-    records[3].at = t2; records[3].received = t2;
+    const r4 = records.find(r => r.id === "r4"); r4.at = t2; r4.received = t2;
     const dots = {};
     for (const s of sessions){
       const pts = []; let k = 0;
       for (const c of s.species) for (let i = 0; i < (s.counts[c] || 0); i++, k++) pts.push([20 + (k % 8) * 10, 16 + Math.floor(k / 8) * 10, c]);
       dots[s.id] = { ok:true, id:s.id, code:s.code, sector:s.sector, day:s.day, species:s.species, counts:s.counts, dots:pts, complete:s.complete, w:120, h:90, colors:null, eye:s.eye, total:s.total, secs:s.secs, review:s.review, review_by:s.review_by, review_at:s.review_at, review_reason:s.review_reason, review_note:s.review_note, photo:{ view:"side" } };
     }
+    // three sessions show real photos: the guided examples' own pictures with their hand-placed birds. The returned photo
+    // (d2) leaves the pelicans on the left undotted, which is exactly why the captain sent it back.
+    try {
+      const real = (id, img, pts) => { const row = dots[id]; row.img = img; row.dots = pts; row.w = null; row.h = null; row.complete = null; };
+      const pel = TUT.pos.map(([x, y]) => [x, y, "PELON"]), minX = [...pel].sort((a, b) => a[0] - b[0]);
+      real("d1", TUT.url, pel);
+      real("d2", TUT.url, minX.slice(14).slice(0, 22));
+      real("d3", TUT2.url, TUT2.pos.map(p => [p[0], p[1], p[2]]));
+    } catch(e){}
     const park = { role, meCode, meSector, sectors, people, sessions, records, dots, audit:[{ at:t0, actor:"ADM-01", action:"create", target:"CAP-N", detail:"captain S1" }], storage:{ used_bytes:120e6, limit_bytes:1e9, pruned_photos:0 } };
     const swap = (from, to) => {
       if (!to || from === to) return;

@@ -7,6 +7,20 @@
 const TEAM = (() => {
   const L = {
     fr: {
+      tabReview:"À valider", rvWait:"{n} photos attendent votre décision", rvWait1:"1 photo attend votre décision", rvNone:"Aucune photo à valider sur cette période.",
+      rvBulk:"Valider les {n} photos sans alerte", rvBulkAsk:"Valider {n} photos sans alerte ? Vous pourrez revenir sur chaque décision.", rvBulkDone:"{n} photos validées",
+      rvOwn:"Vos propres photos sont validées par le colonel.", rvClean:"Sans alerte", rvFlagGap:"Écart avec le carnet : {g} %", rvFlagFast:"Pointée très vite", rvFlagArea:"Zone comptée non indiquée",
+      rvOkH:"Validées", rvBackH:"Renvoyées, en attente de l'agent", rvNoH:"Refusées, hors des feuilles",
+      rvOk:"Valider", rvBack:"Renvoyer à l'agent", rvNo:"Refuser", rvUndo:"Annuler la décision", rvSendBack:"Renvoyer", rvSendNo:"Refuser la photo",
+      rvWhy:"Pourquoi ?", rvNote:"Message pour l'agent", rvNoteD:"Facultatif si une raison est choisie. Par exemple : le groupe à gauche n'est pas pointé.", rvNeed:"Choisissez une raison ou écrivez un message.",
+      rvR_missed:"Oiseaux oubliés", rvR_species:"Espèces à revoir", rvR_blurry:"Photo floue ou trop lointaine", rvR_double:"Déjà comptés sur une autre photo", rvR_other:"Autre",
+      rvSt_:"En attente", rvSt_ok:"Validée", rvSt_no:"Refusée", rvSt_back:"À corriger", rvBy:"{d} par {c}, {w}",
+      rvHint:"Chaque groupe est-il pointé, et les espèces sont-elles justes ? Le cadre en pointillés est la zone que l'agent dit avoir entièrement comptée.",
+      rvMineH:"À corriger", rvMineD:"Votre capitaine a renvoyé ces photos. Corrigez-les puis enregistrez : elles repartent en validation.", rvFix:"Corriger cette photo",
+      rvCarnet:"Carnet {a}, points {b}", rvSecs:"{m} min de pointage", rvTaken:"prise à {h}", rvSun:"soleil à {e}°", rvDrone:"drone vu de dessus", rvLight_hard:"lumière dure", rvLight_back:"contre-jour", rvLight_low:"soleil bas", rvLight_good:"bonne lumière", rvLight_dark:"nuit",
+      tmPending:"Lignes de photos pas encore validées : {n}. Elles comptent dans les feuilles tant qu'elles ne sont pas refusées.", tmRefused:"Lignes de photos refusées, hors des feuilles : {n}",
+      tmOkOnly:"Validées seulement", tmOkOnlyD:"Feuilles et tableaux avec les seules photos validées, plus les comptages du carnet",
+      tmAddTeam:"Ajouter un membre à mon équipe", tmAddTeamD:"Un agent ou un écogarde de votre secteur, {s}. Il pourra se connecter tout de suite avec le code provisoire.", tmBy:"créé par {c}",
       tmTryShort:"Rien n'est envoyé sans compte.", tmOthersShort:"{n} en attente pour un autre compte", tmOthers:"{n} en attente pour {c} : ce compte doit se connecter sur ce téléphone pour les envoyer.",
       tmCmpH:"Carnet et outil", tmCmpD:"Pour chaque espèce et chaque secteur, le chiffre du carnet comparé aux points, sur les photos où le chiffre du carnet a été saisi. Concordant : écart de 5 oiseaux au plus sous 50 oiseaux, 10 % au plus au-delà, 15 % pour les carrés.",
       tmCmpNone:"Aucune photo de cette période n'a de chiffre du carnet. Saisissez-le à l'étape Vérifiez et enregistrez.", tmCmpSum:"Lignes concordantes : {a} sur {b}", tmCmpBig:"Lignes de 50 oiseaux ou plus concordantes : {a} sur {b} ({p} %). La porte C demande 80 % sur trois comptages mensuels de suite.",
@@ -44,12 +58,27 @@ const TEAM = (() => {
       tmErrOld:"Le code secret actuel est incorrect.", tmErrSame:"Les deux codes ne sont pas identiques.", tmErrExists:"Ce code existe déjà.", tmErrSector:"Choisissez un secteur.",
       tmErrCode:"Le code : 3 à 12 lettres, chiffres ou tirets.", tmErrNew:"Choisissez un code différent du provisoire.",
       help_team:[["Qui voit quoi ?","Un agent voit son travail. Un capitaine voit son secteur. Le colonel et les administrateurs voient tout le parc."],
-        ["Comment créer un compte ?","Onglet Personnes, Créer un compte. Donnez le code et le code secret provisoire à la personne. Elle choisira son propre code à la première connexion."],
+        ["Comment créer un compte ?","Onglet Personnes. Le colonel crée capitaines et agents ; un capitaine ajoute les agents et écogardes de son secteur. Donnez le code et le code secret provisoire à la personne. Elle choisira son propre code à la première connexion."],
+        ["Valider les photos","Onglet À valider. Ouvrez chaque photo : si le pointage est juste, Valider. S'il manque des oiseaux ou si une espèce est fausse, Renvoyer à l'agent avec un mot ; il corrige et la photo revient. Refuser retire la photo des feuilles. Les photos d'un capitaine sont validées par le colonel."],
         ["Quelqu'un a oublié son code secret","Onglet Personnes, Nouveau code provisoire. Un capitaine peut le faire pour les agents de son secteur."],
         ["Doublons possibles","Deux personnes du même secteur ont noté la même espèce à moins d'une heure d'intervalle. Regardez les photos et décochez la ligne qui compte le même groupe une deuxième fois. Les feuilles suivent vos choix."],
         ["Les comptages au carnet restent-ils officiels ?","Oui. Pendant les premiers mois, comparez la feuille de l'outil avec la feuille du carnet, secteur par secteur."]]
     },
     en: {
+      tabReview:"To validate", rvWait:"{n} photos wait for your decision", rvWait1:"1 photo waits for your decision", rvNone:"No photo to validate in this period.",
+      rvBulk:"Validate the {n} photos with no warning", rvBulkAsk:"Validate {n} photos with no warning? You can change each decision later.", rvBulkDone:"{n} photos validated",
+      rvOwn:"Your own photos are validated by the colonel.", rvClean:"No warning", rvFlagGap:"Gap with the notebook: {g} %", rvFlagFast:"Dotted very fast", rvFlagArea:"Counted area not marked",
+      rvOkH:"Validated", rvBackH:"Returned, waiting for the ranger", rvNoH:"Refused, left out of the sheets",
+      rvOk:"Validate", rvBack:"Return to the ranger", rvNo:"Refuse", rvUndo:"Undo the decision", rvSendBack:"Return", rvSendNo:"Refuse the photo",
+      rvWhy:"Why?", rvNote:"Message for the ranger", rvNoteD:"Optional if a reason is chosen. For example: the flock on the left is not dotted.", rvNeed:"Choose a reason or write a message.",
+      rvR_missed:"Birds missed", rvR_species:"Species to check", rvR_blurry:"Blurry or too far", rvR_double:"Already counted on another photo", rvR_other:"Other",
+      rvSt_:"Waiting", rvSt_ok:"Validated", rvSt_no:"Refused", rvSt_back:"To correct", rvBy:"{d} by {c}, {w}",
+      rvHint:"Is every flock dotted, and are the species right? The dashed frame is the area the ranger says was counted in full.",
+      rvMineH:"To correct", rvMineD:"Your captain returned these photos. Correct them, then save: they go back for validation.", rvFix:"Correct this photo",
+      rvCarnet:"Notebook {a}, dots {b}", rvSecs:"{m} min of dotting", rvTaken:"taken at {h}", rvSun:"sun at {e}°", rvDrone:"drone looking down", rvLight_hard:"hard light", rvLight_back:"against the light", rvLight_low:"low sun", rvLight_good:"good light", rvLight_dark:"night",
+      tmPending:"Photo rows not validated yet: {n}. They count in the sheets unless refused.", tmRefused:"Refused photo rows, left out of the sheets: {n}",
+      tmOkOnly:"Validated only", tmOkOnlyD:"Sheets and tables with validated photos only, plus notebook counts",
+      tmAddTeam:"Add someone to my team", tmAddTeamD:"A ranger or eco guard of your sector, {s}. They can sign in straight away with the temporary passcode.", tmBy:"created by {c}",
       tmTryShort:"Nothing is sent without an account.", tmOthersShort:"{n} waiting for another account", tmOthers:"{n} waiting for {c}: that account must sign in on this phone to send them.",
       tmCmpH:"Notebook and tool", tmCmpD:"For each species and sector, the notebook count against the dots, on photos where the notebook count was entered. In agreement: within 5 birds under 50 birds, within 10 % above, 15 % for squares.",
       tmCmpNone:"No photo in this period has a notebook count. Enter it at the Check and save step.", tmCmpSum:"Rows in agreement: {a} of {b}", tmCmpBig:"Rows of 50 birds or more in agreement: {a} of {b} ({p} %). Gate C asks for 80 % over three monthly counts in a row.",
@@ -87,7 +116,8 @@ const TEAM = (() => {
       tmErrOld:"The current passcode is wrong.", tmErrSame:"The two passcodes differ.", tmErrExists:"This code already exists.", tmErrSector:"Choose a sector.",
       tmErrCode:"Code: 3 to 12 letters, digits or dashes.", tmErrNew:"Choose a passcode different from the temporary one.",
       help_team:[["Who sees what?","A ranger sees their own work. A captain sees their sector. The colonel and administrators see the whole park."],
-        ["How do I create an account?","People tab, Create an account. Give the code and temporary passcode to the person. They choose their own at first sign-in."],
+        ["How do I create an account?","People tab. The colonel creates captains and rangers; a captain adds the rangers and eco guards of his sector. Give the code and temporary passcode to the person. They choose their own at first sign-in."],
+        ["Validating photos","To validate tab. Open each photo: if the dots are right, Validate. If birds are missing or a species is wrong, Return to the ranger with a note; they correct it and it comes back. Refuse leaves the photo out of the sheets. A captain's photos are validated by the colonel."],
         ["Someone forgot their passcode","People tab, New temporary passcode. A captain can do it for rangers of their sector."],
         ["Possible double counts","Two people in the same sector logged the same species less than an hour apart. Look at the photos and untick the row that counts the same flock again. The sheets follow your choices."],
         ["Do notebook counts stay official?","Yes. In the first months, compare the tool's sheet with the notebook sheet, sector by sector."]]
@@ -98,7 +128,7 @@ const TEAM = (() => {
   const RANKS = ["ranger","captain","colonel","admin"];
   const rank = r => RANKS.indexOf(r);
   let SECTORS = JSON.parse(ls("flock.sectors") || "[]");
-  const S = { tab:null, from:new Date().toISOString().slice(0, 10), to:new Date().toISOString().slice(0, 10), sector:"", data:null, team:null, people:null, person:null };
+  const S = { okOnly:false, tab:null, from:new Date().toISOString().slice(0, 10), to:new Date().toISOString().slice(0, 10), sector:"", data:null, team:null, people:null, person:null };
   const me = () => AUTH && AUTH.user;
   const base = () => (PREFS.upload || "").replace(/\/+$/, "");
   const roleName = r => t("tmRole_" + r);
@@ -128,6 +158,8 @@ const TEAM = (() => {
     if (e === "this code already exists") return t("tmErrExists");
     if (e === "choose a sector" || e === "unknown sector") return t("tmErrSector");
     if (e.startsWith("code:")) return t("tmErrCode");
+    if (e === "give a reason or a note") return t("rvNeed");
+    if (e === "you cannot judge your own photo") return t("rvOwn");
     return e;
   }
   const LOCK_WARN = 3;
@@ -276,11 +308,11 @@ const TEAM = (() => {
   function tabs(){
     const r = me().role;
     if (r === "ranger") return ["mine"];
-    const out = ["team", "results", "people"];
+    const out = ["review", "team", "results", "people"];
     if (r === "admin") out.push("sectors", "log");
     return out;
   }
-  const TABNAME = { team:"tabTeam", results:"tabResults", people:"tabPeople", sectors:"tabSectors", log:"tabLog", mine:"tmMine" };
+  const TABNAME = { review:"tabReview", team:"tabTeam", results:"tabResults", people:"tabPeople", sectors:"tabSectors", log:"tabLog", mine:"tmMine" };
   function render(){
     const u = me(); if (!u){ go("home"); return; }
     const list = tabs(); if (!list.includes(S.tab)) S.tab = list[0];
@@ -308,6 +340,7 @@ const TEAM = (() => {
   async function load(){
     loading();
     if (S.tab === "mine") return loadMine();
+    if (S.tab === "review") return loadReview();
     if (S.tab === "team") return loadTeam();
     if (S.tab === "results") return loadResults();
     if (S.tab === "people") return loadPeople();
@@ -315,19 +348,63 @@ const TEAM = (() => {
     if (S.tab === "log") return loadLog();
   }
   const when = s => s ? new Date(s).toLocaleString(LANG === "en" ? "en-GB" : "fr-FR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) : "";
-  function sessionList(sessions){
+  function sessionList(sessions, extra){
     if (!sessions.length) return `<p class="note tm-pad">${t("tmNothing")}</p>`;
-    return `<div class="list tm-ses">${sessions.map(s => `<button class="dl" data-ses="${esc(s.id)}"><span class="t"><b>${s.species.map((c, i) => `<i class="tm-sw" style="background:${PAL[i % PAL.length]}"></i>${esc(spLabel(c))} <span class="num">${fmt(s.counts[c] || 0)}</span>`).join(" ")}</b><span>${esc(s.code)}, ${esc(secName(s.sector))}, ${when(s.at || s.received) || esc(s.day)}${s.photo_pruned ? ", " + t("tmPhotoGone") : ""}</span></span><span class="x">${t("tmSee")}</span></button>`).join("")}</div>`;
+    return `<div class="list tm-ses">${sessions.map(s => `<button class="dl" data-ses="${esc(s.id)}"><span class="t"><b>${s.species.map((c, i) => `<i class="tm-sw" style="background:${PAL[i % PAL.length]}"></i>${esc(spLabel(c))} <span class="num">${fmt(s.counts[c] || 0)}</span>`).join(" ")}</b><span>${esc(s.code)}, ${esc(secName(s.sector))}, ${when(s.at || s.received) || esc(s.day)}${s.photo_pruned ? ", " + t("tmPhotoGone") : ""}</span>${extra ? extra(s) : ""}</span><span class="x">${stTag(s.review)}${t("tmSee")}</span></button>`).join("")}</div>`;
   }
-  function bindSessions(){ $("#tmBody").querySelectorAll("[data-ses]").forEach(b => b.onclick = () => viewSession(b.dataset.ses)); }
+  const stTag = r => `<span class="tm-tag rv-${r || "wait"}">${t("rvSt_" + (r || ""))}</span>`;
+  function bindSessions(ctx){ $("#tmBody").querySelectorAll("[data-ses]").forEach(b => b.onclick = () => viewSession(b.dataset.ses, ctx)); }
 
   async function loadMine(){
     const j = await api("GET", "/data?" + q()); if (!j.ok) return failed(j);
     S.data = j;
     const photos = j.sessions.length, birds = j.sessions.reduce((a, s) => a + s.total, 0), hand = j.records.filter(r => r.source === "tally").length;
-    body(`<div class="tm-kpis"><div><b class="num">${fmt(photos)}</b><span>${t("tmPhotos")}</span></div><div><b class="num">${fmt(birds)}</b><span>${t("tmBirds")}</span></div><div><b class="num">${fmt(hand)}</b><span>${t("tmHand")}</span></div></div>
+    const back = j.sessions.filter(s => s.review === "back");
+    body(`${back.length ? `<div class="card rv-mine"><b>${t("rvMineH")}</b><p class="note">${t("rvMineD")}</p>${back.map(s => `<div class="rv-mine-r"><span><b>${s.species.map(c => `${esc(spLabel(c))} <span class="num">${fmt(s.counts[c] || 0)}</span>`).join(", ")}</b>
+          <small>${when(s.at || s.received)}${s.review_reason ? ", " + t("rvR_" + s.review_reason) : ""}${s.review_by ? ", " + esc(s.review_by) : ""}</small>${s.review_note ? `<q>${esc(s.review_note)}</q>` : ""}</span>
+          <button class="btn primary sm" data-fix="${esc(s.id)}">${t("rvFix")}</button></div>`).join("")}</div>` : ""}
+      <div class="tm-kpis"><div><b class="num">${fmt(photos)}</b><span>${t("tmPhotos")}</span></div><div><b class="num">${fmt(birds)}</b><span>${t("tmBirds")}</span></div><div><b class="num">${fmt(hand)}</b><span>${t("tmHand")}</span></div></div>
       <p class="note tm-pad">${t("tmMyPhone", { n:QUEUE.length })}</p><div class="sec">${t("tmSessions")}</div>${sessionList(j.sessions)}`);
     bindSessions();
+    $("#tmBody").querySelectorAll("[data-fix]").forEach(b => b.onclick = () => reopenPhoto(b.dataset.fix));
+  }
+
+  /* captain validation: the eco guards dot, the captain (or the colonel, for a captain's own photos) says yes or no.
+     Photos with a warning come first: a big gap with the notebook, dotting much faster than anyone can tap, or no area
+     marked as counted in full. */
+  function warnings(s, records){
+    const w = [], rs = records.filter(r => r.photo_id === s.id && r.eye != null);
+    if (rs.length){
+      const eye = rs.reduce((a, r) => a + r.eye, 0), tool = rs.reduce((a, r) => a + r.count, 0), d = tool - eye;
+      if (eye < 50 ? Math.abs(d) > 5 : Math.abs(d / eye) > 0.10) w.push(t("rvFlagGap", { g:eye ? `${d > 0 ? "+" : ""}${Math.round(100 * d / eye)}` : "+" }));
+    }
+    if (s.mode === "label" && s.dots_n >= 30 && s.secs > 0 && s.secs / s.dots_n < 0.5) w.push(t("rvFlagFast"));
+    if (s.mode === "label" && !s.complete) w.push(t("rvFlagArea"));
+    return w;
+  }
+  const canJudge = s => { const u = me(); return s.code !== u.code && (rank(u.role) >= rank("colonel") || (u.role === "captain" && s.sector === u.sector)); };
+  async function loadReview(){
+    const j = await api("GET", "/data?" + q()); if (!j.ok) return failed(j);
+    S.data = j;
+    const u = me(), mine = j.sessions.filter(canJudge), own = j.sessions.some(s => s.code === u.code && u.role === "captain");
+    const wait = mine.filter(s => !s.review).map(s => Object.assign(s, { warn:warnings(s, j.records) })).sort((a, b) => b.warn.length - a.warn.length || (a.at || "").localeCompare(b.at || ""));
+    const clean = wait.filter(s => !s.warn.length), by = k => mine.filter(s => s.review === k);
+    const flagLine = s => `<span class="rv-flags">${s.warn.length ? s.warn.map(x => `<span class="tm-tag look">${esc(x)}</span>`).join("") : `<span class="tm-tag ok">${t("rvClean")}</span>`}</span>`;
+    const group = (k, h) => { const l = by(k); return l.length ? `<details class="more rv-done"><summary>${t(h)} <span class="num">${fmt(l.length)}</span></summary>${sessionList(l)}</details>` : ""; };
+    body(`${j.truncated ? `<p class="tm-err tm-pad">${t("tmTruncated")}</p>` : ""}
+      <div class="rv-head"><b class="disp">${wait.length ? t(wait.length === 1 ? "rvWait1" : "rvWait", { n:fmt(wait.length) }) : t("rvNone")}</b>
+        ${clean.length > 1 ? `<button class="btn line" id="rvBulk">${t("rvBulk", { n:fmt(clean.length) })}</button>` : ""}</div>
+      ${own ? `<p class="note tm-pad">${t("rvOwn")}</p>` : ""}
+      ${wait.length ? sessionList(wait, flagLine) : ""}
+      ${group("back", "rvBackH")}${group("no", "rvNoH")}${group("ok", "rvOkH")}`);
+    bindSessions("review");
+    const bulk = $("#rvBulk");
+    if (bulk) bulk.onclick = async () => {
+      if (!confirm(t("rvBulkAsk", { n:fmt(clean.length) }))) return;
+      bulk.disabled = true; let n = 0;
+      for (const s of clean){ const r = await api("POST", "/review", { id:s.id, decision:"ok" }); if (r.ok) n++; else { toast(errText(r)); break; } }
+      toast(t("rvBulkDone", { n:fmt(n) })); loadReview();
+    };
   }
 
   async function loadTeam(){
@@ -379,7 +456,10 @@ const TEAM = (() => {
     S.data = j; paintResults();
   }
   function paintResults(){
-    const j = S.data, kept = j.records.filter(r => !r.excluded);
+    const j = S.data, photoRow = r => !!r.photo_id && r.source !== "tally";
+    // refused photos never reach the sheets; with "validated only", only validated photos and notebook counts do
+    const kept = j.records.filter(r => !r.excluded && !(photoRow(r) && r.review === "no") && !(S.okOnly && photoRow(r) && r.review !== "ok"));
+    const nWait = j.records.filter(r => !r.excluded && photoRow(r) && !r.review).length, nNo = j.records.filter(r => !r.excluded && photoRow(r) && r.review === "no").length;
     const secs = [...new Set(kept.map(r => r.sector))].sort(), sps = [...new Set(kept.map(r => r.sp))];
     const cell = {}; for (const r of kept){ const k = r.sp + "|" + r.sector; cell[k] = (cell[k] || 0) + r.count; }
     const tot = sp => secs.reduce((a, s) => a + (cell[sp + "|" + s] || 0), 0);
@@ -389,6 +469,9 @@ const TEAM = (() => {
     body(`${j.truncated ? `<p class="tm-err tm-pad">${t("tmTruncated")}</p>` : ""}${kept.length ? `<div class="tm-table"><table><tr><th>${t("tmSpecies")}</th>${secs.map(s => `<th class="r">${esc(secName(s))}</th>`).join("")}<th class="r">${t("tmTotal")}</th></tr>
         ${sps.map(sp => `<tr><td><b>${esc(spLabel(sp))}</b><br><small class="mono">${esc(sp)}</small></td>${secs.map(s => `<td class="r num">${cell[sp + "|" + s] ? fmt(cell[sp + "|" + s]) : ""}</td>`).join("")}<td class="r num"><b>${fmt(tot(sp))}</b></td></tr>`).join("")}</table></div>` : `<p class="note tm-pad">${t("tmNothing")}</p>`}
       ${nEx ? `<p class="note tm-pad">${t("tmExcluded", { n:nEx })}</p>` : ""}
+      ${nNo ? `<p class="note tm-pad">${t("tmRefused", { n:fmt(nNo) })}</p>` : ""}
+      ${nWait ? `<p class="note tm-pad">${t("tmPending", { n:fmt(nWait) })}</p>` : ""}
+      <label class="rv-okonly"><input type="checkbox" id="tmOkOnly"${S.okOnly ? " checked" : ""}><span><b>${t("tmOkOnly")}</b><small>${t("tmOkOnlyD")}</small></span></label>
       <div class="sec">${t("tmDoubles")}</div><p class="note">${t("tmDoublesD")}</p>
       ${dbl.length ? dbl.map(g => `<div class="card tm-dbl"><b>${esc(spLabel(g[0].sp))}, ${esc(secName(g[0].sector))}, ${esc(dmy(g[0].day))}</b>${g.map(recRow).join("")}</div>`).join("") : `<p class="note tm-pad">${t("tmNoDoubles")}</p>`}
       ${cmpHtml(cmp)}
@@ -408,7 +491,8 @@ const TEAM = (() => {
       paintResults();
     });
     bindSessions();
-    const stem = `${S.from}${S.to !== S.from ? "_" + S.to : ""}${S.sector ? "_" + S.sector : ""}`;
+    $("#tmOkOnly").onchange = e => { S.okOnly = e.target.checked; paintResults(); };
+    const stem = `${S.from}${S.okOnly ? "_validees" : ""}${S.to !== S.from ? "_" + S.to : ""}${S.sector ? "_" + S.sector : ""}`;
     $("#xSecSheet").onclick = async () => deliver(await buildXlsx(appRecords(kept, "sector")), `IWC_Djoudj_secteurs_${stem}.xlsx`);
     $("#xParkSheet").onclick = async () => deliver(await buildXlsx(appRecords(kept, "park")), `IWC_Djoudj_parc_${stem}.xlsx`);
     $("#xCheck").onclick = () => deliver(csvBlob(checkRows(dbl)), `verifier_${stem}.csv`);
@@ -461,18 +545,61 @@ const TEAM = (() => {
   const csvBlob = rows => new Blob(["\ufeff" + rows.map(r => r.map(csvCell).join(",")).join("\n")], { type:"text/csv" });
 
   /* one session's photo with its dots, coloured by species */
-  async function viewSession(id){
+  /* the photo's own time, light and view, read on the phone from the file: helps judge whether species could be told apart */
+  function photoFacts(c){
+    if (!c) return [];
+    const out = [];
+    if (c.taken) out.push(t("rvTaken", { h:new Date(c.taken).toLocaleTimeString(LANG === "en" ? "en-GB" : "fr-FR", { hour:"2-digit", minute:"2-digit" }) }));
+    if (c.view === "aerial") out.push(t("rvDrone"));
+    if (c.sunEl != null) out.push(t("rvSun", { e:c.sunEl }));
+    if (c.light) out.push(t("rvLight_" + c.light));
+    return out;
+  }
+  async function viewSession(id, ctx){
     $("#viewH").textContent = t("tmSessions"); $("#viewBody").innerHTML = `<p class="note">${t("tmLoading")}</p>`; openSheet("#viewSheet");
     const d = await api("GET", "/dots?id=" + encodeURIComponent(id)); if (!d.ok){ $("#viewBody").innerHTML = `<p class="tm-err">${esc(errText(d))}</p>`; return; }
     let imgUrl = null, gone = false;
     try { const r = await fetch(base() + "/img?id=" + encodeURIComponent(id), { headers:{ "X-Token":AUTH.token } }); if (r.ok) imgUrl = URL.createObjectURL(await r.blob()); else gone = r.status === 410; } catch(e){}
     const col = c => (d.colors && d.colors[c]) || PAL[Math.max(0, d.species.indexOf(c)) % PAL.length];
     $("#viewH").textContent = `${d.code}, ${secName(d.sector)}, ${dmy(d.day)}`;
+    const ses = (S.data && S.data.sessions || []).find(s => s.id === id) || { id, code:d.code, sector:d.sector };
+    const recs = (S.data && S.data.records || []).filter(r => r.photo_id === id && r.eye != null);
+    const judge = ctx === "review" && canJudge(ses);
     $("#viewBody").innerHTML = `<div class="tm-legend">${d.species.map(c => `<span><i class="tm-sw" style="background:${col(c)}"></i>${esc(spLabel(c))} <b class="num">${fmt(d.counts[c] || 0)}</b></span>`).join("")}</div>
-      ${gone ? `<p class="note">${t("tmPhotoGone")}</p>` : ""}<canvas id="viewCv" class="tm-view"></canvas>`;
+      <p class="note rv-facts">${[recs.length ? t("rvCarnet", { a:fmt(recs.reduce((a, r) => a + r.eye, 0)), b:fmt(recs.reduce((a, r) => a + r.count, 0)) }) : "", d.secs ? t("rvSecs", { m:fmt(Math.max(1, Math.round(d.secs / 60))) }) : "", ...photoFacts(d.photo)].filter(Boolean).join(", ")}</p>
+      ${gone ? `<p class="note">${t("tmPhotoGone")}</p>` : ""}<canvas id="viewCv" class="tm-view"></canvas>
+      <div id="rvPanel"></div>`;
+    const panel = () => {
+      const box = $("#rvPanel"); if (!box) return;
+      const st = d.review ? `<p class="rv-state">${stTag(d.review)} ${t("rvBy", { d:t("rvSt_" + d.review), c:esc(d.review_by), w:when(d.review_at) })}${d.review_reason ? ", " + t("rvR_" + d.review_reason) : ""}</p>${d.review_note ? `<q class="rv-q">${esc(d.review_note)}</q>` : ""}` : "";
+      if (!judge){ box.innerHTML = st; return; }
+      box.innerHTML = d.review ? `${st}<button class="btn text" id="rvUndo">${t("rvUndo")}</button>`
+        : `<p class="note">${t("rvHint")}</p><div class="rv-bar"><button class="btn primary" id="rvOk">${t("rvOk")}</button><button class="btn line" id="rvBack">${t("rvBack")}</button><button class="btn text" id="rvNo">${t("rvNo")}</button></div><div id="rvWhy"></div>`;
+      const send = async (decision, reason, note) => {
+        const r = await api("POST", "/review", { id, decision, reason:reason || "", note:note || "" });
+        if (!r.ok) return toast(errText(r) || r.error);
+        Object.assign(d, { review:decision, review_by:decision ? me().code : "", review_at:new Date().toISOString(), review_reason:reason || "", review_note:note || "" });
+        Object.assign(ses, { review:decision }); panel(); if (S.tab === "review") loadReview();
+      };
+      const why = decision => {
+        let reason = "";
+        $("#rvWhy").innerHTML = `<div class="sec">${t("rvWhy")}</div><div class="chips rv-chips">${["missed", "species", "blurry", "double", "other"].map(k => `<button data-r="${k}">${t("rvR_" + k)}</button>`).join("")}</div>
+          <label class="field"><span>${t("rvNote")}</span><textarea id="rvNoteIn" rows="2" maxlength="300"></textarea><small>${t("rvNoteD")}</small></label>
+          <p class="tm-err" id="rvErr"></p><button class="btn primary" id="rvGo">${t(decision === "back" ? "rvSendBack" : "rvSendNo")}</button>`;
+        $("#rvWhy").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { reason = reason === b.dataset.r ? "" : b.dataset.r; $("#rvWhy").querySelectorAll("[data-r]").forEach(x => x.classList.toggle("on", x.dataset.r === reason)); });
+        $("#rvGo").onclick = () => { const note = $("#rvNoteIn").value.trim(); if (!reason && !note){ $("#rvErr").textContent = t("rvNeed"); return; } send(decision, reason, note); };
+        $("#rvWhy").scrollIntoView({ behavior:"smooth", block:"nearest" });
+      };
+      const on = (sel, f) => { const b = $(sel); if (b) b.onclick = f; };
+      on("#rvOk", () => send("ok")); on("#rvBack", () => why("back")); on("#rvNo", () => why("no")); on("#rvUndo", () => send(""));
+    };
+    panel();
     const cv = $("#viewCv"), x = cv.getContext("2d"), W = d.w || 1000, H = d.h || 800;
     const draw = img => { cv.width = W; cv.height = H; if (img) x.drawImage(img, 0, 0, W, H); else { x.fillStyle = "#e2e9eb"; x.fillRect(0, 0, W, H); }
       const r = Math.max(3, Math.min(W, H) / 160);
+      // the area the ranger promised was counted in full, dashed, so the captain can see what was left out
+      if (d.complete && d.complete.rects && d.complete.type !== "image"){ x.save(); x.setLineDash([r * 3, r * 2]); x.lineWidth = r / 1.5; x.strokeStyle = "#0e5160";
+        for (const q of d.complete.rects) x.strokeRect(q.x, q.y, q.w, q.h); x.restore(); }
       for (const p of d.dots){ x.beginPath(); x.arc(p[0], p[1], r, 0, 6.2832); x.fillStyle = col(p[2]); x.fill(); x.lineWidth = r / 3; x.strokeStyle = "#fff"; x.stroke(); } };
     if (imgUrl){ const im = new Image(); im.onload = () => { draw(im); URL.revokeObjectURL(imgUrl); }; im.src = imgUrl; } else draw(null);
   }
@@ -481,25 +608,26 @@ const TEAM = (() => {
   async function loadPeople(){
     const j = await api("GET", "/people"); if (!j.ok) return failed(j);
     S.people = j.people;
-    const u = me(), canCreate = rank(u.role) >= rank("colonel");
-    const roles = u.role === "admin" ? ["ranger", "captain", "colonel", "admin"] : ["ranger", "captain"];
+    const u = me(), cap = u.role === "captain", canCreate = rank(u.role) >= rank("captain");
+    const roles = u.role === "admin" ? ["ranger", "captain", "colonel", "admin"] : cap ? ["ranger"] : ["ranger", "captain"];
     const st = p => !p.active ? t("tmStOff") : p.locked ? t("tmStLocked") : p.must_change ? t("tmStNew") : t("tmStActive");
     const canReset = p => p.code !== u.code && (u.role === "admin" || (u.role === "colonel" && rank(p.role) < rank("colonel")) || (u.role === "captain" && p.role === "ranger" && p.sector === u.sector));
-    const canActive = p => p.code !== u.code && (u.role === "admin" || (u.role === "colonel" && rank(p.role) < rank("colonel")));
-    body(`${canCreate ? `<details class="more tm-create"><summary>${t("tmCreate")}</summary>
-        <label class="field"><span>${t("tmCode")}</span><input type="text" id="pcCode" autocapitalize="characters" maxlength="12" placeholder="DJ-07"><small>${t("tmErrCode")}</small></label>
+    const canActive = p => p.code !== u.code && (u.role === "admin" || (u.role === "colonel" && rank(p.role) < rank("colonel")) || (cap && p.role === "ranger" && p.sector === u.sector));
+    const canMove = p => p.code !== u.code && ["captain", "ranger"].includes(p.role) && (u.role === "admin" || u.role === "colonel");
+    body(`${canCreate ? `<details class="more tm-create"${cap ? " open" : ""}><summary>${t(cap ? "tmAddTeam" : "tmCreate")}</summary>${cap ? `<p class="note">${t("tmAddTeamD", { s:esc(secName(u.sector)) })}</p>` : ""}
+        <label class="field"><span>${t("tmCodeOf")}</span><input type="text" id="pcCode" autocapitalize="characters" maxlength="12" placeholder="DJ-07"><small>${t("tmErrCode")}</small></label>
         <label class="field"><span>${t("tmName")}</span><input type="text" id="pcName" maxlength="60"></label>
-        <label class="field"><span>${t("tmRole")}</span><select id="pcRole">${roles.map(r => `<option value="${r}">${roleName(r)}</option>`).join("")}</select></label>
+        <label class="field"${cap ? ` style="display:none"` : ""}><span>${t("tmRole")}</span><select id="pcRole">${roles.map(r => `<option value="${r}">${roleName(r)}</option>`).join("")}</select></label>
         <label class="field" id="pcSecF"><span>${t("tmSector")}</span><select id="pcSec">${SECTORS.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select></label>
         <p class="tm-err" id="pcErr"></p><button class="btn primary" id="pcGo">${t("tmCreate")}</button></details>` : ""}
-      ${canCreate || u.role === "captain" ? `<p class="note tm-ready">${t("tmReady", { n:j.people.length, a:j.people.filter(p => p.active && !p.locked && !p.must_change).length, b:j.people.filter(p => p.active && p.must_change).length, c:j.people.filter(p => p.active && p.locked).length, d:j.people.filter(p => !p.active).length })}</p>` : ""}
-      <div class="list tm-people">${j.people.map(p => `<div class="dl tm-p${p.active ? "" : " tm-idle"}"><span class="t"><b><span class="mono">${esc(p.code)}</span>${p.name ? " " + esc(p.name) : ""}</b><span>${esc(roleName(p.role))}${p.sector ? ", " + esc(secName(p.sector)) : ""}, ${st(p)}</span></span>
-        <span class="tm-act">${canReset(p) ? `<button class="btn line sm" data-reset="${esc(p.code)}">${t("tmReset")}</button>` : ""}${canActive(p) && ["captain", "ranger"].includes(p.role) ? `<select class="tm-move" data-move="${esc(p.code)}" aria-label="${t("tmMove")}">${SECTORS.map(x => `<option value="${esc(x.id)}"${x.id === p.sector ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` : ""}${canActive(p) ? `<button class="btn text sm" data-active=""${esc(p.code)}" data-on="${p.active ? 0 : 1}">${p.active ? t("tmDisable") : t("tmEnable")}</button>` : ""}</span></div>`).join("")}</div>`);
+      ${canCreate ? `<p class="note tm-ready">${t("tmReady", { n:j.people.length, a:j.people.filter(p => p.active && !p.locked && !p.must_change).length, b:j.people.filter(p => p.active && p.must_change).length, c:j.people.filter(p => p.active && p.locked).length, d:j.people.filter(p => !p.active).length })}</p>` : ""}
+      <div class="list tm-people">${j.people.map(p => `<div class="dl tm-p${p.active ? "" : " tm-idle"}"><span class="t"><b><span class="mono">${esc(p.code)}</span>${p.name ? " " + esc(p.name) : ""}</b><span>${esc(roleName(p.role))}${p.sector ? ", " + esc(secName(p.sector)) : ""}, ${st(p)}${p.created_by && p.created_by !== "setup" ? ", " + t("tmBy", { c:esc(p.created_by) }) : ""}</span></span>
+        <span class="tm-act">${canReset(p) ? `<button class="btn line sm" data-reset="${esc(p.code)}">${t("tmReset")}</button>` : ""}${canMove(p) ? `<select class="tm-move" data-move="${esc(p.code)}" aria-label="${t("tmMove")}">${SECTORS.map(x => `<option value="${esc(x.id)}"${x.id === p.sector ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` : ""}${canActive(p) ? `<button class="btn text sm" data-active="${esc(p.code)}" data-on="${p.active ? 0 : 1}">${p.active ? t("tmDisable") : t("tmEnable")}</button>` : ""}</span></div>`).join("")}</div>`);
     if (canCreate){
-      const secF = () => { $("#pcSecF").style.display = ["captain", "ranger"].includes($("#pcRole").value) ? "" : "none"; };
+      const secF = () => { $("#pcSecF").style.display = !cap && ["captain", "ranger"].includes($("#pcRole").value) ? "" : "none"; };
       $("#pcRole").onchange = secF; secF();
       $("#pcGo").onclick = async () => {
-        const role = $("#pcRole").value, j2 = await api("POST", "/people/create", { code:$("#pcCode").value.trim().toUpperCase(), name:$("#pcName").value.trim(), role, sector:["captain", "ranger"].includes(role) ? $("#pcSec").value : "" });
+        const role = $("#pcRole").value, j2 = await api("POST", "/people/create", { code:$("#pcCode").value.trim().toUpperCase(), name:$("#pcName").value.trim(), role, sector:cap ? u.sector : ["captain", "ranger"].includes(role) ? $("#pcSec").value : "" });
         if (!j2.ok){ $("#pcErr").textContent = errText(j2); return; }
         showTemp(j2.code, j2.temporary_passcode); loadPeople();
       };

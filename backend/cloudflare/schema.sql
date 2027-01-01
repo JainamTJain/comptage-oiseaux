@@ -3,6 +3,12 @@
 -- Every statement is safe to run twice.
 -- Databases made before 26 December 2026 need, once: ALTER TABLE records ADD COLUMN excluded INTEGER NOT NULL DEFAULT 0;
 --                                                  ALTER TABLE records ADD COLUMN excluded_by TEXT NOT NULL DEFAULT '';
+-- Databases made before 1 January 2027 need, once (captain validation of photos):
+--   ALTER TABLE sessions ADD COLUMN review TEXT NOT NULL DEFAULT '';
+--   ALTER TABLE sessions ADD COLUMN review_by TEXT NOT NULL DEFAULT '';
+--   ALTER TABLE sessions ADD COLUMN review_at TEXT NOT NULL DEFAULT '';
+--   ALTER TABLE sessions ADD COLUMN review_reason TEXT NOT NULL DEFAULT '';
+--   ALTER TABLE sessions ADD COLUMN review_note TEXT NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS users (
   code         TEXT PRIMARY KEY,           -- login, e.g. DJ-07 (not secret)
@@ -56,7 +62,12 @@ CREATE TABLE IF NOT EXISTS sessions (      -- one dotted photo (one or more spec
   meta         TEXT NOT NULL DEFAULT '{}', -- the rest of the phone's record
   photo_key    TEXT NOT NULL DEFAULT '',
   photo_bytes  INTEGER NOT NULL DEFAULT 0,
-  photo_pruned INTEGER NOT NULL DEFAULT 0
+  photo_pruned INTEGER NOT NULL DEFAULT 0,
+  review       TEXT NOT NULL DEFAULT '',   -- '' waiting | ok | no (left out of the sheets) | back (returned to its author)
+  review_by    TEXT NOT NULL DEFAULT '',
+  review_at    TEXT NOT NULL DEFAULT '',
+  review_reason TEXT NOT NULL DEFAULT '',  -- missed | species | blurry | double | other
+  review_note  TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS sessions_day ON sessions(day, sector);
 CREATE INDEX IF NOT EXISTS sessions_code ON sessions(code, day);

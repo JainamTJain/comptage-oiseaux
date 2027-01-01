@@ -402,3 +402,100 @@ async function buildXlsx(recs = RECORDS){
   let wb = await zip.file("xl/workbook.xml").async("string"); zip.file("xl/workbook.xml", wb.replace(/activeTab="\d+"/, 'activeTab="2"'));
   return zip.generateAsync({ type:"blob", mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", compression:"DEFLATE" });
 }
+
+/* =========================================================
+   PHOTO CONTEXT: where, which way, when, and in what light.
+   Read offline from the photo file itself (EXIF and, for drones, XMP).
+   readExif(arrayBuffer) -> { taken, offset, lat, lon, dir, alt, make, model, drone, pitch, relAlt }
+   sunPosition(date, lat, lon) -> { el, az } in degrees (az from north, clockwise)
+   photoContext(exif, fallback) -> what the app keeps with the photo, with a light verdict
+   ========================================================= */
+function readExif(buf){
+  const out = {};
+  try {
+    const v = new DataView(buf); if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return out;
+    const n = Math.min(v.byteLength, 512 * 1024);
+    let o = 2;
+    const tiff = b => {
+      const le = v.getUint16(b) === 0x4949, u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le), rat = p => u32(p) / (u32(p + 4) || 1);
+      const ifd = (p, f) => { const c = u16(p); for (let i = 0; i < c; i++){ const e = p + 2 + i * 12; if (e + 12 > n) break; f(u16(e), u16(e + 2), u32(e + 4), e + 8); } };
+      const str = (cnt, vo) => { const p = cnt > 4 ? b + u32(vo) : vo; let s = ""; for (let i = 0; i < cnt && p + i < n; i++){ const ch = v.getUint8(p + i); if (!ch) break; s += String.fromCharCode(ch); } return s.trim(); };
+      let exifP = 0, gpsP = 0;
+      ifd(b + u32(b + 4), (tag, type, cnt, vo) => {
+        if (tag === 0x010F) out.make = str(cnt, vo); else if (tag === 0x0110) out.model = str(cnt, vo);
+        else if (tag === 0x8769) exifP = u32(vo); else if (tag === 0x8825) gpsP = u32(vo); else if (tag === 0x0132 && !out.taken) out.taken = str(cnt, vo);
+      });
+      if (exifP) ifd(b + exifP, (tag, type, cnt, vo) => { if (tag === 0x9003) out.taken = str(cnt, vo); else if (tag === 0x9011) out.offset = str(cnt, vo); });
+      if (gpsP){
+        const g = {};
+        ifd(b + gpsP, (tag, type, cnt, vo) => {
+          const p = b + u32(vo);
+          if (tag === 1 || tag === 3 || tag === 16) g[tag] = String.fromCharCode(v.getUint8(vo));
+          else if (tag === 2 || tag === 4) g[tag] = rat(p) + rat(p + 8) / 60 + rat(p + 16) / 3600;
+          else if (tag === 5) g.altRef = v.getUint8(vo); else if (tag === 6) g.alt = rat(p); else if (tag === 17) g.dir = rat(p);
+        });
+        if (isFinite(g[2]) && isFinite(g[4]) && (g[2] || g[4])){ out.lat = +(g[2] * (g[1] === "S" ? -1 : 1)).toFixed(6); out.lon = +(g[4] * (g[3] === "W" ? -1 : 1)).toFixed(6); }
+        if (isFinite(g.dir)) out.dir = Math.round(g.dir * 10) / 10 % 360;
+        if (isFinite(g.alt)) out.alt = Math.round((g.altRef === 1 ? -1 : 1) * g.alt);
+      }
+    };
+    while (o + 4 < n){
+      const m = v.getUint16(o), len = v.getUint16(o + 2);
+      if ((m & 0xFF00) !== 0xFF00) break;
+      if (m === 0xFFE1){
+        const s = o + 4;
+        if (v.getUint32(s) === 0x45786966) tiff(s + 6);
+        else {
+          const txt = new TextDecoder().decode(new Uint8Array(buf, s, Math.max(0, Math.min(len - 2, n - s))));
+          const num = k => { const mm = txt.match(new RegExp(k + '\\s*=?\\s*"?\\s*([-+]?[0-9.]+)')) || txt.match(new RegExp("<" + k + ">\\s*([-+]?[0-9.]+)")); return mm ? +mm[1] : null; };
+          const ra = num("drone-dji:RelativeAltitude"), gp = num("drone-dji:GimbalPitchDegree");
+          if (ra != null) out.relAlt = ra; if (gp != null) out.pitch = gp;
+          if (/drone-dji|drone-parrot|drone-autel/i.test(txt)) out.drone = true;
+        }
+      }
+      if (m === 0xFFDA) break;
+      o += 2 + len;
+    }
+  } catch(e){}
+  if (/^(DJI|Parrot|Autel|Skydio)/i.test(out.make || "")) out.drone = true;
+  return out;
+}
+function sunPosition(date, lat, lon){
+  const rad = Math.PI / 180, d = date.getTime() / 86400000 - 10957.5;      // days from J2000
+  const g = (357.529 + 0.98560028 * d) * rad, q = 280.459 + 0.98564736 * d;
+  const L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad, e = (23.439 - 0.00000036 * d) * rad;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const gmst = ((18.697374558 + 24.06570982441908 * d) % 24 + 24) % 24;
+  const H = (gmst * 15 + lon) * rad - ra, phi = lat * rad;
+  const el = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi)) / rad + 180;
+  return { el:el / rad, az:(az % 360 + 360) % 360 };
+}
+/* "2027:01:15 15:32:10" with its offset ("+00:00") if the camera wrote one; otherwise the phone's own time zone */
+function exifDate(taken, offset){
+  const m = /^(\d{4})[:-](\d\d)[:-](\d\d)[ T](\d\d):(\d\d):?(\d\d)?/.exec(taken || ""); if (!m) return null;
+  const [y, mo, dd, h, mi, s] = m.slice(1).map(x => +(x || 0));
+  const off = /^([+-])(\d\d):?(\d\d)$/.exec(offset || "");
+  if (off) return new Date(Date.UTC(y, mo - 1, dd, h, mi, s) - (off[1] === "-" ? -1 : 1) * (+off[2] * 60 + +off[3]) * 60000);
+  return new Date(y, mo - 1, dd, h, mi, s);
+}
+const LIGHT = { HIGH:35, BACK:60 };   // sun higher than 35 degrees: hard light; camera within 60 degrees of the sun: against the light
+function photoContext(x, fallback){
+  x = x || {}; fallback = fallback || {};
+  const c = {};
+  for (const k of ["lat", "lon", "dir", "alt", "make", "model", "pitch", "relAlt"]) if (x[k] != null && x[k] !== "") c[k] = x[k];
+  const when = exifDate(x.taken, x.offset);
+  if (when && !isNaN(when)) c.taken = when.toISOString();
+  // a drone looking down sees birds from above, all the same size; a drone or phone looking across sees them shrink with distance
+  c.view = x.drone && (x.pitch == null || x.pitch <= -50) ? "aerial" : "side";
+  if (x.drone) c.drone = true;
+  const lat = c.lat != null ? c.lat : fallback.lat, lon = c.lon != null ? c.lon : fallback.lon;
+  if (when && !isNaN(when) && lat != null && lon != null){
+    const s = sunPosition(when, lat, lon);
+    c.sunEl = Math.round(s.el); c.sunAz = Math.round(s.az); c.sunFrom = c.lat != null ? "photo" : "place";
+    const off = c.dir != null ? Math.abs(((c.dir - s.az) % 360 + 540) % 360 - 180) : null;
+    c.light = s.el < 0 ? "dark" : off != null && off < LIGHT.BACK && s.el < 60 && c.view === "side" ? "back" : s.el > LIGHT.HIGH ? "hard" : s.el < 6 ? "low" : "good";
+  }
+  return c;
+}
+if (typeof module !== "undefined") Object.assign(module.exports || (module.exports = {}), { readExif, sunPosition, exifDate, photoContext });

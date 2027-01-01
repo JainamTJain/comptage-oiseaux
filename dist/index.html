@@ -532,7 +532,18 @@ details.more[open] summary::after{content:"\2212"}
 
 /* guided tours */
 .tutpick{margin-bottom:8px}
+.tutpick.rec{border-color:var(--brand);background:var(--brand-soft)}
+.tutrec{display:block;margin-top:6px;color:var(--brand);font-size:15px;font-weight:700}
 .tutdone{display:block;margin-top:6px;color:var(--ok);font-size:15px;font-weight:700}
+.chain-rec{margin:0 0 12px;padding:14px 16px;border:1.5px solid var(--brand);border-radius:var(--rp);background:var(--card)}
+.chain-rec h3{font-family:var(--display);font-stretch:78%;font-size:22px;margin:4px 0 8px}
+.chain-rec img{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin:8px 0}
+.chain-rec dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0}
+.chain-rec dt{color:var(--mute);font-size:15px}
+.chain-rec dd{margin:0;font-weight:700}
+.chain-end{margin:12px 0;padding:16px;border-radius:var(--rp);background:var(--card);border:1.5px solid var(--line)}
+.chain-end ol{margin:8px 0 0;padding-left:0;list-style:none}
+.chain-end li{margin:6px 0}
 .tut2tab{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
 .tut2tab th,.tut2tab td{padding:8px 6px;border-bottom:1px solid var(--hair);text-align:left}
 .tut2tab th{border-bottom:2px solid var(--ink);font-weight:700}
@@ -1107,7 +1118,22 @@ fr:{
 appName:"Comptage Djoudj", heroKick:"Recensement des oiseaux d'eau", photoCredit:"Pélicans blancs, vue de drone", pickKick:"Pointer une photo", tipLang:"Langue : français, wolof, english", tipHelp:"Aide sur cet écran", tipBack:"Retour", tipClose:"Fermer", tipUndo:"Annuler le dernier geste (Z)", tipFit:"Voir toute la photo (F)", tipMore:"Plus d'outils : effacer, recommencer, autre photo", tipZoomIn:"Zoomer (+)", tipZoomOut:"Dézoomer (−)", vUndo:"Annuler", vFit:"Recadrer", vMore:"Outils", keysH:"Raccourcis clavier", keysL:"<kbd>Z</kbd> annuler <kbd>F</kbd> toute la photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>1</kbd> zoom 100 % <kbd>H</kbd> maintenir : sans les points <kbd>N</kbd> case suivante <kbd>Espace</kbd> + glisser : déplacer", legFound:"Oiseau pointé", legMissed:"Oiseau oublié", legExtra:"Point en trop", tutTruthNote:"Les cercles jaunes montrent les oiseaux sans point. Zoomez pour les voir.", hello:"Bonjour {n}", helloAnon:"Bonjour", change:"Modifier", today:"Aujourd'hui", chooseSite:"Choisir le site", dotsBy:"Points par {n}",
 tPhoto:"Pointer une photo", tPhotoD:"Une photo prise sur le terrain", tTally:"Reporter le carnet", tTallyD:"Un groupe noté sans photo", tList:"Mes relevés", tSend:"Envoyer", lTut:"Exemple guidé", lHelp:"Aide", lSettings:"Réglages",
 auH:"Comptage automatique", auP:"L'outil a appris sur vos {k} premiers oiseaux, puis a cherché seul sur toute la photo : il trouve {a} oiseaux. Vous en avez pointé {s}. Trouvés par les deux : {b}.", auOnly:"Il a trouvé {n} oiseau(x) que vous n'avez pas pointés, et peut-être des choses qui n'en sont pas. Vérifiez-les : cela donne aussi l'estimation des oiseaux que personne n'a vus.", auRev:"Vérifier les {n} cercles", auRevH:"Vérifiez les cercles roses", auRevP:"Cercles roses en pointillés : ce que l'outil a trouvé et pas vous. Si c'est un oiseau, touchez-le pour le pointer. Sinon, ne faites rien. Puis touchez J'ai fini.", auEst:"Estimation : {n} oiseaux (entre {lo} et {hi}). Vous avez ajouté {c} oiseau(x) trouvé(s) par l'outil.", auEstD:"L'estimation compte aussi les oiseaux que ni vous ni l'outil n'avez vus : vous et l'outil êtes deux observateurs du même groupe (méthode de Chapman). Elle part avec le relevé comme information ; le nombre officiel reste celui de vos points.", auNone:"Vous et l'outil avez trouvé les mêmes oiseaux.", auNeed:"Pointez d'abord 5 oiseaux de cette espèce, bien répartis : l'outil apprend sur eux, puis compte le reste.", auAdded:"{n} oiseau(x) ajouté(s) par l'outil. Vérifiez, corrigez, puis J'ai fini.", rvAuto:"comptage automatique {a}, estimation {e}",
-tutPickH:"Quel exemple ?", tutPickP:"Rien n'est enregistré. Choisissez selon le temps que vous avez.", tut1H:"Pélicans", tut1D:"Environ 2 minutes. Une seule espèce, photo de drone.", tut2H:"Plusieurs espèces", tut2D:"Environ 5 minutes. Photo de drone vue de dessus, trois espèces.", tutDone:"Déjà fait", tutAgain:"Refaire",
+tutPickH:"Quel exemple ?", tutPickP:"Rien n'est enregistré. Plusieurs espèces est le parcours complet. Pélicans reste le plus court.", tut1H:"Pélicans", tut1D:"Environ 2 minutes. Une seule espèce, photo de drone.", tut2H:"Plusieurs espèces", tut2D:"Environ 5 minutes. Photo de drone vue de dessus, trois espèces. Puis l'envoi et la validation.", tutRec:"Conseillé", tutDone:"Déjà fait", tutAgain:"Refaire", tutNext:"Et ensuite ? Envoyer et valider",
+chainRecH:"Le relevé de l'exemple", chainRecP:"Voici le relevé que cet exemple créerait. Rien n'est enregistré. Dans le vrai travail, il reste dans la file du téléphone et compte même sans réseau.",
+chainSite:"Site", chainTime:"Heure", chainPlace:"Lieu", chainDir:"Direction", chainPhoto:"Photo",
+chainSendH:"La file d'envoi", chainSendP:"Envoyez dès qu'il y a du signal, le jour même si possible. Sinon tout attend en sécurité. Cela part chez le capitaine de votre secteur. Cette file est un exemple : rien n'est vraiment envoyé.",
+chainSendWait:"1 photo d'exemple en attente",
+chainCapH:"Le capitaine reçoit", chainCapP:"La photo arrive dans À valider. Les photos avec une alerte passent en tête.",
+chainPhotoH:"La photo et les points", chainPhotoP:"Le capitaine voit les points, les espèces, et la photo telle que l'agent l'a prise.",
+chainMapH:"La ligne de visée", chainMapP:"La petite carte montre la ligne de l'agent et ce que la photo a vu.",
+chainFlagH:"Les alertes", chainFlagP:"Un écart avec le carnet, une photo loin de la ligne, ou une zone comptée non indiquée : des indices, rien n'est bloqué.",
+chainJudgeH:"Valider ou renvoyer", chainJudgeP:"Valider si le pointage est juste. Renvoyer à l'agent avec une raison et un mot. Dans l'exemple, rien n'est envoyé.",
+chainColH:"Le colonel voit le parc", chainColP:"La feuille des espèces du jour, secteur par secteur. Un même terrain compté deux fois garde la plus grande vue, jamais la somme.",
+chainDblH:"Lignes voisines", chainDblP:"Deux lignes voisines peuvent voir les mêmes oiseaux. Décochez la ligne en trop. La feuille ne les additionne pas.",
+chainPhH:"Le passage progressif", chainPhP:"Par secteur, le colonel compare le carnet et les points. Passer la porte ne change rien tout seul : le colonel et Wetlands International décident.",
+chainXlsH:"La fiche IWC", chainXlsP:"La fiche officielle part chez Wetlands International et la DPN. Dans l'exemple, le téléchargement ne crée aucun fichier réel à envoyer.",
+chainEndH:"La chaîne, en cinq temps", chainEndP:"Rien n'a été enregistré. Touchez Accueil pour revenir.", chainEnd1:"1. Pointer chaque oiseau, nommer les espèces.", chainEnd2:"2. Le relevé reste sur le téléphone, même sans réseau.", chainEnd3:"3. Dès le signal, il part chez le capitaine du secteur.", chainEnd4:"4. Le capitaine valide, ou renvoie avec un mot.", chainEnd5:"5. Le colonel voit le parc, puis la fiche IWC part au projet.",
+chainHome:"Accueil",
 listD:"{n} relevés aujourd'hui", listD0:"Rien pour l'instant", sendDok:"Tout est envoyé", sendDwait:"{n} en attente d'envoi", sendDoff:"Envoi par fichier",
 pickH:"Choisissez une photo du groupe", pickP:"Ouvrez une photo prise dans le bateau ou à pied. Une photo par groupe d'oiseaux.", pickBtn:"Ouvrir une photo",
 counting:"Comptage…", stepOf:"Étape {a} sur {b}",
@@ -1157,7 +1183,22 @@ en:{
 appName:"Djoudj Count", heroKick:"Waterbird census", photoCredit:"White pelicans, drone view", pickKick:"Dot a photo", tipLang:"Language: français, wolof, english", tipHelp:"Help for this screen", tipBack:"Back", tipClose:"Close", tipUndo:"Undo the last action (Z)", tipFit:"See the whole photo (F)", tipMore:"More tools: clear, restart, another photo", tipZoomIn:"Zoom in (+)", tipZoomOut:"Zoom out (−)", vUndo:"Undo", vFit:"Fit", vMore:"Tools", keysH:"Keyboard shortcuts", keysL:"<kbd>Z</kbd> undo <kbd>F</kbd> whole photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>1</kbd> 100% zoom <kbd>H</kbd> hold: no dots <kbd>N</kbd> next cell <kbd>Space</kbd> + drag: pan", legFound:"Bird dotted", legMissed:"Bird missed", legExtra:"Extra dot", tutTruthNote:"Yellow rings show birds with no dot. Zoom in to see them.", hello:"Hello {n}", helloAnon:"Hello", change:"Change", today:"Today", chooseSite:"Choose the site", dotsBy:"Dots by {n}",
 tPhoto:"Dot a photo", tPhotoD:"A photo taken in the field", tTally:"From the notebook", tTallyD:"A flock noted with no photo", tList:"My records", tSend:"Send", lTut:"Guided example", lHelp:"Help", lSettings:"Settings",
 auH:"Automatic count", auP:"The tool learned from your first {k} birds, then searched the whole photo on its own: it finds {a} birds. You dotted {s}. Found by both: {b}.", auOnly:"It found {n} bird(s) you did not dot, and perhaps things that are not birds. Check them: this also gives the estimate of the birds nobody saw.", auRev:"Check the {n} rings", auRevH:"Check the pink rings", auRevP:"Dashed pink rings: what the tool found and you did not. If it is a bird, tap it to dot it. If not, do nothing. Then tap I'm done.", auEst:"Estimate: {n} birds (between {lo} and {hi}). You added {c} bird(s) the tool found.", auEstD:"The estimate also counts the birds neither you nor the tool saw: you and the tool are two observers of the same group (Chapman's method). It travels with the record as information; the official number stays the count of your dots.", auNone:"You and the tool found the same birds.", auNeed:"First dot 5 birds of this species, spread out: the tool learns from them, then counts the rest.", auAdded:"{n} bird(s) added by the tool. Check, correct, then I'm done.", rvAuto:"automatic count {a}, estimate {e}",
-tutPickH:"Which example?", tutPickP:"Nothing is saved. Choose by the time you have.", tut1H:"Pelicans", tut1D:"About 2 minutes. One species, a drone photo.", tut2H:"Several species", tut2D:"About 5 minutes. A drone photo looking straight down, three species.", tutDone:"Already done", tutAgain:"Do it again",
+tutPickH:"Which example?", tutPickP:"Nothing is saved. Several species is the full path. Pelicans stays the short one.", tut1H:"Pelicans", tut1D:"About 2 minutes. One species, a drone photo.", tut2H:"Several species", tut2D:"About 5 minutes. A drone photo looking straight down, three species. Then sending and validation.", tutRec:"Recommended", tutDone:"Already done", tutAgain:"Do it again", tutNext:"What next? Send and validate",
+chainRecH:"The example record", chainRecP:"This is the record the example would create. Nothing is saved. In real work it sits in the phone's queue and counts even with no signal.",
+chainSite:"Site", chainTime:"Time", chainPlace:"Place", chainDir:"Direction", chainPhoto:"Photo",
+chainSendH:"The send queue", chainSendP:"Send once there is signal, the same day if possible. Everything waits safely otherwise. It goes to the captain of your sector. This queue is an example: nothing is really sent.",
+chainSendWait:"1 example photo waiting",
+chainCapH:"The captain receives", chainCapP:"The photo arrives under To validate. Photos with a warning come first.",
+chainPhotoH:"The photo and the dots", chainPhotoP:"The captain sees the dots, the species, and the photo as the ranger took it.",
+chainMapH:"The line of sight", chainMapP:"The small map shows the ranger's line and what the photo saw.",
+chainFlagH:"The warnings", chainFlagP:"A gap with the notebook, a photo far from the line, or no counted area: hints, nothing is blocked.",
+chainJudgeH:"Validate or send back", chainJudgeP:"Validate if the dots are right. Send back to the ranger with a reason and a note. In the example, nothing is sent.",
+chainColH:"The colonel sees the park", chainColP:"The species sheet for the day, sector by sector. The same ground counted twice keeps the larger view, never the sum.",
+chainDblH:"Neighbouring lines", chainDblP:"Two neighbouring lines can see the same birds. Untick the extra row. The sheet does not add them.",
+chainPhH:"The gradual move", chainPhP:"By sector, the colonel compares the notebook and the dots. Passing the gate changes nothing by itself: the colonel and Wetlands International decide.",
+chainXlsH:"The IWC sheet", chainXlsP:"The official sheet goes to Wetlands International and the DPN. In the example, the download creates no real file to send.",
+chainEndH:"The chain, in five steps", chainEndP:"Nothing was saved. Touch Home to go back.", chainEnd1:"1. Dot every bird, then name the species.", chainEnd2:"2. The record stays on the phone, even with no signal.", chainEnd3:"3. As soon as there is signal, it goes to the sector captain.", chainEnd4:"4. The captain validates, or sends it back with a note.", chainEnd5:"5. The colonel sees the park, then the IWC sheet goes to the project.",
+chainHome:"Home",
 listD:"{n} records today", listD0:"Nothing yet", sendDok:"Everything sent", sendDwait:"{n} waiting to be sent", sendDoff:"Send by file",
 pickH:"Choose a photo of the flock", pickP:"Open a photo taken from the boat or on foot. One photo per flock.", pickBtn:"Open a photo",
 counting:"Counting…", stepOf:"Step {a} of {b}",
@@ -1660,7 +1701,7 @@ if (!PREFS.uploadSet) PREFS.upload = CONFIG.upload_url || "";     // follow conf
 let QUEUE = JSON.parse(ls("flock.queue") || "[]");       // photo sessions and records not yet sent
 let MISS = JSON.parse(ls("flock.miss") || "{}");
 let QOWN = JSON.parse(ls("flock.qown") || "{}");   // queued item -> code of the account that made it (one phone, several agents)   // queued photos whose storage could not be read, and how often
-const persist = () => { ls("flock.visit", JSON.stringify(VISIT)); ls("flock.records", JSON.stringify(RECORDS)); ls("flock.recent", JSON.stringify(RECENT)); ls("flock.active", ACTIVE); ls("flock.prefs", JSON.stringify(PREFS)); ls("flock.queue", JSON.stringify(QUEUE)); tagQueue(); };
+const persist = () => { if (window.__chainOn) return; ls("flock.visit", JSON.stringify(VISIT)); ls("flock.records", JSON.stringify(RECORDS)); ls("flock.recent", JSON.stringify(RECENT)); ls("flock.active", ACTIVE); ls("flock.prefs", JSON.stringify(PREFS)); ls("flock.queue", JSON.stringify(QUEUE)); tagQueue(); };
 function curCode(){ return typeof AUTH !== "undefined" && AUTH && AUTH.user ? AUTH.user.code : null; }
 /* the account an entry belongs to: set when it was made signed in; null for try-mode entries */
 function ownerOf(id){
@@ -3131,7 +3172,7 @@ function renderIntro(){
   $("#introSkip").textContent = IP < 3 ? t("iSkip") : t("iLater");
   if (IP === 3) setTimeout(() => $("#introName").focus(), 200);
 }
-function finishIntro(tut){ const n = $("#introName"); if (n) PREFS.name = n.value.trim(); PREFS.onboarded = true; persist(); $("#intro").classList.remove("on"); renderHome(); if (tut) openTutChooser(); }
+function finishIntro(tut){ const n = $("#introName"); if (n) PREFS.name = n.value.trim(); PREFS.onboarded = true; persist(); $("#intro").classList.remove("on"); renderHome(); if (tut) openTutChooser({ fromIntro:true }); }
 $("#introNext").onclick = () => { if (IP < 3){ IP++; renderIntro(); } else finishIntro(true); };
 $("#introSkip").onclick = () => { if (IP < 3){ IP = 3; renderIntro(); } else finishIntro(false); };
 function showIntro(){ IP = 0; renderIntro(); $("#intro").classList.add("on"); }
@@ -4071,10 +4112,10 @@ function drawTutWrong(){
   ctx.restore();
 }
 function markTutDone(n){ PREFS.tutDone = PREFS.tutDone || []; if (!PREFS.tutDone.includes(n)) PREFS.tutDone.push(n); persist(); }
-function openTutChooser(){
-  const done = PREFS.tutDone || [];
-  const row = (n, h, d) => `<button class="choice tutpick" data-tut="${n}"><b>${t(h)}</b><span>${t(d)}</span>${done.includes(n) ? `<span class="tutdone">${t("tutDone")}</span>` : ""}</button>`;
-  $("#tutPickBody").innerHTML = `<p class="note">${t("tutPickP")}</p><div class="acts" style="margin-top:12px">${row(1, "tut1H", "tut1D")}${row(2, "tut2H", "tut2D")}</div>`;
+function openTutChooser(opt){
+  const done = PREFS.tutDone || [], fromIntro = opt && opt.fromIntro;
+  const row = (n, h, d) => `<button class="choice tutpick${n === 2 ? " rec" : ""}" data-tut="${n}"${fromIntro && n === 2 ? " autofocus" : ""}><b>${t(h)}</b><span>${t(d)}</span>${n === 2 ? `<span class="tutrec">${t("tutRec")}</span>` : ""}${done.includes(n) ? `<span class="tutdone">${t("tutDone")}</span>` : ""}</button>`;
+  $("#tutPickBody").innerHTML = `<p class="note">${t("tutPickP")}</p><div class="acts" style="margin-top:12px">${row(2, "tut2H", "tut2D")}${row(1, "tut1H", "tut1D")}</div>`;
   $("#tutPickBody").onclick = e => { const b = e.target.closest("[data-tut]"); if (!b) return; closeSheets(); if (b.dataset.tut === "2") startTutorial2(); else startTutorial(); };
   openSheet("#tutPick");
 }
@@ -4166,12 +4207,29 @@ function tutFinish(){
     $("#stepCard").innerHTML = `<div class="k">${t("tutBadge")}</div><h3>${t("tut2End")}</h3><p>${t("tut2EndP", { n, s:Object.keys(m.by).length, f, miss:m.miss.length, x, w })}</p>${m.miss.length ? `<p>${t("tutTruthNote")}</p>` : ""}<div class="legend"><span><i style="background:var(--dot)"></i>${t("legFound")}</span><span><i style="border:3px solid var(--sun)"></i>${t("legMissed")}</span><span><i style="border:2px dashed var(--ink)"></i>${t("legExtra")}</span><span><i style="border:3px solid var(--flam)"></i>${t("legWrong")}</span></div>
       <table class="tut2tab"><tr><th>${t("tut2TabSp")}</th><th>${t("tut2TabN")}</th><th>${t("tut2TabFound")}</th><th>${t("tut2TabWrong")}</th></tr>${rows}</table>
       <p class="note">${t("tut2Credit")}</p>
-      <div class="acts"><label class="btn primary" for="fileIn">${t("pickBtn")}</label><button class="btn line" id="tutHome">${t("home")}</button></div>`;
+      <div class="acts"><button class="btn primary" id="tutChain">${t("tutNext")}</button><label class="btn line" for="fileIn">${t("pickBtn")}</label><button class="btn text" id="tutHome">${t("home")}</button></div>`;
   } else {
-    $("#stepCard").innerHTML = `<div class="k">${t("tutBadge")}</div><h3>${t("tutEnd")}</h3><p>${t("tutEndP", { n, f, miss:m.miss.length, x })}</p>${m.miss.length ? `<p>${t("tutTruthNote")}</p>` : ""}<div class="legend"><span><i style="background:var(--dot)"></i>${t("legFound")}</span><span><i style="border:3px solid var(--sun)"></i>${t("legMissed")}</span><span><i style="border:2px dashed var(--ink)"></i>${t("legExtra")}</span></div><div class="acts"><label class="btn primary" for="fileIn">${t("pickBtn")}</label><button class="btn line" id="tutHome">${t("home")}</button></div>`;
+    $("#stepCard").innerHTML = `<div class="k">${t("tutBadge")}</div><h3>${t("tutEnd")}</h3><p>${t("tutEndP", { n, f, miss:m.miss.length, x })}</p>${m.miss.length ? `<p>${t("tutTruthNote")}</p>` : ""}<div class="legend"><span><i style="background:var(--dot)"></i>${t("legFound")}</span><span><i style="border:3px solid var(--sun)"></i>${t("legMissed")}</span><span><i style="border:2px dashed var(--ink)"></i>${t("legExtra")}</span></div><div class="acts"><button class="btn primary" id="tutChain">${t("tutNext")}</button><label class="btn line" for="fileIn">${t("pickBtn")}</label><button class="btn text" id="tutHome">${t("home")}</button></div>`;
   }
   $("#tutHome").onclick = () => { closePhoto(); go("home"); };
+  if ($("#tutChain")) $("#tutChain").onclick = () => startChain();
   F.step = "tutdone"; V.mode = "view"; renderSpBar(); draw();
+  if ($("#tutChain")) $("#tutChain").scrollIntoView({ block:"nearest" });
+}
+function tutCounts(){
+  const counts = {};
+  for (const p of V.pts) counts[p[2]] = (counts[p[2]] || 0) + 1;
+  return counts;
+}
+function startChain(){
+  $("#toast").classList.remove("on");
+  const two = F.tut && F.tut.n === 2;
+  const photo = Object.assign({ view: two ? "aerial" : "side", lat:16.3852, lon:-16.2014, dir:40, f35:26 }, V.photo || {});
+  if (photo.lat == null){ photo.lat = 16.3852; photo.lon = -16.2014; }
+  if (photo.dir == null) photo.dir = 40;
+  const ex = { n: two ? 2 : 1, counts:tutCounts(), pts:V.pts.map(p => p.slice()), img: two ? TUT2.url : TUT.url, w:V.W, h:V.H, photo, site:VISIT.site || "Djoudj Grand Lac", at:new Date().toISOString() };
+  closePhoto();
+  if (window.TEAM_TOUR && TEAM_TOUR.startChain) TEAM_TOUR.startChain(ex);
 }
 $("#tutBtn").onclick = openTutChooser; $("#tutBtn2").onclick = openTutChooser;
 
@@ -4373,7 +4431,7 @@ async function deliver(blob, name){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast(t("exported"));
 }
 const needRecords = () => { if (!RECORDS.length){ toast(t("noRecords")); return false; } return true; };
-$("#xIWC").onclick = async () => { if (needRecords()) deliver(await buildXlsx(), fileStem() + ".xlsx"); };
+$("#xIWC").onclick = async () => { if (window.__chainOn){ toast(t("chainXlsP")); return; } if (needRecords()) deliver(await buildXlsx(), fileStem() + ".xlsx"); };
 $("#xCSV").onclick = () => { if (!needRecords()) return; const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }; deliver(new Blob(["\ufeff" + [HEAD, ...countRows()].map(r => r.map(q).join(",")).join("\r\n")], { type:"text/csv" }), fileStem() + ".csv"); };
 $("#xJSON").onclick = () => { if (needRecords()) deliver(new Blob([JSON.stringify({ app:"flock-count", v:2, exported:new Date().toISOString(), records:RECORDS }, null, 1)], { type:"application/json" }), fileStem() + "_sauvegarde.json"); };
 $("#importIn").onchange = async e => {
@@ -4423,7 +4481,7 @@ $("#langList").onclick = e => { const b = e.target.closest("[data-lang]"); if (!
    this file only shows what the signed-in person may do.
    ========================================================= */
 const TEAM = (() => {
-  let DEMO = null, TOUR = null, SNAP = null;      // guided-tour state; declared first because a signed-in phone loads sectors at start
+  let DEMO = null, TOUR = null, SNAP = null, CHAIN = null;      // guided-tour and example-chain state; declared first because a signed-in phone loads sectors at start
   const L = {
     fr: {
       tabReview:"À valider", rvWait:"{n} photos attendent votre décision", rvWait1:"1 photo attend votre décision", rvNone:"Aucune photo à valider sur cette période.",
@@ -4556,7 +4614,7 @@ const TEAM = (() => {
   const rank = r => RANKS.indexOf(r);
   let SECTORS = JSON.parse(ls("flock.sectors") || "[]");
   const S = { okOnly:false, tab:null, from:new Date().toISOString().slice(0, 10), to:new Date().toISOString().slice(0, 10), sector:"", data:null, team:null, people:null, person:null };
-  const me = () => AUTH && AUTH.user;
+  const me = () => window.__chainMe || (AUTH && AUTH.user);
   const base = () => (PREFS.upload || "").replace(/\/+$/, "");
   const roleName = r => t("tmRole_" + r);
   const secName = id => (SECTORS.find(s => s.id === id) || {}).name || id || t("tmNoSector");
@@ -4665,7 +4723,7 @@ const TEAM = (() => {
     await api("POST", "/auth/logout"); AUTH = null; save(); paintAll(); if (SCREEN === "team") go("home");
   }
   function confirmOut(){ return !QUEUE.length || window.confirm(t("tmConfirmOut")); }
-  function save(){ ls("flock.auth", JSON.stringify(AUTH)); }
+  function save(){ if (window.__chainOn) return; ls("flock.auth", JSON.stringify(AUTH)); }
 
   async function loadSectors(){
     if (!AUTH || AUTH.user.must_change) return;
@@ -4710,7 +4768,7 @@ const TEAM = (() => {
     el.style.display = Object.keys(owners).length ? "" : "none";
   }
   const sendClick = $("#sendNow").onclick;
-  $("#sendNow").onclick = e => { if ((!AUTH || AUTH.user.must_change) && QUEUE.length){ openAuth(AUTH ? "first" : "login"); return; } return sendClick(e); };
+  $("#sendNow").onclick = e => { if (window.__chainOn) return; if ((!AUTH || AUTH.user.must_change) && QUEUE.length){ openAuth(AUTH ? "first" : "login"); return; } return sendClick(e); };
   function paintSettings(){
     const u = me(), c = $("#acctCard");
     if (u){
@@ -4930,7 +4988,7 @@ const TEAM = (() => {
     $("#tmOkOnly").onchange = e => { S.okOnly = e.target.checked; paintResults(); };
     const stem = `${S.from}${S.okOnly ? "_validees" : ""}${S.to !== S.from ? "_" + S.to : ""}${S.sector ? "_" + S.sector : ""}`;
     $("#xSecSheet").onclick = async () => deliver(await buildXlsx(appRecords(kept, "sector")), `IWC_Djoudj_secteurs_${stem}.xlsx`);
-    $("#xParkSheet").onclick = async () => deliver(await buildXlsx(appRecords(kept, "park")), `IWC_Djoudj_parc_${stem}.xlsx`);
+    $("#xParkSheet").onclick = async () => { if (window.__chainOn){ toast(t("chainXlsP")); return; } deliver(await buildXlsx(appRecords(kept, "park")), `IWC_Djoudj_parc_${stem}.xlsx`); };
     $("#xCheck").onclick = () => deliver(csvBlob(checkRows(dbl)), `verifier_${stem}.csv`);
     $("#xCmp").onclick = () => deliver(csvBlob([["sector", "species_code", "species", "photos", "notebook", "tool", "gap_pct", "in_agreement"], ...cmp.rows.map(r => [secName(r.sector), r.sp, spLabel(r.sp), r.n, r.carnet, r.tool, r.gap == null ? "" : r.gap.toFixed(1), r.ok ? "yes" : "no"])]), `carnet_outil_${stem}.csv`);
     $("#xMatrix").onclick = () => deliver(csvBlob([[t("tmSpecies"), "code", ...secs.map(secName), t("tmTotal")], ...sps.map(sp => [spLabel(sp), sp, ...secs.map(s => cell[sp + "|" + s] || 0), tot(sp)])]), `especes_par_secteur_${stem}.csv`);
@@ -4994,7 +5052,7 @@ const TEAM = (() => {
   const monthAfter = m => { const [y, mo] = m.split("-").map(Number); return mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, "0")}`; };
   function phaseHtml(recs){
     const ph = phases(recs);
-    const head = `<div class="sec">${t("phH")}</div><p class="note">${t("phD")}</p>`;
+    const head = `<div class="sec" id="tmPhase">${t("phH")}</div><p class="note">${t("phD")}</p>`;
     if (!ph.length) return head + `<p class="note tm-pad">${t("phNone")}</p>`;
     const mName = m => { const [y, mo] = m.split("-"); return new Date(+y, +mo - 1, 1).toLocaleDateString(LANG === "en" ? "en-GB" : "fr-FR", { month:"short", year:"2-digit" }); };
     return head + `<div class="tm-table"><table><tr><th>${t("tmSector")}</th><th class="r">${t("phRows")}</th><th>${t("phLast")}</th><th>${t("phStep")}</th></tr>
@@ -5151,8 +5209,9 @@ const TEAM = (() => {
   }
 
   /* ---------- hooks into the main app ---------- */
-  const _renderHome = renderHome; renderHome = function(){ _renderHome(); paintHome(); };
-  const _renderSend = renderSend; renderSend = function(){ _renderSend(); paintSend(); paintOthers(); };
+  const _renderHome = renderHome; renderHome = function(){ _renderHome(); paintHome(); paintChain(); };
+  const _renderSend = renderSend; renderSend = function(){ _renderSend(); if (CHAIN) paintChainSend(); else { paintSend(); paintOthers(); } };
+  const _renderList = renderList; renderList = function(){ _renderList(); paintChain(); };
   const _renderSettings = renderSettings; renderSettings = function(){ _renderSettings(); paintSettings(); };
   const _openVisit = openVisit; openVisit = function(){ _openVisit(); paintVisitSector(); };
   const _snapshot = snapshotVisit; snapshotVisit = function(){ return Object.assign(_snapshot(), { sector:VISIT.sector || "" }); };
@@ -5311,7 +5370,7 @@ const TEAM = (() => {
   }
   function snapshot(){
     const keys = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); keys[k] = localStorage.getItem(k); }
-    SNAP = { keys, records:JSON.stringify(RECORDS), queue:JSON.stringify(QUEUE), visit:JSON.stringify(VISIT), prefs:JSON.stringify(PREFS), auth:JSON.stringify(AUTH), sectors:JSON.stringify(SECTORS), active:ACTIVE, qown:JSON.stringify(QOWN), recent:JSON.stringify(RECENT), miss:JSON.stringify(MISS) };
+    SNAP = { keys, records:JSON.stringify(RECORDS), queue:JSON.stringify(QUEUE), visit:JSON.stringify(VISIT), prefs:JSON.stringify(PREFS), auth:JSON.stringify(AUTH), sectors:JSON.stringify(SECTORS), active:ACTIVE, qown:JSON.stringify(QOWN), recent:JSON.stringify(RECENT), miss:JSON.stringify(MISS), lines:window.SECT ? JSON.stringify({ lines:SECT.lines(), assign:JSON.parse(ls("flock.assign") || "{}") }) : null };
   }
   function restore(){
     if (!SNAP) return;
@@ -5323,6 +5382,10 @@ const TEAM = (() => {
     for (const k of Object.keys(PREFS)) delete PREFS[k];
     Object.assign(PREFS, JSON.parse(SNAP.prefs)); AUTH = JSON.parse(SNAP.auth); SECTORS = JSON.parse(SNAP.sectors); ACTIVE = SNAP.active;
     QOWN = JSON.parse(SNAP.qown); RECENT = JSON.parse(SNAP.recent); MISS = JSON.parse(SNAP.miss);
+    if (window.SECT){
+      const saved = SNAP.lines ? JSON.parse(SNAP.lines) : null;
+      SECT.setLocal(saved ? saved.lines : JSON.parse(ls("flock.lines") || "[]"), saved ? saved.assign : JSON.parse(ls("flock.assign") || "{}"));
+    }
     SNAP = null;
   }
   function offerTour(){
@@ -5404,7 +5467,10 @@ const TEAM = (() => {
       const below = r.bottom + 12;
       let top = below + cardH < window.innerHeight - 12 ? below : r.top - cardH - 12;
       let left = r.left;
-      if (el.closest(".sheet")) top = 72;
+      if (el.closest(".sheet")){
+        const covers = 72 < r.bottom + pad && 72 + cardH > r.top - pad;
+        top = covers ? Math.max(12, window.innerHeight - cardH - 12) : 72;
+      }
       left = Math.max(12, Math.min(left, window.innerWidth - cardW - 12));
       top = Math.max(12, Math.min(top, window.innerHeight - cardH - 12));
       card.style.left = left + "px"; card.style.top = top + "px";
@@ -5413,32 +5479,127 @@ const TEAM = (() => {
       card.style.left = "12px"; card.style.top = Math.max(12, window.innerHeight - cardH - 16) + "px";
     }
   }
+  function shown(el){
+    if (!el || el.hidden) return false;
+    const sheet = el.closest(".sheet"); if (sheet && !sheet.classList.contains("on")) return false;
+    const scr = el.closest(".screen"); if (scr && !scr.classList.contains("on")) return false;
+    const r = el.getBoundingClientRect();
+    return r.width >= 2 && r.height >= 2;
+  }
   async function waitSel(sel, ms){
     const t0 = Date.now();
-    while (Date.now() - t0 < (ms || 2800)){
+    while (Date.now() - t0 < (ms || 4000)){
       const el = sel ? document.querySelector(sel) : null;
-      if (!sel || el) return el;
+      if (!sel || shown(el)) return el;
       await new Promise(r => setTimeout(r, 80));
     }
-    return sel ? document.querySelector(sel) : null;
+    const el = sel ? document.querySelector(sel) : null;
+    return shown(el) ? el : null;
+  }
+  function chainUser(role){
+    if (role === "captain") return { code:"CAP-N", name:"Capitaine Nord", role:"captain", sector:"S1", line:"", must_change:false, active:true };
+    if (role === "colonel") return { code:"COL-01", name:"Colonel", role:"colonel", sector:"", line:"", must_change:false, active:true };
+    return { code:"DJ-02", name:"Écogarde Ba", role:"ranger", sector:"S1", line:"S1-P1", must_change:false, active:true };
+  }
+  function injectChain(park, ex){
+    if (!park || !ex) return park;
+    const day = new Date().toISOString().slice(0, 10);
+    const counts = ex.counts || {}, species = Object.keys(counts), total = Object.values(counts).reduce((a, n) => a + n, 0);
+    const photo = Object.assign({ lat:16.3852, lon:-16.2014, dir:40, f35:26, view:ex.n === 2 ? "aerial" : "side" }, ex.photo || {});
+    const ses = { id:"chainEx", code:"DJ-02", sector:"S1", day, at:ex.at || (day + "T09:05:00.000Z"), received:ex.at || (day + "T09:05:00.000Z"), species, counts, total, dots_n:total, secs:480, mode:"label", eye:Math.max(0, total - 12), complete:null, has_photo:true, photo_pruned:false, review:"", review_by:"", review_at:"", review_reason:"", review_note:"", photo, line:"S1-P1" };
+    park.sessions = park.sessions.filter(s => s.id !== "chainEx").concat([ses]);
+    park.records = park.records.filter(r => r.photo_id !== "chainEx");
+    for (const c of species) park.records.push({ id:"chainR-" + c, code:"DJ-02", sector:"S1", day, at:ses.at, received:ses.received, sp:c, count:counts[c], quality:0, source:"photo", photo_id:"chainEx", eye:ses.eye, visit:{ site:ex.site || "Djoudj", code:"SN000" }, excluded:false, excluded_by:"", review:"" });
+    const pts = (ex.pts && ex.pts.length) ? ex.pts.map(p => [p[0], p[1], p[2]]) : [];
+    park.dots.chainEx = { ok:true, id:"chainEx", code:"DJ-02", sector:"S1", day, species, counts, dots:pts, complete:null, w:ex.w || null, h:ex.h || null, colors:null, eye:ses.eye, total, secs:ses.secs, review:"", review_by:"", review_at:"", review_reason:"", review_note:"", photo, img:ex.img };
+    // neighbouring lines, same ground: the sheet keeps the larger view, never the sum
+    const v1 = { id:"chainV1", code:"DJ-01", sector:"S1", day, at:day + "T08:20:00.000Z", received:day + "T08:20:00.000Z", species:["PELON"], counts:{ PELON:20 }, total:20, dots_n:20, secs:600, mode:"label", eye:20, complete:{ type:"image", rects:[{ x:0, y:0, w:100, h:80 }] }, has_photo:true, photo_pruned:false, review:"ok", review_by:"CAP-N", review_at:day + "T08:30:00.000Z", review_reason:"", review_note:"", photo:{ lat:16.392, lon:-16.2065, dir:90, f35:26, view:"side" }, line:"S1-L1" };
+    const v2 = Object.assign({}, v1, { id:"chainV2", code:"DJ-02", counts:{ PELON:28 }, total:28, dots_n:28, review:"ok", photo:{ lat:16.392, lon:-16.2035, dir:270, f35:26, view:"side" }, line:"S1-P1" });
+    park.sessions = park.sessions.filter(s => s.id !== "chainV1" && s.id !== "chainV2").concat([v1, v2]);
+    park.records = park.records.filter(r => r.photo_id !== "chainV1" && r.photo_id !== "chainV2");
+    park.records.push({ id:"chainVR1", code:"DJ-01", sector:"S1", day, at:v1.at, received:v1.received, sp:"PELON", count:20, quality:0, source:"photo", photo_id:"chainV1", eye:20, visit:{ site:"Djoudj", code:"SN000" }, excluded:false, excluded_by:"", review:"ok" });
+    park.records.push({ id:"chainVR2", code:"DJ-02", sector:"S1", day, at:v2.at, received:v2.received, sp:"PELON", count:28, quality:0, source:"photo", photo_id:"chainV2", eye:28, visit:{ site:"Djoudj", code:"SN000", grp:"chainV1" }, excluded:false, excluded_by:"", review:"ok" });
+    park.dots.chainV1 = { ok:true, id:"chainV1", code:"DJ-01", sector:"S1", day, species:["PELON"], counts:{ PELON:20 }, dots:[], complete:v1.complete, w:120, h:90, photo:v1.photo };
+    park.dots.chainV2 = { ok:true, id:"chainV2", code:"DJ-02", sector:"S1", day, species:["PELON"], counts:{ PELON:28 }, dots:[], complete:v2.complete, w:120, h:90, photo:v2.photo };
+    return park;
+  }
+  function setChainRole(role){
+    const u = chainUser(role);
+    window.__chainMe = u;
+    DEMO = injectChain(demoPark(role, u.code, u.sector), CHAIN && CHAIN.ex);
+    SECTORS = DEMO.sectors.slice();
+    S.from = S.to = new Date().toISOString().slice(0, 10); S.sector = ""; S.data = null;
+    paintAll();
+    if (window.SECT) SECT.load();
+  }
+  function paintChainSend(){
+    if (!CHAIN) return;
+    const el = $("#sendStatus"); if (!el) return;
+    el.className = "status";
+    el.innerHTML = `<i class="dotc"></i><span><b>${t("chainSendWait")}</b><span>${t("chainSendP")}</span></span>`;
+    let row = $("#chainQueue");
+    if (!row){ el.insertAdjacentHTML("afterend", `<p class="note" id="chainQueue">${t("tutBadge")}</p>`); row = $("#chainQueue"); }
+    const b = $("#sendNow"); if (b){ b.textContent = t("tmSendNeed"); b.disabled = true; }
+  }
+  function paintChain(){
+    if (!CHAIN || !CHAIN.ex) return;
+    const ex = CHAIN.ex;
+    if (SCREEN === "list"){
+      const host = $("#listBody"); if (!host) return;
+      const old = $("#chainRec"); if (old) old.remove();
+      const tm = new Date(ex.at).toLocaleTimeString(FRISH() ? "fr-FR" : "en-GB", { hour:"2-digit", minute:"2-digit" });
+      const place = ex.photo && ex.photo.lat != null ? `${ex.photo.lat.toFixed(4)}, ${ex.photo.lon.toFixed(4)}` : t("chainPlace");
+      const dir = ex.photo && ex.photo.dir != null ? `${Math.round(ex.photo.dir)}°` : "";
+      const lines = Object.entries(ex.counts || {}).map(([c, n]) => `<div><b>${esc(spName(c))}</b> <span class="num">${fmt(n)}</span></div>`).join("");
+      host.insertAdjacentHTML("afterbegin", `<div class="chain-rec" id="chainRec"><div class="k">${t("tutBadge")}</div><h3>${t("chainRecH")}</h3><p>${t("chainRecP")}</p>${lines}<dl><dt>${t("chainSite")}</dt><dd>${esc(ex.site)}</dd><dt>${t("chainTime")}</dt><dd>${tm}</dd><dt>${t("chainPlace")}</dt><dd>${esc(place)}</dd><dt>${t("chainDir")}</dt><dd>${esc(dir)}</dd></dl>${ex.img ? `<img alt="${esc(t("chainPhoto"))}" src="${ex.img}">` : ""}</div>`);
+    }
+    if (SCREEN === "home"){
+      const host = $("#s-home .scroll"); if (!host) return;
+      let box = $("#chainEnd");
+      if (!box){ host.insertAdjacentHTML("afterbegin", `<div class="chain-end" id="chainEnd" hidden><h3>${t("chainEndH")}</h3><ol><li>${t("chainEnd1")}</li><li>${t("chainEnd2")}</li><li>${t("chainEnd3")}</li><li>${t("chainEnd4")}</li><li>${t("chainEnd5")}</li></ol><button class="btn primary" id="chainHome">${t("chainHome")}</button></div>`); box = $("#chainEnd"); $("#chainHome").onclick = () => endTour(); }
+      box.hidden = !(TOUR && TOUR.steps[TOUR.i] && TOUR.steps[TOUR.i].sel === "#chainEnd");
+    }
+  }
+  function chainSteps(){
+    const S_ = (go, tab, sel, h, p, extra) => Object.assign({ go, tab, sel, h:t(h), p:t(p) }, extra || {});
+    return [
+      S_("list", null, "#chainRec", "chainRecH", "chainRecP", { as:"ranger" }),
+      S_("send", null, "#sendStatus", "chainSendH", "chainSendP", { as:"ranger" }),
+      S_("team", "review", "[data-ses='chainEx']", "chainCapH", "chainCapP", { as:"captain" }),
+      S_("team", "review", "#viewCv", "chainPhotoH", "chainPhotoP", { as:"captain", openSes:"chainEx", keepSheet:true }),
+      S_("team", "review", "#rvMap", "chainMapH", "chainMapP", { as:"captain", keepSheet:true }),
+      S_("team", "review", ".rv-facts", "chainFlagH", "chainFlagP", { as:"captain", keepSheet:true }),
+      S_("team", "review", "#rvBack", "chainJudgeH", "chainJudgeP", { as:"captain", keepSheet:true }),
+      S_("team", "results", ".tm-table", "chainColH", "chainColP", { as:"colonel" }),
+      S_("team", "results", ".tm-dbl", "chainDblH", "chainDblP", { as:"colonel" }),
+      S_("team", "results", "#tmPhase", "chainPhH", "chainPhP", { as:"colonel" }),
+      S_("send", null, "#xIWC", "chainXlsH", "chainXlsP", { as:"colonel" }),
+      S_("home", null, "#chainEnd", "chainEndH", "chainEndP", { as:"ranger", last:true })
+    ];
   }
   async function tourGo(i){
     if (!TOUR) return;
     if (i >= TOUR.steps.length){ endTour(); return; }
     TOUR.i = i; const step = TOUR.steps[i];
-    if (!step.openFirst) closeSheets();
+    if (step.as) setChainRole(step.as);
+    if (!step.keepSheet && !step.openFirst && !step.openSes) closeSheets();
     if (step.go) go(step.go);
     if (step.tab){ S.tab = step.tab; S.person = null; if (SCREEN === "team") render(); }
+    if (CHAIN) paintChain();
     if (step.openCreate){ const d = await waitSel(".tm-create"); if (d) d.open = true; const role = document.querySelector("#pcRole"); if (role && me() && me().role !== "captain") role.value = "captain"; }
-    await waitSel(step.openFirst ? "[data-ses]" : step.sel);
-    if (step.openFirst){ const b = document.querySelector("[data-ses]"); if (b){ b.click(); await waitSel("#rvOk"); const ok = document.querySelector("#rvOk"); if (ok) ok.scrollIntoView({ block:"center" }); } }
-    else await waitSel(step.sel);
+    await waitSel(step.openSes ? "[data-ses='" + step.openSes + "']" : (step.openFirst ? "[data-ses]" : step.sel));
+    if (step.openSes || step.openFirst){
+      const b = step.openSes ? document.querySelector("[data-ses='" + step.openSes + "']") : document.querySelector("[data-ses]");
+      if (shown(b)){ b.click(); await waitSel(step.sel === "#viewCv" || step.keepSheet ? "#viewCv" : "#rvOk"); const ok = document.querySelector(step.keepSheet ? "#viewCv" : "#rvOk"); if (ok) ok.scrollIntoView({ block:"center" }); }
+    }
+    await waitSel(step.sel);
+    if (CHAIN) paintChain();
     $("#tourH").textContent = step.h; $("#tourP").textContent = step.p;
-    $("#tourNext").textContent = t("tourNext"); $("#tourSkip").textContent = t("tourSkip");
+    $("#tourNext").textContent = step.last ? t("chainHome") : t("tourNext"); $("#tourSkip").textContent = t("tourSkip");
     $("#tourRoot").hidden = false; placeTour();
   }
   function startTour(){
-    const u = me(); if (!u || u.must_change) return;
+    const u = AUTH && AUTH.user; if (!u || u.must_change) return;
     snapshot();
     window.__tourDemo = true;
     const role = u.role;
@@ -5450,17 +5611,31 @@ const TEAM = (() => {
     TOUR = { i:0, steps:tourSteps(role) };
     ensureTourDom(); tourGo(0);
   }
+  function startChain(ex){
+    snapshot();
+    CHAIN = { ex };
+    window.__chainOn = true; window.__tourDemo = true;
+    setChainRole("ranger");
+    closeSheets(); closePhoto();
+    TOUR = { i:0, steps:chainSteps(), chain:true };
+    ensureTourDom(); tourGo(0);
+  }
   function endTour(){
-    TOUR = null; DEMO = null; window.__tourDemo = false;
+    const chain = !!(TOUR && TOUR.chain) || !!CHAIN;
+    TOUR = null; DEMO = null; CHAIN = null; window.__tourDemo = false; window.__chainOn = false; window.__chainMe = null;
     const root = $("#tourRoot"); if (root) root.hidden = true;
     const off = $("#tourOffer"); if (off) off.remove();
-    closeSheets(); restore(); PREFS.tourSeen = true; persist();
+    const rec = $("#chainRec"); if (rec) rec.remove();
+    const q = $("#chainQueue"); if (q) q.remove();
+    const end = $("#chainEnd"); if (end) end.remove();
+    closeSheets(); restore();
+    if (!chain){ PREFS.tourSeen = true; persist(); }
     if (window.SECT) SECT.setLocal(JSON.parse(ls("flock.lines") || "[]"), JSON.parse(ls("flock.assign") || "{}"));
     paintAll(); go("home");
   }
   document.addEventListener("keydown", e => { if (e.key === "Escape" && (TOUR || $("#tourOffer"))){ e.preventDefault(); if (TOUR) endTour(); else $("#tourOffer").remove(); } }, true);
   addEventListener("resize", () => { if (TOUR) placeTour(); });
-  window.TEAM_TOUR = { start:startTour, end:endTour, on:() => !!DEMO, helpButton(){ const b = document.createElement("button"); b.className = "btn line"; b.id = "helpTour"; b.textContent = t("tourHelp"); b.style.marginTop = "12px"; b.onclick = () => { closeSheets(); startTour(); }; $("#helpBody").appendChild(b); } };
+  window.TEAM_TOUR = { start:startTour, startChain, end:endTour, on:() => !!DEMO, helpButton(){ const b = document.createElement("button"); b.className = "btn line"; b.id = "helpTour"; b.textContent = t("tourHelp"); b.style.marginTop = "12px"; b.onclick = () => { closeSheets(); startTour(); }; $("#helpBody").appendChild(b); } };
 
   window.__tour = window.TEAM_TOUR;
   function setSectors(list){ SECTORS = list; if (!DEMO) ls("flock.sectors", JSON.stringify(SECTORS)); paintVisitSector(); }
@@ -5569,7 +5744,7 @@ const SECT = (() => {
   const DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
   const compass = b => t("dir_" + DIRS[Math.round(((b % 360) + 360) % 360 / 45) % 8]);
   let LINES = JSON.parse(ls("flock.lines") || "[]"), ASSIGN = JSON.parse(ls("flock.assign") || "{}");
-  const me = () => AUTH && AUTH.user && !AUTH.user.must_change ? AUTH.user : null;
+  const me = () => window.__chainMe || (AUTH && AUTH.user && !AUTH.user.must_change ? AUTH.user : null);
   const sectors = () => TEAM.sectors();
   const secOf = id => sectors().find(s => s.id === id);
   const areaOf = id => { const s = secOf(id); return s && s.geo && s.geo.area || null; };
@@ -5956,7 +6131,7 @@ applyLang(); renderHome(); paintSp(); setTally(0); fetchStatus().then(() => { if
 if (!PREFS.onboarded) showIntro();
 sendQueue();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-window.__app = { runAuto, autoBlock, autoR, autoCount, get AUTO(){ return F.auto; }, TUT, TUT2, V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, go, setStep, tapAt, loadImage, startTutorial, startTutorial2, openTutChooser, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, estimateOf, makeDemo, buildXlsx, countRows, addRecord, completeRegion, photoSpecies, spColor, spMark, addPhotoSpecies, speciesCount, PALETTE, undo, DB, closePhoto, reopenPhoto, readExif, photoContext, sunPosition, suggestSpecies, sortSpecies, acceptSure, birdRAt, startNextInSeries, seriesShift, grayAt, placeSeriesOverlap, HR, enhAuto, makeCells, goCell, nextCell, zoom100, hrLoad };
+window.__app = { runAuto, autoBlock, autoR, autoCount, get AUTO(){ return F.auto; }, TUT, TUT2, V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, go, setStep, tapAt, loadImage, startTutorial, startTutorial2, openTutChooser, startChain, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, estimateOf, makeDemo, buildXlsx, countRows, addRecord, completeRegion, photoSpecies, spColor, spMark, addPhotoSpecies, speciesCount, PALETTE, undo, DB, closePhoto, reopenPhoto, readExif, photoContext, sunPosition, suggestSpecies, sortSpecies, acceptSure, birdRAt, startNextInSeries, seriesShift, grayAt, placeSeriesOverlap, HR, enhAuto, makeCells, goCell, nextCell, zoom100, hrLoad };
 </script>
 </body>
 </html>

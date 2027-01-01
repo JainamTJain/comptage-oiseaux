@@ -162,3 +162,9 @@ Khar), compass words used on the boats, and IWC terms in French, as for species 
   "Tourner autour du groupe ?".
 
 - Automatic count (January 2027): auH, auP, auOnly, auRev, auRevH, auRevP, auEst, auEstD, auNone, auNeed, auAdded, rvAuto
+## To translate (guided chain after the example, January 2027)
+
+These strings fall back to French in Wolof until a native speaker drafts them. Keep IWC, Wetlands International, DPN and species names in French.
+
+- Chooser: `tutPickP`, `tut2D`, `tutRec`, `tutNext`.
+- After the example: `chainRecH`, `chainRecP`, `chainSite`, `chainTime`, `chainPlace`, `chainDir`, `chainPhoto`, `chainSendH`, `chainSendP`, `chainSendWait`, `chainCapH`, `chainCapP`, `chainPhotoH`, `chainPhotoP`, `chainMapH`, `chainMapP`, `chainFlagH`, `chainFlagP`, `chainJudgeH`, `chainJudgeP`, `chainColH`, `chainColP`, `chainDblH`, `chainDblP`, `chainPhH`, `chainPhP`, `chainXlsH`, `chainXlsP`, `chainEndH`, `chainEndP`, `chainEnd1` to `chainEnd5`, `chainHome`.

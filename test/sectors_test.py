@@ -26,7 +26,7 @@ async def open_demo(b, w, h, auth):
     pg.on('request', lambda r: reqs.append(r.url) if 'workers.dev' in r.url or '127.0.0.1' in r.url else None)
     pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
     await pg.goto(APP)
-    await pg.evaluate("localStorage.setItem('flock.prefs', JSON.stringify({onboarded:true, tourSeen:true, name:'T'})); localStorage.setItem('flock.visit', JSON.stringify({site:'Djoudj Grand Lac', date:new Date().toISOString().slice(0,10)})); localStorage.setItem('flock.auth', %s)" % json.dumps(json.dumps(auth)))
+    await pg.evaluate("localStorage.setItem('flock.prefs', JSON.stringify({onboarded:true, tourSeen:true, name:'T', upload:'', uploadSet:true})); localStorage.setItem('flock.visit', JSON.stringify({site:'Djoudj Grand Lac', date:new Date().toISOString().slice(0,10)})); localStorage.setItem('flock.auth', %s)" % json.dumps(json.dumps(auth)))
     await pg.reload(); await pg.wait_for_timeout(400)
     reqs.clear()
     await pg.evaluate("window.__tour.start()"); await pg.wait_for_timeout(300)

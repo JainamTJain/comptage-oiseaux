@@ -120,6 +120,61 @@ const GEO = (() => {
     return { waterHa:ha(water.size, c), coveredHa:ha(seen.size, c), share:water.size ? seen.size / water.size : 0, gaps, cell:c };
   }
 
+
+  /* ---------- automatic split of a sector's water between k people (balanced k-means, power diagram) ----------
+     Each water cell (50 m) goes to exactly one person, so zones never overlap. Plain k-means gives Voronoi cells of
+     very unequal size; here each centre j carries a weight w_j and a cell goes to the centre minimising
+     |x - c_j|^2 - w_j (a power diagram). Weights are raised for centres that are short of their target load and
+     lowered for those above it, until the loads are within a few percent. Loads are areas by default, or expected
+     birds when a weight per cell is given (e.g. last month's counts). Power cells are convex, so the convex hulls
+     of the groups do not overlap either. Deterministic: same input, same zones. */
+  function partition(area, k, map, opt = {}){
+    const c = opt.cell || 50;
+    if (!area || area.length < 3 || !(k >= 1)) return null;
+    const keys = [...cells(bboxOf(area), p => inRing(p, area) && (!map || isWater(p, map)), c)];
+    if (keys.length < k) return { zones:[], cells:keys.length, note:"not enough water" };
+    const P = keys.map(s => { const [i, j] = s.split(",").map(Number); return [(i + 0.5) * c, (j + 0.5) * c]; });
+    const wt = P.map((p, i) => opt.weight ? Math.max(0, opt.weight(ll(p), keys[i])) : 1), total = wt.reduce((a, b) => a + b, 0) || 1;
+    // k-means++ seeding with a fixed pseudo-random sequence, or the given starting points (embarkation points, posts)
+    let seed = 12345; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const C = opt.starts && opt.starts.length === k ? opt.starts.map(xy) : [P[Math.floor(rnd() * P.length)]];
+    while (C.length < k){
+      const d = P.map(p => Math.min(...C.map(q => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2)));
+      let r = rnd() * d.reduce((a, b) => a + b, 0), i = 0; while (i < d.length - 1 && (r -= d[i]) > 0) i++;
+      C.push(P[i].slice());
+    }
+    const W = new Array(k).fill(0), A = new Int32Array(P.length), target = total / k;
+    let load = new Array(k).fill(0), spread = 0;
+    for (let it = 0; it < 150; it++){
+      load = new Array(k).fill(0);
+      for (let i = 0; i < P.length; i++){
+        let b = 0, bd = Infinity;
+        for (let j = 0; j < k; j++){ const d = (P[i][0] - C[j][0]) ** 2 + (P[i][1] - C[j][1]) ** 2 - W[j]; if (d < bd){ bd = d; b = j; } }
+        A[i] = b; load[b] += wt[i];
+      }
+      spread = (Math.max(...load) - Math.min(...load)) / target;
+      let md = 0; for (let i = 0; i < P.length; i++) md += (P[i][0] - C[A[i]][0]) ** 2 + (P[i][1] - C[A[i]][1]) ** 2; md /= P.length;
+      // centres move to their group's weighted mean; weights move against the load gap (step in m², shrinking)
+      for (let j = 0; j < k; j++){
+        let sx = 0, sy = 0, sw = 0; for (let i = 0; i < P.length; i++) if (A[i] === j){ sx += P[i][0] * wt[i]; sy += P[i][1] * wt[i]; sw += wt[i]; }
+        if (sw > 0 && !opt.fixStarts && it < 60){ C[j][0] = sx / sw; C[j][1] = sy / sw; }
+        W[j] += (target - load[j]) / target * md * 0.5 * (1 - it / 160);
+      }
+      if (spread < 0.03 && it > 20) break;
+    }
+    const hull = pts => { pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const lo = [], up = []; for (const p of pts){ while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+      for (let i = pts.length - 1; i >= 0; i--){ const p = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+      return lo.slice(0, -1).concat(up.slice(0, -1)); };
+    const zones = [];
+    for (let j = 0; j < k; j++){
+      const mine = P.filter((p, i) => A[i] === j); if (!mine.length) continue;
+      const h = c * 0.5, corners = []; for (const p of mine) corners.push([p[0] - h, p[1] - h], [p[0] + h, p[1] - h], [p[0] + h, p[1] + h], [p[0] - h, p[1] + h]);
+      zones.push({ ring:hull(corners).map(ll), waterHa:ha(mine.length, c), load:load[j], centre:ll(C[j]) });
+    }
+    return { zones, cells:P.length, waterHa:ha(P.length, c), spread, target };
+  }
+
   /* lines leaving their sector: share of the strip outside the sector's area */
   function outside(line, area, c = 25){
     if (!area || area.length < 3) return 0;
@@ -196,7 +251,7 @@ const GEO = (() => {
     return [...L, ...Rr.slice().reverse(), L[0]];
   }
 
-  return { O, xy, ll, dist, bearing, angDiff, near, pathLength, inStrip, inRing, bboxOf, cells, stripCells, overlaps, isWater, coverage, outside,
+  return { O, xy, ll, dist, bearing, angDiff, near, pathLength, inStrip, inRing, bboxOf, cells, stripCells, overlaps, isWater, coverage, partition, outside,
     hfov, wedge, inWedge, wedgeRing, checkPhoto, wedgeOverlap, stripRing, ha };
 })();
 if (typeof module !== "undefined") module.exports = GEO;

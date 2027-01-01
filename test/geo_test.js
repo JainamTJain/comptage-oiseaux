@@ -86,5 +86,24 @@ ok(fanRing[0] === post.path[0] && fanRing.length > 8, "fan outline starts at the
   console.log((ring.length === 5 ? "PASS" : "FAIL") + " a zone draws as its own outline");
   if (!(inside && !outside && ov.length === 1 && ring.length === 5)) process.exitCode = 1;
 }
+// automatic split of a sector's water between k people
+{
+  const G3 = require("../src/geo.js"), MAP = require("../src/assets/djoudj_map.json");
+  const area = [[-16.33, 16.37], [-16.26, 16.37], [-16.26, 16.41], [-16.33, 16.41]];
+  const t0 = Date.now(), r = G3.partition(area, 4, MAP), ms = Date.now() - t0;
+  const okZones = r && r.zones.length === 4;
+  const loads = r.zones.map(z => z.waterHa), spread = (Math.max(...loads) - Math.min(...loads)) / (r.waterHa / 4);
+  console.log((okZones && spread < 0.12 ? "PASS" : "FAIL") + ` split into 4 zones of nearly equal water (${loads.map(x => x.toFixed(0)).join(", ")} ha, spread ${(spread * 100).toFixed(1)} %, ${ms} ms)`);
+  const zl = r.zones.map((z, i) => ({ id:"Z" + i, side:"area", path:z.ring }));
+  const ov = G3.overlaps(zl, 50), maxShare = ov.length ? Math.max(...ov.map(o => o.share)) : 0;
+  console.log((maxShare < 0.03 ? "PASS" : "FAIL") + ` the zones do not overlap (largest shared part ${(maxShare * 100).toFixed(1)} %)`);
+  const cov = G3.coverage(area, zl, MAP);
+  console.log((cov.share > 0.97 ? "PASS" : "FAIL") + ` together they cover the sector's water (${(cov.share * 100).toFixed(1)} %)`);
+  const again = G3.partition(area, 4, MAP);
+  console.log((JSON.stringify(again.zones.map(z => z.ring)) === JSON.stringify(r.zones.map(z => z.ring)) ? "PASS" : "FAIL") + " the same input gives the same zones");
+  const w = G3.partition(area, 2, MAP, { weight:p => p[0] < -16.30 ? 3 : 1 });
+  console.log((w.zones.length === 2 && Math.abs(w.zones[0].load - w.zones[1].load) / w.target < 0.12 ? "PASS" : "FAIL") + ` with expected birds as weights, loads balance (${w.zones.map(z => z.load).join(" / ")})`);
+  if (!(okZones && spread < 0.12 && maxShare < 0.03 && cov.share > 0.97)) process.exitCode = 1;
+}
 console.log(`\n${n - fail} of ${n} checks passed`);
 process.exit(fail || process.exitCode ? 1 : 0);

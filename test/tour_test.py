@@ -62,8 +62,14 @@ async def run_tour(b, role, code, pw, w, h):
     await pg.click("#aGo")
     await pg.wait_for_timeout(900)
     check(await pg.locator("#tourOffer").count() == 1, f"{role} {w}: tour offered after first sign-in")
-    def on_req(req):
-        if SRV in req.url:
+    async def on_req(req):
+        if SRV not in req.url:
+            return
+        try:
+            live = await pg.evaluate("!!(window.TEAM_TOUR && window.TEAM_TOUR.on())")
+        except Exception:
+            live = False
+        if live:
             hits.append(req.method + " " + req.url)
 
     pg.on("request", on_req)

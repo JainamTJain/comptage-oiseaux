@@ -12,7 +12,7 @@ async def main():
         await shot('01_intro')
         await pg.evaluate("localStorage.setItem('flock.prefs', JSON.stringify({name:'Mamadou Sow', onboarded:true, lab:true})); localStorage.setItem('flock.visit', JSON.stringify({site:'Djoudj Grand Lac', date:new Date().toISOString().slice(0,10), method:['boat']}))")
         await pg.reload(); await pg.wait_for_timeout(600); await shot('02_home')
-        await pg.click('#tutBtn'); await pg.wait_for_timeout(700); await shot('03_tut_species')
+        await pg.click('#tutBtn'); await pg.wait_for_selector('[data-tut="1"]'); await pg.click('[data-tut="1"]'); await pg.wait_for_timeout(700); await shot('03_tut_species')
         await pg.click('#stNext'); await pg.wait_for_timeout(300)
         pos = await pg.evaluate('__app.TUT.pos')
         async def toS(x, y):

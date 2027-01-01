@@ -56,6 +56,7 @@ Each step was driven by a test result, not by taste. Keep this history in mind b
 | 16 | Owner's review: "Count by hand is done in a notebook" | A +1 clicker duplicated the notebook and invited double counts (notebook and app) | The clicker became "Reporter le carnet": type the notebook number of a flock with no usable photo |
 | 18 | Owner's notes after the Djoudj visit (27 Dec): captains must add eco guards themselves and judge each photo; "Pointer une photo" opened the example; side views from boats at 15:30 in hard sun made species hard to tell apart; drones may be used | A captain could only reset passcodes; nothing told a manager which photos to look at; the picker fix had missed PR 16; light and view were unknown to the app | Captains create, reset and disable rangers of their own sector (logged, `created_by` shown). **Captain validation:** *À valider* tab, photos with warnings first (notebook gap, dotting faster than tapping allows, no counted area), Valider / Renvoyer à l'agent (reason and note) / Refuser; the ranger reopens a returned photo with its dots (`reopenPhoto`) and saves it under the same id; refused photos leave the sheets, with a "Validées seulement" option. The phone reads EXIF/XMP offline (`readExif`, `photoContext`): time, GPS, camera direction, drone and gimbal pitch; sun height and bearing (`sunPosition`) give a light verdict (good, hard above 35°, against the light within 60° of the sun, low); drone photos looking down skip the far size box |
 | 17 | Owner's ask: suggest species automatically; photos at Djoudj are side views from boats, not aerial | On mixed photos of real birds (test/species_bench), a per-photo species rule left 5% of suggestions wrong from above but 36% on side views with one bird size; sizing birds by their height (a near and a far size box) brought it to 11%, and to 1.8% above a 0.3 confidence margin | `suggestSpecies` in engine.js; a far size box; a tap on another species' dot renames it; "Trier les espèces" with sure (solid ring, one tap) and to-check (dashed) suggestions; `species_from` provenance; a cloud species model with its own gate (`backend/train_species.py`) |
+| 19 | Guided examples and first-run help after the team version | A new ranger still met only the pelican example; captains and the colonel had no walk-through of À valider, the sheets, or accounts | A chooser offers the pelican example (unchanged) and a second example on an EverWatch drone crop with three species: count first, name three birds of each, sort, then an end card with found, missed, extra and wrong-species rings. After the first successful sign-in, a role tour ("Visite guidée") walks the real screens on canned demo data with no server call; Help and the account card can play it again |
 
 ## 4b. The team version (December 2026)
 
@@ -112,7 +113,8 @@ Send screen shows progress <---------------- status.json on GitHub Pages <-- gat
 |---|---|---|
 | `src/app.html` | Screens, words (FR and EN inline, WO from `i18n/wo.json`), touch handling, guided flow, tutorial, send queue, files, settings | Yes |
 | `src/style.css` | The design system and both layouts (phone; two panes from 900 px) | Yes |
-| `src/assets/` | `tutorial.jpg` + `tutorial.json` (36 hand-placed pelican positions, bird radius), `hero.jpg`, and `make_assets.py` that made them from DeepForest's MIT-licensed AWPE photo | Rarely |
+| `src/assets/` | `tutorial.jpg` + `tutorial.json` (36 hand-placed pelican positions, bird radius), `tutorial2.jpg` + `tutorial2.json` (EverWatch drone crop, three species, box centres), `make_tutorial2.py` (rebuilds the second example with HTTP range requests), `hero.jpg`, and `make_assets.py` that made the pelican files from DeepForest's MIT-licensed AWPE photo | Rarely |
+| `src/team.js` | Accounts, sign-in, team views, and the role tours (demo data, coach marks) | Yes |
 | `i18n/` | `fr.json`, `en.json` (exports), `wo.json` (Wolof, inlined at build), `wo_notes.md` (sources, doubtful terms for a native speaker) | Yes |
 | `src/engine.js` | Counting maths (`detect`, `morph`, `candidates`, `features`, `learnCount`, `mergeFragments`, `kmeans`, `clampRect`), example photo (`makeDemo`), IWC writer (`HEAD`, `countRows`, `siteRows`, `buildXlsx`) | Rarely; covered by tests |
 | `src/iwc_form.xlsx` | Wetlands International's own template, January 2026 version | Only when they publish a new one |
@@ -278,12 +280,14 @@ python3 test/mask_test.py     # overlap tool: greyed part refuses dots and leave
 python3 test/species_suggest_test.py # side view, three species: far size box, tap renames, sure suggestions right, provenance saved
 python3 test/photo_context_test.py # EXIF time, GPS, direction, drone; sun height at Djoudj; light verdicts; drone photo in the app
 python3 backend/test_species.py # species model on made-up photos: named dots only, frozen test, rare species never ready
+python3 test/tutorial2_test.py # second guided example: tap, name, sort, end-card numbers
+python3 test/tour_test.py     # each role tour in demo mode at 412 and 1440, screenshots in test/ui_tours/, no server call
 # test/species_bench/ measures suggestSpecies on real birds of four studies (needs weecology/BirdDetector figures; see its README)
 # SHOT_LANG=en before ui_walk, team_ui_test, multispecies_test or mask_test writes English screenshots to ui_en/ and ui_team_en/
 # (used for the English copy of the field guide; team_ui_test then reports its French-wording checks as failures, which is expected)
 ```
 
-**Before any pull request:** rebuild, then run `team_test.py`, `team_ui_test.py`, `multispecies_test.py`, `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `species_suggest_test.py`, `photo_context_test.py`, `backend/test_ramp.py`, `backend/test_optimize.py` and `backend/test_species.py`. All must pass with no page errors.
+**Before any pull request:** rebuild, then run `team_test.py`, `team_ui_test.py`, `multispecies_test.py`, `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `species_suggest_test.py`, `photo_context_test.py`, `tutorial2_test.py`, `tour_test.py`, `backend/test_ramp.py`, `backend/test_optimize.py` and `backend/test_species.py`. All must pass with no page errors.
 
 ## 11. Rules that must not be broken
 

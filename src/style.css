@@ -496,3 +496,21 @@ details.more[open] summary::after{content:"\2212"}
 .rv-mine-r{flex-direction:column;align-items:stretch}
 .rv-mine-r .btn{width:100%}
 @media (min-width:900px){.rv-mine-r{flex-direction:row;align-items:center}.rv-mine-r .btn{width:auto}}
+
+/* guided tours */
+.tutpick{margin-bottom:8px}
+.tutdone{display:block;margin-top:6px;color:var(--ok);font-size:15px;font-weight:700}
+.tut2tab{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.tut2tab th,.tut2tab td{padding:8px 6px;border-bottom:1px solid var(--hair);text-align:left}
+.tut2tab th{border-bottom:2px solid var(--ink);font-weight:700}
+.tut2tab .num,.tut2tab td.num{text-align:right;font-variant-numeric:tabular-nums}
+#tourRoot{position:fixed;inset:0;z-index:80;pointer-events:none}
+#tourRoot[hidden]{display:none!important}
+.tour-spot{position:fixed;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 9999px rgba(20,38,32,.55),0 0 0 6px var(--brand);pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}
+.tour-card{pointer-events:auto;position:fixed;background:var(--card);color:var(--ink);border-radius:var(--rp);padding:16px;box-shadow:var(--float);display:grid;gap:10px;max-width:calc(100vw - 24px);z-index:81}
+.tour-card h3{font-family:var(--display);font-stretch:78%;font-size:24px;line-height:1.15}
+.tour-card p{font-size:17px;line-height:1.4}
+.tour-offer{position:fixed;inset:0;z-index:80;background:rgba(20,38,32,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.tour-offer .tour-card{position:relative;width:min(420px,100%)}
+@media (min-width:900px){.tour-offer{align-items:center}}
+@media (prefers-reduced-motion:reduce){.tour-spot,.tour-card{transition:none}}

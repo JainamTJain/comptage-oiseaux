@@ -48,6 +48,7 @@ const GEO = (() => {
 
   /* is [lon, lat] inside the ground a line covers? */
   function inStrip(p, line){
+    if (line.side === "area") return line.path.length >= 3 && inRing(p, line.path);      // a zone drawn by the captain
     const reach = line.reach || 200;
     if (line.path.length === 1 || line.fan){
       const o = line.path[0], d = dist(o, p);
@@ -73,7 +74,7 @@ const GEO = (() => {
   }
   const bboxOf = pts => pts.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [Infinity, Infinity, -Infinity, -Infinity]);
   const grow = (b, m) => [b[0] - m / KX, b[1] - m / KY, b[2] + m / KX, b[3] + m / KY];
-  function lineBox(line){ return grow(bboxOf(line.path), (line.reach || 200) + 5); }
+  function lineBox(line){ return grow(bboxOf(line.path), line.side === "area" ? 5 : (line.reach || 200) + 5); }
 
   /* the cells (25 m by default) whose centre a shape covers, as a Set of "i,j" keys on one park-wide grid */
   function cells(box, test, c = 25){
@@ -176,6 +177,7 @@ const GEO = (() => {
   /* the strip as a ring to draw: an outline of the covered ground, traced around its cells' edge is costly, so it is
      drawn as offset lines: each vertex pushed out by `reach` along the path's normal (left, right or both). */
   function stripRing(line){
+    if (line.side === "area") return line.path.length >= 3 ? [...line.path, line.path[0]] : line.path.slice();
     if (line.path.length === 1 || line.fan){
       const o = xy(line.path[0]), r = line.reach || 200, out = [];
       const [f, t] = line.fan || [0, 360], span = norm(t - f) || 360, n = Math.max(8, Math.round(span / 10));

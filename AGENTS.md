@@ -123,7 +123,7 @@ Send screen shows progress <---------------- status.json on GitHub Pages <-- gat
 | `i18n/` | `fr.json`, `en.json` (exports), `wo.json` (Wolof, inlined at build), `wo_notes.md` (sources, doubtful terms for a native speaker) | Yes |
 | `src/engine.js` | Counting maths (`detect`, `morph`, `candidates`, `features`, `learnCount`, `mergeFragments`, `kmeans`, `clampRect`), example photo (`makeDemo`), IWC writer (`HEAD`, `countRows`, `siteRows`, `buildXlsx`) | Rarely; covered by tests |
 | `src/geo.js` | Sectors and lines of sight: projection, strips (path with side and reach, or fixed post with a fan), overlaps in hectares, water coverage against the park map, lines leaving their sector, photo wedges from position, compass and lens, photo checks. Pure, runs under node (`test/geo_test.js`) | Yes |
-| `src/sectors.js` | The map view (SVG, offline), the home card "Mon poste", the Carte screen, the captain's line editor with live checks, sector areas, photos of the day on the map, and the hooks used by team.js (photo flags, mini map, same ground) | Yes |
+| `src/sectors.js` | The map view (SVG, offline; optional satellite background `SAT`: Sentinel-2 cloudless 2016 by EOX, CC BY 4.0, kept for the field with one button), zones (`side: "area"`, a polygon a captain draws for an eco guard), the home card "Mon poste", the Carte screen, the captain's line editor with live checks, sector areas, photos of the day on the map, and the hooks used by team.js (photo flags, mini map, same ground) | Yes |
 | `src/assets/djoudj_map.json` | Park boundary, lakes, wetlands and channels from OpenStreetMap (ODbL; keep the attribution), simplified to about 30 m; inlined at build as `{{DJMAP}}` | Rarely |
 | `docs/field-methods.md` | Why and how: sectors, lines, photo checks, second views, trees, shadows, the gradual move, with sources | Yes |
 | `src/estimate.js` | Dots to counts with uncertainty (`EST.matchDots`, `chapman`, `unionCount`, `speciesMix`, `gridEstimate`, `combineLog`, `ratioEstimate`, `hfovFromExif`, `overlapFromHeadings`, `phaseShift`, `fuseOverlap`). Same numbers as `backend/estimate.py`. See `docs/statistics.md` | Yes; no screen uses it yet |
@@ -319,14 +319,14 @@ python3 test/sectors_test.py   # demo mode: captain draws an overlapping line an
 ## 11. Rules that must not be broken
 
 1. **Never change the IWC column order or content mapping**, or write into any tab other than Counts and Sites.
-2. **The app must work fully offline.** No CDN, no external fonts, no runtime network calls except `status.json` and the inbox POST. Bundle everything through `build.py`.
+2. **The app must work fully offline.** No CDN, no external fonts, no runtime network calls except `status.json`, the inbox, and the optional satellite background (Sentinel-2 cloudless tiles from EOX, fetched only when the person turns the layer on or keeps it for the field, then served by the service worker's `sat-1` cache). Bundle everything through `build.py`.
 3. **Never edit `dist/` by hand** (except `status.json` and `plan.json`, which the pipeline writes). Edit `src/`, then run `build.py`; it stamps a new service-worker cache so phones update.
 4. **Never show tool dots while `PREFS.lab` is true** (the automatic count appears only after "J'ai fini", as rings the person confirms by tapping; the independent count `auto.self0` and the confirmed positions `auto.added` are saved apart), and never let a labelling-mode save skip the promise, the name or the site.
 5. **Never delete a queued item before the inbox answers `{"ok": true}`.**
 6. **Never commit photos or dots.** They belong to the project's inbox and the pipeline's cache; `.gitignore` covers `incoming/`, `data/`, `models/` and test output.
 11. **Zero cost, no AI services.** Keep every piece on a free plan with no payment method; never add a paid API, and never call Claude or any other AI service from the app, the inbox or the workflows.
 12. **No personal details in the public app or repository** (no personal e-mail, no personal account names in addresses).
-13. **Keep the OpenStreetMap attribution** (ODbL) wherever the park map shows (the map legend) and in `djoudj_map.json`.
+13. **Keep the OpenStreetMap attribution** (ODbL) and, when the satellite is on, the EOX Sentinel-2 cloudless credit (CC BY 4.0) wherever the park map shows (the map legend) and in `djoudj_map.json`.
 7. **Never change `splits.json` assignments** once written, and never train or tune on test site-days.
 8. **Every visible string in both languages.** Plain French first, short sentences, no jargon on ranger screens (IWC codes belong only under "Conditions et codes IWC").
 9. **Keep `engine.js` changes measurable.** Rerun the real-photo tests and report precision, recall and count error before and after.

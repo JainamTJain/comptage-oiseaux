@@ -789,3 +789,12 @@ ul.chk li.good{border-color:#b9dcc8;background:var(--ok-soft);color:#0e5f3a}
 .autobox p{ margin:6px 0 0; font-size:13.5px; line-height:1.45; }
 .autobox .auest{ font-weight:700; color:var(--ink); }
 .autobox .btn{ margin-top:8px; }
+.my-day{ display:grid; gap:4px; padding:10px 12px; }
+.my-day .my-sp{ display:flex; justify-content:space-between; font-size:15px; border-top:1px solid var(--line, #dfe5e1); padding-top:4px; }
+.my-day small{ color:var(--mute); }
+.map-base{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:0 0 10px; }
+.map-base small{ flex-basis:100%; }
+.mapv.sat .m-land{ fill:#2d3b2f; }
+.mapv.sat .m-water, .mapv.sat .m-wetland{ fill-opacity:.12; stroke-opacity:.5; }
+.mapv.sat .m-strip{ fill-opacity:.32; }
+.mapv.sat .m-poit, .mapv.sat .m-lbl{ fill:#fff; stroke:#0b2a22; }

@@ -73,5 +73,18 @@ const ring = GEO.stripRing(L1), fanRing = GEO.stripRing(post);
 ok(ring.length === 2 * L1.path.length + 1 && ring[0] === ring[ring.length - 1], "strip outline is a closed ring");
 ok(fanRing[0] === post.path[0] && fanRing.length > 8, "fan outline starts at the post");
 
+// zones drawn by the captain (side "area")
+{
+  const G2 = require("../src/geo.js");
+  const z = { id:"Z1", side:"area", path:[[-16.30, 16.38], [-16.28, 16.38], [-16.28, 16.40], [-16.30, 16.40]] };
+  const inside = G2.inStrip([-16.29, 16.39], z), outside = G2.inStrip([-16.27, 16.39], z);
+  console.log((inside && !outside ? "PASS" : "FAIL") + " a zone covers its inside only");
+  const z2 = { id:"Z2", side:"area", path:[[-16.29, 16.38], [-16.27, 16.38], [-16.27, 16.40], [-16.29, 16.40]] };
+  const ov = G2.overlaps([z, z2]);
+  console.log((ov.length === 1 && ov[0].share > 0.4 && ov[0].share < 0.6 ? "PASS" : "FAIL") + " two half-overlapping zones overlap by about half " + JSON.stringify(ov.map(o => o.share.toFixed(2))));
+  const ring = G2.stripRing(z);
+  console.log((ring.length === 5 ? "PASS" : "FAIL") + " a zone draws as its own outline");
+  if (!(inside && !outside && ov.length === 1 && ring.length === 5)) process.exitCode = 1;
+}
 console.log(`\n${n - fail} of ${n} checks passed`);
-process.exit(fail ? 1 : 0);
+process.exit(fail || process.exitCode ? 1 : 0);

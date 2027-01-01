@@ -380,7 +380,8 @@ async function linesSave(me, d, env) {
     const id = String(x.id || "").trim().toUpperCase(), path = x.path;
     if (!/^[A-Z0-9-]{1,16}$/.test(id)) return fail("bad line id");
     if (!Array.isArray(path) || !path.length || path.length > 200 || !path.every(okLonLat)) return fail("bad path");
-    const side = ["both", "left", "right"].includes(x.side) ? x.side : "both";
+    const side = ["both", "left", "right", "area"].includes(x.side) ? x.side : "both";
+    if (side === "area" && path.length < 3) return fail("a zone needs at least 3 points");
     const reach = Math.round(Number(x.reach)); if (!(reach >= 20 && reach <= 3000)) return fail("bad reach");
     const fan = Array.isArray(x.fan) && x.fan.length === 2 && x.fan.every(v => Number.isFinite(v) && v >= 0 && v <= 360) ? x.fan.map(v => Math.round(v)) : null;
     clean.push({ id, name: String(x.name || "").trim().slice(0, 60), path: path.map(p => [r5(p[0]), r5(p[1])]), side, reach, fan, notes: String(x.notes || "").slice(0, 300) });

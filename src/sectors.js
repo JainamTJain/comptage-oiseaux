@@ -31,8 +31,8 @@ const SECT = (() => {
         "Un groupe qui s'envole et se pose devant vous : comptez-le seulement s'il se pose dans votre bande, et notez le vol au carnet. Un groupe qui passe sans se poser ne se compte pas.",
         "Tous les secteurs comptent à la même heure, pour que les oiseaux qui changent de place ne soient pas comptés deux fois.",
         "Laissez la localisation allumée dans l'appareil photo : chaque photo garde sa position et sa direction, et votre capitaine voit qu'elle vient de votre ligne."],
-      legend:"Légende", lgWater:"Eau", lgPark:"Limite du parc", lgSector:"Secteur", lgLine:"Ligne et sa bande", lgMine:"Ma ligne", lgGap:"Eau non couverte", lgOver:"Chevauchement", lgPhoto:"Photo et ce qu'elle voit", lgMe:"Ma position",
-      secPick:"Secteur", parkAll:"Tout le parc", linesH:"Lignes de visée du secteur", addLine:"Ajouter une ligne", addPost:"Ajouter un poste fixe",
+      baseMap:"Carte", baseSat:"Satellite", satDl:"Garder le satellite pour le terrain (4 Mo, en Wi-Fi)", satNot:"Pas encore gardé sur ce téléphone : sans signal, le fond reste la carte.", satSaved:"Gardé sur ce téléphone le {d} : il marche sans signal.", satProg:"Téléchargement : {d} sur {n}", satBad:"{n} morceaux n'ont pas pu venir. Réessayez en Wi-Fi.", satCredit:"Image : Sentinel-2 cloudless 2016 par EOX (CC BY 4.0), données Copernicus modifiées", legend:"Légende", lgWater:"Eau", lgPark:"Limite du parc", lgSector:"Secteur", lgLine:"Ligne et sa bande", lgMine:"Ma ligne", lgGap:"Eau non couverte", lgOver:"Chevauchement", lgPhoto:"Photo et ce qu'elle voit", lgMe:"Ma position",
+      secPick:"Secteur", parkAll:"Tout le parc", linesH:"Lignes de visée du secteur", addLine:"Ajouter une ligne", addPost:"Ajouter un poste fixe", addZone:"Ajouter une zone", kindZone:"Zone", drawHintZone:"Touchez la carte pour tracer le contour de la zone, au moins 3 points, dans l'ordre. La zone se ferme seule.", postZone:"Zone de {ha} ha", zoneNeed:"Une zone a besoin d'au moins 3 points.", myDayH:"Mes oiseaux aujourd'hui", myDayNone:"Aucune photo envoyée aujourd'hui. Vos photos apparaîtront ici et sur la carte.", myDayN:"Photos : {n}. Oiseaux pointés : {b}.", myDayWait:"En attente de validation : {n}.", myDayBack:"Renvoyées pour correction : {n}.", myDayOk:"Validées : {n}.", howZone:["Votre zone est la surface colorée. Comptez tous les oiseaux posés dedans, et aucun dehors.","Photographiez depuis le bord de la zone, en changeant de place pour voir derrière les arbres et les groupes.","Tous les secteurs comptent à la même heure, pour que les oiseaux qui changent de place ne soient pas comptés deux fois."],
       editLine:"Modifier", delLine:"Supprimer", lineName:"Nom de la ligne", lineNamePh:"Par exemple : Marigot du Djoudj, rive nord", lineId:"Code",
       kindPath:"Parcours", kindPost:"Poste fixe", lineSide:"Côté compté", sBoth:"Les deux", sLeft:"Gauche", sRight:"Droite", sideNote:"Gauche et droite dans le sens du parcours, du point vert vers le carré.",
       lineReach:"Distance comptée", fanFrom:"Regarde de", fanTo:"à", fanAll:"Tout autour",
@@ -70,8 +70,8 @@ const SECT = (() => {
         "A flock that takes off and lands in front of you: count it only if it lands in your strip, and note the flight in the notebook. A flock passing without landing is not counted.",
         "All sectors count at the same time, so birds moving between places are not counted twice.",
         "Keep location on in the camera: each photo keeps its position and direction, and your captain sees it came from your line."],
-      legend:"Legend", lgWater:"Water", lgPark:"Park boundary", lgSector:"Sector", lgLine:"Line and its strip", lgMine:"My line", lgGap:"Water not covered", lgOver:"Overlap", lgPhoto:"Photo and what it sees", lgMe:"My position",
-      secPick:"Sector", parkAll:"Whole park", linesH:"Lines of sight of the sector", addLine:"Add a line", addPost:"Add a fixed post",
+      baseMap:"Map", baseSat:"Satellite", satDl:"Keep the satellite for the field (4 MB, on Wi-Fi)", satNot:"Not kept on this phone yet: with no signal, the background stays the map.", satSaved:"Kept on this phone on {d}: it works with no signal.", satProg:"Downloading: {d} of {n}", satBad:"{n} pieces could not come. Try again on Wi-Fi.", satCredit:"Imagery: Sentinel-2 cloudless 2016 by EOX (CC BY 4.0), contains modified Copernicus Sentinel data", legend:"Legend", lgWater:"Water", lgPark:"Park boundary", lgSector:"Sector", lgLine:"Line and its strip", lgMine:"My line", lgGap:"Water not covered", lgOver:"Overlap", lgPhoto:"Photo and what it sees", lgMe:"My position",
+      secPick:"Sector", parkAll:"Whole park", linesH:"Lines of sight of the sector", addLine:"Add a line", addPost:"Add a fixed post", addZone:"Add a zone", kindZone:"Zone", drawHintZone:"Tap the map to draw the zone's outline, at least 3 points, in order. The zone closes by itself.", postZone:"Zone of {ha} ha", zoneNeed:"A zone needs at least 3 points.", myDayH:"My birds today", myDayNone:"No photo sent today. Your photos will appear here and on the map.", myDayN:"Photos: {n}. Birds dotted: {b}.", myDayWait:"Waiting for validation: {n}.", myDayBack:"Returned for correction: {n}.", myDayOk:"Validated: {n}.", howZone:["Your zone is the coloured area. Count every bird resting inside it, and none outside.","Photograph from the edge of the zone, moving to see behind trees and groups.","All sectors count at the same hour, so birds that move are not counted twice."],
       editLine:"Edit", delLine:"Delete", lineName:"Line name", lineNamePh:"For example: Djoudj channel, north bank", lineId:"Code",
       kindPath:"Path", kindPost:"Fixed post", lineSide:"Side counted", sBoth:"Both", sLeft:"Left", sRight:"Right", sideNote:"Left and right in the direction of travel, from the green point to the square.",
       lineReach:"Distance counted", fanFrom:"Looks from", fanTo:"to", fanAll:"All around",
@@ -115,6 +115,7 @@ const SECT = (() => {
     return l.side === "left" ? t("sideL", { c:compass(b - 90) }) : t("sideR", { c:compass(b + 90) });
   }
   function describe(l){
+    if (l.side === "area") return t("postZone", { ha:fmt(Math.round(GEO.ha(GEO.stripCells(l, 50).size, 50))) });
     if (l.path.length === 1 || l.fan){
       if (!l.fan || ((l.fan[1] - l.fan[0] + 360) % 360) === 0) return t("postFix360", { r:fmt(l.reach) });
       return t("postFix", { a:compass(l.fan[0]), b:compass(l.fan[1]), r:fmt(l.reach) });
@@ -133,6 +134,40 @@ const SECT = (() => {
   }
 
   /* ---------- the map view: SVG in metres (GEO.xy), north up; drag to pan, wheel or pinch to zoom, tap to place ---------- */
+
+  /* satellite background: Sentinel-2 cloudless 2016 by EOX (CC BY 4.0, contains modified Copernicus Sentinel data).
+     Free tiles, fetched by the phone only when the person turns the layer on or downloads it for offline use;
+     the service worker keeps them (cache "sat-1"), so the layer works in the field with no signal. */
+  const SAT = (() => {
+    const BOX = [-16.40, 16.26, -16.02, 16.56], URL_ = (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`;
+    const tx = (lon, z) => (lon + 180) / 360 * 2 ** z, ty = (lat, z) => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * 2 ** z;
+    const lon = (x, z) => x / 2 ** z * 360 - 180, lat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
+    const range = (z, box) => ({ x0:Math.floor(tx(box[0], z)), x1:Math.floor(tx(box[2], z)), y0:Math.floor(ty(box[3], z)), y1:Math.floor(ty(box[1], z)) });
+    const on = () => { try { return localStorage.getItem("flock.sat") === "1"; } catch(e){ return false; } };
+    const set = v => { try { localStorage.setItem("flock.sat", v ? "1" : "0"); } catch(e){} };
+    function tiles(vb, mpp){
+      const z = mpp < 7 ? 15 : mpp < 16 ? 14 : mpp < 35 ? 13 : 12;
+      const a = GEO.ll([vb[0], -vb[1]]), b = GEO.ll([vb[0] + vb[2], -(vb[1] + vb[3])]);
+      const box = [Math.max(BOX[0], Math.min(a[0], b[0])), Math.max(BOX[1], Math.min(a[1], b[1])), Math.min(BOX[2], Math.max(a[0], b[0])), Math.min(BOX[3], Math.max(a[1], b[1]))];
+      if (box[0] >= box[2] || box[1] >= box[3]) return [];
+      const r = range(z, box), out = [];
+      if ((r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1) > 120) return [];
+      for (let x = r.x0; x <= r.x1; x++) for (let y = r.y0; y <= r.y1; y++) out.push({ url:URL_(z, x, y), w:lon(x, z), e:lon(x + 1, z), n:lat(y, z), s:lat(y + 1, z) });
+      return out;
+    }
+    /* download the park for offline use: zoom 12 to 14 (about 200 tiles, 4 MB), then 15 around the lakes on request */
+    async function download(progress, zMax = 14){
+      const list = [];
+      for (let z = 12; z <= zMax; z++){ const r = range(z, BOX); for (let x = r.x0; x <= r.x1; x++) for (let y = r.y0; y <= r.y1; y++) list.push(URL_(z, x, y)); }
+      let done = 0, bad = 0;
+      const next = async () => { while (list.length){ const u = list.shift(); try { await fetch(u, { mode:"no-cors" }); } catch(e){ bad++; } done++; progress && progress(done, done + list.length, bad); } };
+      await Promise.all([next(), next(), next(), next()]);
+      try { localStorage.setItem("flock.satAt", new Date().toISOString()); } catch(e){}
+      return { done, bad };
+    }
+    const savedAt = () => { try { return localStorage.getItem("flock.satAt") || ""; } catch(e){ return ""; } };
+    return { on, set, tiles, download, savedAt, count:z => { const r = range(z, BOX); return (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1); } };
+  })();
   function MapView(el, opt = {}){
     const V = { el, vb:null, layers:{}, onTap:opt.onTap || null, interactive:opt.interactive !== false, uid:"h" + Math.random().toString(36).slice(2, 8) };
     el.classList.add("mapv"); el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>${V.interactive ? `<div class="mapz"><button type="button" data-z="1" aria-label="+">+</button><button type="button" data-z="-1" aria-label="-">−</button></div>` : ""}`;
@@ -158,6 +193,8 @@ const SECT = (() => {
       svg.setAttribute("viewBox", V.vb.map(v => v.toFixed(1)).join(" "));
       out.push(`<defs><pattern id="${V.uid}" width="${8 * m}" height="${8 * m}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${8 * m}" height="${8 * m}" fill="rgba(217,58,114,.16)"/><line x1="0" y1="0" x2="0" y2="${8 * m}" stroke="#d93a72" stroke-width="${2.2 * m}"/></pattern></defs>`);
       out.push(`<rect x="${V.vb[0] - V.vb[2]}" y="${V.vb[1] - V.vb[3]}" width="${V.vb[2] * 3}" height="${V.vb[3] * 3}" class="m-land"/>`);
+      el.classList.toggle("sat", SAT.on());
+      if (SAT.on()) for (const tl of SAT.tiles(V.vb, m)){ const a = P([tl.w, tl.n]), b = P([tl.e, tl.s]); out.push(`<image href="${tl.url}" x="${a[0].toFixed(1)}" y="${a[1].toFixed(1)}" width="${(b[0] - a[0]).toFixed(1)}" height="${(b[1] - a[1]).toFixed(1)}" preserveAspectRatio="none"/>`); }
       for (const f of MAP.f){
         if (f.k === "water" || f.k === "wetland") out.push(`<path class="m-${f.k}" d="${f.l.map(r => ring(r, true)).join("")}"/>`);
         else if (f.k !== "park") out.push(`<path class="m-chan m-${f.k}" d="${f.l.map(r => ring(r)).join("")}"/>`);
@@ -265,6 +302,7 @@ const SECT = (() => {
     if (u && !M.sector) M.sector = u.sector || "";
     if (!M.edit || M.edit.sector !== M.sector){ startEdit(); if (M.sector && me().role !== "ranger") recheck(); }
     paintPanel(); paintMap(true);
+    if (u && u.role === "ranger" && !M.mineLoading){ M.mineLoading = true; loadPhotos().then(() => { M.mineLoading = false; if (SCREEN === "map"){ paintPanel(); paintMap(); } }).catch(() => { M.mineLoading = false; }); }
   }
   function startEdit(){ M.edit = { sector:M.sector, lines:JSON.parse(JSON.stringify(LINES.filter(l => l.sector === M.sector))), assign:Object.assign({}, ASSIGN) }; M.sel = -1; M.mode = "view"; M.draft = []; M.dirty = false; M.check = null; }
   function curLines(){ return M.sector && M.edit ? M.edit.lines.concat(LINES.filter(l => l.sector !== M.sector)) : LINES; }
@@ -275,7 +313,7 @@ const SECT = (() => {
       lines:lines.map(l => ({ ...l, color:colorOf(l), dim:sec && l.sector !== sec, sel:(M.edit && M.edit.lines[M.sel] === l) || (!M.edit?.lines.length && own && l.id === own.id), label:!sec || l.sector === sec ? (l.name || l.id) : "" })),
       gaps:M.check && M.check.cov ? M.check.cov.gaps.map(p => ({ p, cell:M.check.cov.cell })) : [],
       points:MAP.p.filter(p => !lines.some(l => l.name && l.name === p.n)), me:M.me, draft:M.mode === "area" || M.mode === "draw" ? M.draft : [], draftClosed:M.mode === "area",
-      wedges:M.showPhotos && M.photos ? M.photos : []
+      wedges:(M.showPhotos || (me() && me().role === "ranger")) && M.photos ? M.photos : []
     };
     if (M.mode === "draw" && M.sel >= 0){ const l = M.edit.lines[M.sel]; layers.draft = l.path; }
     M.view.set(layers);
@@ -313,17 +351,28 @@ const SECT = (() => {
   const legend = () => `<details class="more map-leg"><summary>${t("legend")}</summary><ul>
       <li><i class="lg water"></i>${t("lgWater")}</li><li><i class="lg park"></i>${t("lgPark")}</li><li><i class="lg sector"></i>${t("lgSector")}</li>
       <li><i class="lg line"></i>${t("lgLine")}</li><li><i class="lg gap"></i>${t("lgGap")}</li><li><i class="lg cam"></i>${t("lgPhoto")}</li><li><i class="lg me"></i>${t("lgMe")}</li></ul>
-      <small class="note">© OpenStreetMap contributors, ODbL</small></details>`;
+      <small class="note">© OpenStreetMap contributors, ODbL${SAT.on() ? ". " + t("satCredit") : ""}</small></details>`;
+  const baseHtml = () => `<div class="map-base"><div class="chips" id="mBase"><button data-v="map" class="${SAT.on() ? "" : "on"}">${t("baseMap")}</button><button data-v="sat" class="${SAT.on() ? "on" : ""}">${t("baseSat")}</button></div>${SAT.on() ? `<button class="btn text sm" id="mSatDl">${t("satDl")}</button><small class="note" id="mSatTxt">${SAT.savedAt() ? t("satSaved", { d:SAT.savedAt().slice(0, 10) }) : t("satNot")}</small>` : ""}</div>`;
+  function bindBase(){
+    document.querySelectorAll("#mBase [data-v]").forEach(b => b.onclick = () => { SAT.set(b.dataset.v === "sat"); paintPanel(); paintMap(); if (M.view) M.view.draw(); });
+    const dl = $("#mSatDl"); if (dl) dl.onclick = async () => { dl.disabled = true; const txt = $("#mSatTxt");
+      const r = await SAT.download((d, n) => { if (txt) txt.textContent = t("satProg", { d, n }); });
+      if (txt) txt.textContent = r.bad ? t("satBad", { n:r.bad }) : t("satSaved", { d:SAT.savedAt().slice(0, 10) }); dl.disabled = false; };
+  }
   function paintPanel(){
     const u = me(), p = $("#mapPanel"), own = myLine(), canEdit = editable(M.sector), high = u && (u.role === "colonel" || u.role === "admin");
     let h = "";
-    if (!u){ p.innerHTML = `<p class="note">${t("postTry")}</p><button class="btn line" id="mWhere">${t("whereAmI")}</button><p class="note" id="mGps"></p>${legend()}`; bindWhere(); return; }
+    if (!u){ p.innerHTML = `${baseHtml()}<p class="note">${t("postTry")}</p><button class="btn line" id="mWhere">${t("whereAmI")}</button><p class="note" id="mGps"></p>${legend()}`; bindWhere(); bindBase(); return; }
     if (high) h += `<label class="field"><span>${t("secPick")}</span><select id="mSec"><option value="">${t("parkAll")}</option>${sectors().map(s => `<option value="${esc(s.id)}"${s.id === M.sector ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>`;
     // an eco guard: his line and how to follow it
     if (own && (!canEdit || u.role === "ranger")){
       h += `<div class="card post-own"><small>${t("postH")}</small><b>${esc(own.name || own.id)}</b><span>${esc((secOf(own.sector) || {}).name || own.sector)}. ${esc(describe(own))}</span></div>
-        <div class="sec">${t("howH")}</div><ol class="how">${((T[LANG] && T[LANG].how) || T.fr.how).map(x => `<li>${esc(x.replace("{r}", fmt(own.reach)).replace("{side}", own.fan || own.path.length === 1 ? compass(own.fan ? own.fan[0] : 0) + "–" + compass(own.fan ? own.fan[1] : 0) : sideWords(own)))}</li>`).join("")}</ol>`;
+        <div class="sec">${t("howH")}</div><ol class="how">${(own.side === "area" ? ((T[LANG] && T[LANG].howZone) || T.fr.howZone) : ((T[LANG] && T[LANG].how) || T.fr.how)).map(x => `<li>${esc(x.replace("{r}", fmt(own.reach)).replace("{side}", own.fan || own.path.length === 1 ? compass(own.fan ? own.fan[0] : 0) + "–" + compass(own.fan ? own.fan[1] : 0) : sideWords(own)))}</li>`).join("")}</ol>`;
     } else if (u.role === "ranger") h += `<p class="note">${t("postNone")}</p>`;
+    if (u.role === "ranger"){
+      const D = M.mine;
+      h += `<div class="sec">${t("myDayH")}</div>${!D ? "" : !D.n ? `<p class="note">${t("myDayNone")}</p>` : `<div class="card my-day"><b>${t("myDayN", { n:fmt(D.n), b:fmt(D.birds) })}</b>${D.sp.map(([c, n]) => `<span class="my-sp"><span>${esc(spName(c))}</span><b class="num">${fmt(n)}</b></span>`).join("")}<small>${[D.wait ? t("myDayWait", { n:D.wait }) : "", D.back ? t("myDayBack", { n:D.back }) : "", D.ok ? t("myDayOk", { n:D.ok }) : ""].filter(Boolean).join(" ")}</small></div>`}`;
+    }
     h += `<div class="map-where"><button class="btn line" id="mWhere">${t("whereAmI")}</button><p class="note" id="mGps">${M.gpsTxt || ""}</p></div>`;
     if (canEdit && M.edit){
       const e = M.edit, rangers = TEAM_PEOPLE.filter(x => x.sector === M.sector && (x.role === "ranger" || x.code === u.code));
@@ -333,18 +382,18 @@ const SECT = (() => {
         return `<div class="ln${i === M.sel ? " on" : ""}" data-i="${i}"><i class="sw" style="background:${colorOf(l)}"></i><span class="t"><b>${esc(l.name || l.id)} <small class="mono">${esc(l.id)}</small></b><span>${l.path.length ? esc(describe(l)) : "…"}</span><span class="who">${t("assignTo")} : ${who.length ? who.map(esc).join(", ") : t("nobody")}</span></span><button class="btn text sm" data-edit="${i}">${t("editLine")}</button></div>`;
       }).join("")}</div>`;
       if (M.sel >= 0){
-        const l = e.lines[M.sel], post = !!l.fan;
+        const l = e.lines[M.sel], post = !!l.fan, zone = l.side === "area";
         h += `<div class="card ln-form">
           <label class="field"><span>${t("lineName")}</span><input type="text" id="lnName" value="${esc(l.name)}" placeholder="${esc(t("lineNamePh"))}" maxlength="60"></label>
-          <div class="field"><span>${post ? t("kindPost") : t("kindPath")}</span><p class="note">${post ? t("drawHintPost") : t("drawHint")}</p>
+          <div class="field"><span>${zone ? t("kindZone") : post ? t("kindPost") : t("kindPath")}</span><p class="note">${zone ? t("drawHintZone") : post ? t("drawHintPost") : t("drawHint")}</p>
             <div class="tm-row"><button class="btn line sm" id="lnMe">${t("addMe")}</button><button class="btn text sm" id="lnUndo"${l.path.length ? "" : " disabled"}>${t("undoPt")}</button></div></div>
-          ${post ? `<div class="field"><span>${t("fanFrom")}</span><div class="fan"><select id="lnF0">${DIRS.map((d, k) => `<option value="${k * 45}"${l.fan[0] === k * 45 ? " selected" : ""}>${t("dir_" + d)}</option>`).join("")}</select><span>${t("fanTo")}</span><select id="lnF1">${DIRS.map((d, k) => `<option value="${k * 45}"${l.fan[1] === k * 45 ? " selected" : ""}>${t("dir_" + d)}</option>`).join("")}<option value="360"${l.fan[1] === 360 ? " selected" : ""}>${t("fanAll")}</option></select></div></div>`
+          ${zone ? "" : post ? `<div class="field"><span>${t("fanFrom")}</span><div class="fan"><select id="lnF0">${DIRS.map((d, k) => `<option value="${k * 45}"${l.fan[0] === k * 45 ? " selected" : ""}>${t("dir_" + d)}</option>`).join("")}</select><span>${t("fanTo")}</span><select id="lnF1">${DIRS.map((d, k) => `<option value="${k * 45}"${l.fan[1] === k * 45 ? " selected" : ""}>${t("dir_" + d)}</option>`).join("")}<option value="360"${l.fan[1] === 360 ? " selected" : ""}>${t("fanAll")}</option></select></div></div>`
             : `<div class="field"><span>${t("lineSide")}</span><div class="chips" id="lnSide">${[["both", "sBoth"], ["left", "sLeft"], ["right", "sRight"]].map(([v, k]) => `<button data-v="${v}" class="${(l.side || "both") === v ? "on" : ""}">${t(k)}</button>`).join("")}</div><small>${t("sideNote")}</small></div>`}
-          <label class="field"><span>${t("lineReach")} <b class="num" id="lnReachV">${fmt(l.reach)} m</b></span><input type="range" id="lnReach" min="20" max="1500" step="10" value="${l.reach}"></label>
+          ${zone ? "" : `<label class="field"><span>${t("lineReach")} <b class="num" id="lnReachV">${fmt(l.reach)} m</b></span><input type="range" id="lnReach" min="20" max="1500" step="10" value="${l.reach}"></label>`}
           <label class="field"><span>${t("assignTo")}</span><select id="lnWho"><option value="">${t("nobody")}</option>${rangers.map(r => `<option value="${esc(r.code)}"${e.assign[r.code] === l.id ? " selected" : ""}>${esc(r.code)}${r.name ? " " + esc(r.name) : ""}</option>`).join("")}</select></label>
           <div class="tm-row"><button class="btn primary sm" id="lnDone">${t("donePts")}</button><button class="btn text sm danger" id="lnDel">${t("delLine")}</button></div></div>`;
       }
-      h += `<div class="ln-add"><button class="btn line sm" id="lnAdd">+ ${t("addLine")}</button><button class="btn line sm" id="lnAddPost">+ ${t("addPost")}</button></div>`;
+      h += `<div class="ln-add"><button class="btn line sm" id="lnAdd">+ ${t("addLine")}</button><button class="btn line sm" id="lnAddPost">+ ${t("addPost")}</button><button class="btn line sm" id="lnAddZone">+ ${t("addZone")}</button></div>`;
       const free = rangers.filter(r => r.role === "ranger" && !e.assign[r.code]).length;
       if (free) h += `<p class="note">${t("chkFree", { n:free })}</p>`;
       h += checkHtml();
@@ -358,8 +407,8 @@ const SECT = (() => {
     if (u.role !== "ranger"){
       h += `<div class="sec">${t("photosH")}</div><label class="rv-okonly"><input type="checkbox" id="mPhotos"${M.showPhotos ? " checked" : ""}><span><b>${t("photosShow")}</b><small id="mPhotosN">${M.photosTxt || ""}</small></span></label>`;
     }
-    h += legend();
-    p.innerHTML = h; bind();
+    h = baseHtml() + h + legend();
+    p.innerHTML = h; bind(); bindBase();
   }
   function bindWhere(){
     $("#mWhere").onclick = () => {
@@ -384,6 +433,7 @@ const SECT = (() => {
     document.querySelectorAll("#mapPanel [data-edit], #mapPanel .ln").forEach(b => b.onclick = ev => { ev.stopPropagation(); const i = +(b.dataset.edit ?? b.dataset.i); M.sel = M.sel === i && !b.dataset.edit ? -1 : i; M.mode = M.sel >= 0 ? "draw" : "view"; paintPanel(); paintMap(); });
     const newId = pre => { const used = new Set(LINES.map(l => l.id).concat(M.edit.lines.map(l => l.id))); for (let i = 1; ; i++){ const id = `${M.sector}-${pre}${i}`; if (!used.has(id)) return id; } };
     on("#lnAdd", "onclick", () => { M.edit.lines.push({ id:newId("L"), sector:M.sector, name:"", path:[], side:"both", reach:200, fan:null, notes:"" }); M.sel = M.edit.lines.length - 1; M.mode = "draw"; M.dirty = true; paintPanel(); paintMap(); });
+    on("#lnAddZone", "onclick", () => { M.edit.lines.push({ id:newId("Z"), sector:M.sector, name:"", path:[], side:"area", reach:0, fan:null, notes:"" }); M.sel = M.edit.lines.length - 1; M.mode = "draw"; M.dirty = true; paintPanel(); paintMap(); });
     on("#lnAddPost", "onclick", () => { M.edit.lines.push({ id:newId("P"), sector:M.sector, name:"", path:[], side:"both", reach:500, fan:[0, 360], notes:"" }); M.sel = M.edit.lines.length - 1; M.mode = "draw"; M.dirty = true; paintPanel(); paintMap(); });
     const L_ = () => M.edit.lines[M.sel];
     on("#lnName", "oninput", e => { L_().name = e.target.value; M.dirty = true; $("#lnSave").disabled = false; });
@@ -395,7 +445,7 @@ const SECT = (() => {
     on("#lnF1", "onchange", e => { const v = +e.target.value; L_().fan[1] = v === 360 ? L_().fan[0] + 360 : v; if (v === 360) L_().fan = [0, 360]; M.dirty = true; paintMap(); recheck(); });
     document.querySelectorAll("#lnSide [data-v]").forEach(b => b.onclick = () => { L_().side = b.dataset.v; M.dirty = true; paintPanel(); paintMap(); recheck(); });
     on("#lnWho", "onchange", e => { const l = L_(); for (const c in M.edit.assign) if (M.edit.assign[c] === l.id) delete M.edit.assign[c]; if (e.target.value) M.edit.assign[e.target.value] = l.id; M.dirty = true; paintPanel(); });
-    on("#lnDone", "onclick", () => { M.sel = -1; M.mode = "view"; paintPanel(); paintMap(); });
+    on("#lnDone", "onclick", () => { const l = L_(); if (l && l.side === "area" && l.path.length < 3){ toast(t("zoneNeed")); return; } M.sel = -1; M.mode = "view"; paintPanel(); paintMap(); });
     on("#lnDel", "onclick", () => { const l = L_(); M.edit.lines.splice(M.sel, 1); for (const c in M.edit.assign) if (M.edit.assign[c] === l.id) delete M.edit.assign[c]; M.sel = -1; M.mode = "view"; M.dirty = true; recheck(); paintPanel(); paintMap(); });
     on("#lnSave", "onclick", saveLines);
     on("#arDraw", "onclick", () => { M.mode = "area"; M.draft = []; M.sel = -1; paintPanel(); paintMap(); });
@@ -452,6 +502,13 @@ const SECT = (() => {
     const withPos = j.sessions.filter(s => s.photo && s.photo.lat != null);
     M.photos = withPos.map(s => { const l = lineById(s.line); return { id:s.id, w:GEO.wedge(s.photo, 400), color:l ? colorOf(l) : "#445", flag:flags(s).length > 0 && !!l }; });
     M.photosTxt = withPos.length ? t("photosN", { n:withPos.length, m:j.sessions.length }) : t("photosNone");
+    const u = me();
+    if (u && u.role === "ranger"){
+      const mine = j.sessions.filter(s => s.code === u.code), sp = {};
+      for (const s of mine) for (const [c, n] of Object.entries(s.counts || {})) sp[c] = (sp[c] || 0) + n;
+      M.mine = { n:mine.length, birds:Object.values(sp).reduce((a, b) => a + b, 0), sp:Object.entries(sp).sort((a, b) => b[1] - a[1]).slice(0, 8),
+        wait:mine.filter(s => !s.review).length, back:mine.filter(s => s.review === "back").length, ok:mine.filter(s => s.review === "ok").length };
+    }
   }
   /* a small map inside the captain's photo view: the author's line, its strip, and what the photo saw */
   function miniMap(el, s){
@@ -476,6 +533,7 @@ const SECT = (() => {
   function afterSignIn(){ load(); }
   if (me()) afterSignIn();
   paintPost();
-  return { _m:M, load, afterSignIn, flags, facts, miniMap, sameGround, lineById, myLine, describe, MapView, lines:() => LINES, setLocal(lines, assign){ LINES = lines; ASSIGN = assign; paintPost(); } };
+  window.SAT = SAT;
+  return { _m:M, SAT, load, afterSignIn, flags, facts, miniMap, sameGround, lineById, myLine, describe, MapView, lines:() => LINES, setLocal(lines, assign){ LINES = lines; ASSIGN = assign; paintPost(); } };
 })();
 window.SECT = SECT;     // team.js checks window.SECT (a top-level const is not a window property)

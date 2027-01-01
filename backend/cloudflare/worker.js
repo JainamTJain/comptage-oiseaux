@@ -69,6 +69,7 @@ export default {
         case "GET /audit": return audit(me, env);
         case "POST /records/exclude": return exclude(me, await body(req), env);
         case "POST /people/move": return peopleMove(me, await body(req), env);
+        case "POST /review": return review(me, await body(req), env);
       }
       return fail("not found", 404);
     } catch (e) {
@@ -119,7 +120,8 @@ function canManage(me, target, action) {
   if (!target || !RANK.hasOwnProperty(target.role)) return false;
   if (me.role === "admin") return true;
   if (me.role === "colonel") return RANK[target.role] < RANK.colonel;
-  if (me.role === "captain") return action === "reset" && target.role === "ranger" && target.sector === me.sector;
+  // a captain builds and keeps his own team: he creates, resets and disables eco guards (rangers) of his sector only
+  if (me.role === "captain") return ["create", "reset", "active"].includes(action) && target.role === "ranger" && target.sector === me.sector;
   return false;
 }
 
@@ -278,7 +280,9 @@ async function upload(me, d, env) {
             mode = CASE WHEN excluded.dots_n = 0 THEN sessions.mode ELSE excluded.mode END,
             complete = CASE WHEN excluded.dots_n = 0 THEN sessions.complete ELSE excluded.complete END,
             dots = CASE WHEN excluded.dots_n = 0 THEN sessions.dots ELSE excluded.dots END,
-            meta = CASE WHEN excluded.dots_n = 0 THEN sessions.meta ELSE excluded.meta END
+            meta = CASE WHEN excluded.dots_n = 0 THEN sessions.meta ELSE excluded.meta END,
+            -- a photo returned to its author, or whose counts changed after a decision, waits for a new decision
+            review = CASE WHEN sessions.review = 'back' OR excluded.counts <> sessions.counts THEN '' ELSE sessions.review END
           WHERE sessions.code = excluded.code`)
         .bind(d.id, me.code, sector, day, String(m.at || ""), iso(), JSON.stringify(species), JSON.stringify(counts), total, pts.length,
               Math.max(0, Math.round(+m.secs || 0)), String(m.mode || ""), Number.isFinite(m.eye) ? m.eye : null,
@@ -315,7 +319,7 @@ async function sectorsSave(me, d, env) {
 /* ---------- people ---------- */
 async function people(me, env) {
   if (RANK[me.role] < RANK.captain) return fail("not allowed", 403);
-  let q = "SELECT code, name, role, sector, must_change, active, locked_until, created_at FROM users";
+  let q = "SELECT code, name, role, sector, must_change, active, locked_until, created_by, created_at FROM users";
   const args = [];
   if (me.role === "captain") { q += " WHERE sector = ? AND role = 'ranger'"; args.push(me.sector); }
   else if (me.role === "colonel") q += " WHERE role IN ('captain','ranger') OR code = ?", args.push(me.code);
@@ -324,7 +328,9 @@ async function people(me, env) {
   return out({ ok: true, people: r.results.map(u => ({ ...u, must_change: !!u.must_change, active: !!u.active, locked: u.locked_until > now() })) });
 }
 async function peopleCreate(me, d, env) {
-  const code = String(d && d.code || "").trim().toUpperCase(), role = String(d && d.role || ""), sector = String(d && d.sector || "").trim().toUpperCase();
+  const code = String(d && d.code || "").trim().toUpperCase(), role = String(d && d.role || "");
+  // a captain's new eco guard always joins the captain's own sector, whatever the phone sent
+  const sector = me.role === "captain" ? me.sector : String(d && d.sector || "").trim().toUpperCase();
   const name = String(d && d.name || "").trim().slice(0, 60);
   if (!CODE_RE.test(code)) return fail("code: 3 to 12 letters, digits or dashes");
   if (!RANK.hasOwnProperty(role)) return fail("bad role");
@@ -354,7 +360,7 @@ async function peopleActive(me, d, env) {
   const code = String(d && d.code || "").trim().toUpperCase(), u = await user(env, code), on = !!(d && d.active);
   if (!u) return fail("unknown code", 404);
   if (u.code === me.code) return fail("you cannot disable yourself");
-  if (!canManage(me, u, "active") || RANK[me.role] < RANK.colonel) return fail("not allowed", 403);
+  if (!canManage(me, u, "active")) return fail("not allowed", 403);
   const stmts = [env.DB.prepare("UPDATE users SET active = ?, updated_at = ? WHERE code = ?").bind(on ? 1 : 0, iso(), code)];
   if (!on) stmts.push(env.DB.prepare("DELETE FROM tokens WHERE code = ?").bind(code));
   await env.DB.batch(stmts);
@@ -370,6 +376,24 @@ async function exclude(me, d, env) {
   if (!r) return fail("not found", 404);
   await env.DB.prepare("UPDATE records SET excluded = ?, excluded_by = ? WHERE id = ?").bind(on ? 1 : 0, on ? me.code : "", id).run();
   await log(env, me.code, on ? "exclude" : "include", id);
+  return out({ ok: true });
+}
+/* a manager's judgement on one dotted photo: ok (its counts go into the sheets), no (left out, with a reason),
+   back (returned to its author with a note; the author's next send puts it back in the queue), or "" (undo).
+   Captains judge their sector's photos; the colonel and administrators judge any. Nobody judges their own photo:
+   a captain's own photos go to the colonel. */
+const REVIEW = ["", "ok", "no", "back"], REASONS = ["", "missed", "species", "blurry", "double", "other"];
+async function review(me, d, env) {
+  if (RANK[me.role] < RANK.captain) return fail("not allowed", 403);
+  const id = String(d && d.id || ""), decision = String(d && d.decision || ""), reason = String(d && d.reason || ""), note = String(d && d.note || "").trim().slice(0, 300);
+  if (!REVIEW.includes(decision) || !REASONS.includes(reason)) return fail("bad decision");
+  if ((decision === "no" || decision === "back") && !reason && !note) return fail("give a reason or a note");
+  const s = await sessionInScope(me, id, env);
+  if (!s) return fail("not found", 404);
+  if (s.code === me.code) return fail("you cannot judge your own photo", 403);
+  await env.DB.prepare("UPDATE sessions SET review = ?, review_by = ?, review_at = ?, review_reason = ?, review_note = ? WHERE id = ?")
+    .bind(decision, decision ? me.code : "", decision ? iso() : "", decision ? reason : "", decision ? note : "", id).run();
+  await log(env, me.code, "review", id, [decision || "undo", reason, note].filter(Boolean).join(" "));
   return out({ ok: true });
 }
 /* move a captain or ranger to another sector (before census day, teams change) */
@@ -415,14 +439,17 @@ async function data(me, url, env) {
   const { from, to, sector } = range(url), s = scope(me);
   const sec = sector ? " AND sector = ?" : "", sa = sector ? [sector] : [];
   const SMAX = 10000, RMAX = 40000;
-  const ses = await env.DB.prepare(`SELECT id, code, sector, day, at, received, species, counts, total, dots_n, secs, mode, eye, photo_key <> '' AS has_photo, photo_pruned
+  const ses = await env.DB.prepare(`SELECT id, code, sector, day, at, received, species, counts, total, dots_n, secs, mode, eye, complete, photo_key <> '' AS has_photo, photo_pruned,
+        review, review_by, review_at, review_reason, review_note
       FROM sessions WHERE day BETWEEN ? AND ? AND ${s.sql}${sec} AND species <> '[]' ORDER BY day, sector, code LIMIT ?`).bind(from, to, ...s.args, ...sa, SMAX + 1).all();
-  const rec = await env.DB.prepare(`SELECT id, code, sector, day, at, received, sp, count, quality, source, photo_id, eye, visit, excluded, excluded_by
-      FROM records WHERE day BETWEEN ? AND ? AND ${s.sql}${sec} ORDER BY day, sector, sp LIMIT ?`).bind(from, to, ...s.args, ...sa, RMAX + 1).all();
+  const rs = scope(me, "r"), rsec = sector ? " AND r.sector = ?" : "";
+  const rec = await env.DB.prepare(`SELECT r.id, r.code, r.sector, r.day, r.at, r.received, r.sp, r.count, r.quality, r.source, r.photo_id, r.eye, r.visit, r.excluded, r.excluded_by,
+        COALESCE(s.review, '') AS review
+      FROM records r LEFT JOIN sessions s ON s.id = r.photo_id WHERE r.day BETWEEN ? AND ? AND ${rs.sql}${rsec} ORDER BY r.day, r.sector, r.sp LIMIT ?`).bind(from, to, ...rs.args, ...sa, RMAX + 1).all();
   const truncated = ses.results.length > SMAX || rec.results.length > RMAX;
   ses.results = ses.results.slice(0, SMAX); rec.results = rec.results.slice(0, RMAX);
   return out({ ok: true, from, to, truncated,
-    sessions: ses.results.map(r => ({ ...r, species: JSON.parse(r.species), counts: JSON.parse(r.counts), has_photo: !!r.has_photo, photo_pruned: !!r.photo_pruned })),
+    sessions: ses.results.map(r => ({ ...r, species: JSON.parse(r.species), counts: JSON.parse(r.counts), complete: JSON.parse(r.complete || "null"), has_photo: !!r.has_photo, photo_pruned: !!r.photo_pruned })),
     records: rec.results.map(r => ({ ...r, excluded: !!r.excluded, visit: JSON.parse(r.visit || "{}") })) });
 }
 async function sessionInScope(me, id, env) {
@@ -435,7 +462,8 @@ async function dots(me, url, env) {
   if (!r) return fail("not found", 404);
   const m = JSON.parse(r.meta || "{}");
   return out({ ok: true, id: r.id, code: r.code, sector: r.sector, day: r.day, species: JSON.parse(r.species), counts: JSON.parse(r.counts),
-    dots: JSON.parse(r.dots), complete: JSON.parse(r.complete || "null"), w: m.w, h: m.h, colors: m.colors || null });
+    dots: JSON.parse(r.dots), complete: JSON.parse(r.complete || "null"), w: m.w, h: m.h, colors: m.colors || null, eye: r.eye, total: r.total, secs: r.secs,
+    review: r.review || "", review_by: r.review_by || "", review_at: r.review_at || "", review_reason: r.review_reason || "", review_note: r.review_note || "", photo: m.photo || null });
 }
 async function img(me, url, env) {
   const r = await sessionInScope(me, url.searchParams.get("id"), env);

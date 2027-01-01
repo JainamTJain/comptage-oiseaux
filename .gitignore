@@ -21,3 +21,5 @@ test/ui_team/
 test/ui_en/
 test/ui_team_en/
 test/species_bench/out/
+test/ui_tours/
+test/ui_tut2/

@@ -43,7 +43,7 @@ async def main():
         # first run
         for i in range(3): await shot(f'01_intro{i+1}'); await pg.click('#introNext'); await pg.wait_for_timeout(200)
         await pg.fill('#introName', 'Mamadou Sow'); await shot('01_intro4')
-        await pg.click('#introNext'); await pg.wait_for_timeout(900)                       # starts the guided example
+        await pg.click('#introNext'); await pg.wait_for_selector('[data-tut="1"]'); await pg.click('[data-tut="1"]'); await pg.wait_for_timeout(900)                       # starts the pelican example
         await shot('02_tut_species'); await pg.click('#stNext'); await pg.wait_for_timeout(300)
         box = await pg.locator('#cv').bounding_box()
         V = await pg.evaluate("({W:__app.V.W,H:__app.V.H,s:__app.V.s,tx:__app.V.tx,ty:__app.V.ty})")
@@ -76,12 +76,16 @@ async def main():
         await pg.click('#tryBar'); await pg.wait_for_timeout(300)
         await pg.fill('#aCode', 'dj-07'); await pg.fill('#aPass', RANGER_TMP); await pg.click('#aGo'); await pg.wait_for_timeout(700)
         await pg.fill('#aNew', '913572'); await pg.fill('#aNew2', '913572'); await shot('09b_first_passcode'); await pg.click('#aGo'); await pg.wait_for_timeout(900)
+        if await pg.query_selector('#tourOfferLater'): await pg.click('#tourOfferLater'); await pg.wait_for_timeout(200)
         print('signed in as (want DJ-07):', await pg.evaluate("JSON.parse(localStorage.getItem('flock.auth')).user.code"), '| labeller now the code:', await pg.evaluate('__app.PREFS.name'))
         # today's site
         await pg.click('#todayBtn'); await pg.wait_for_timeout(300); await pg.fill('#vSite', 'Djoudj Grand Lac'); await shot('10_today')
         await pg.click('#visitSheet [data-close]'); await pg.wait_for_timeout(300); await shot('11_home')
         # a real photo: the big example flock, through the squares path
-        await pg.click('[data-go="photo"]'); await pg.wait_for_timeout(200); await shot('12_photo_empty')
+        # the photo tile opens the phone's photos directly (no detour through the guided example)
+        async with pg.expect_file_chooser(timeout=3000) as fc: await pg.click('.tile.main[data-pick]')
+        assert (await fc.value) is not None, 'photo tile must open the photo picker directly'; print('photo tile opens the photo picker directly')
+        await pg.evaluate("__app.go('photo')"); await pg.wait_for_timeout(200); await shot('12_photo_empty')
         await pg.evaluate("(()=>{const d=__app.makeDemo(); __app.loadImage(d.url, d.n)})()"); await pg.wait_for_timeout(900)
         await pg.click('#stNext'); await pg.wait_for_timeout(200); await pg.click('#stSkip'); await pg.wait_for_timeout(200)
         await pg.click('#stMany'); await pg.wait_for_timeout(200); await shot('13_zone')

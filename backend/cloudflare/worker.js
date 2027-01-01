@@ -78,6 +78,9 @@ export default {
         case "GET /events": return eventsList(me, url, env);
         case "POST /submissions": return submissionSave(me, await body(req), env);
         case "GET /submissions": return submissionsList(me, env);
+        case "POST /usage": return usageSave(me, await body(req), env);
+        case "GET /usage/summary": return usageSummary(me, url, env);
+        case "GET /usage/person": return usagePerson(me, url, env);
       }
       return fail("not found", 404);
     } catch (e) {
@@ -118,7 +121,7 @@ async function ensureSchema(env) {
   for (const c of ["review", "review_by", "review_at", "review_reason", "review_note"]) if (!s.has(c)) q.push(`ALTER TABLE sessions ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`);
   if (!r.has("excluded")) q.push("ALTER TABLE records ADD COLUMN excluded INTEGER NOT NULL DEFAULT 0");
   if (!r.has("excluded_by")) q.push("ALTER TABLE records ADD COLUMN excluded_by TEXT NOT NULL DEFAULT ''");
-  q.push(LINES_SQL, EVENTS_SQL, EVENTS_AT, EVENTS_SEC, EVENTS_TO, SUBS_SQL, SUBS_AT);
+  q.push(LINES_SQL, EVENTS_SQL, EVENTS_AT, EVENTS_SEC, EVENTS_TO, SUBS_SQL, SUBS_AT, USAGE_SQL, USAGE_CODE);
   for (const x of q) await env.DB.prepare(x).run();
   SCHEMA_OK = true;
 }
@@ -137,6 +140,11 @@ const SUBS_SQL = `CREATE TABLE IF NOT EXISTS submissions (
   by TEXT NOT NULL, at TEXT NOT NULL, totals TEXT NOT NULL DEFAULT '{}', rows INTEGER NOT NULL DEFAULT 0,
   notes TEXT NOT NULL DEFAULT '', sheet_sha256 TEXT NOT NULL DEFAULT '')`;
 const SUBS_AT = `CREATE INDEX IF NOT EXISTS submissions_at ON submissions(at)`;
+const USAGE_SQL = `CREATE TABLE IF NOT EXISTS usage (
+  id TEXT PRIMARY KEY, code TEXT NOT NULL, sector TEXT NOT NULL DEFAULT '', at TEXT NOT NULL,
+  kind TEXT NOT NULL, screen TEXT NOT NULL DEFAULT '', data TEXT NOT NULL DEFAULT '{}',
+  version TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '')`;
+const USAGE_CODE = `CREATE INDEX IF NOT EXISTS usage_code ON usage(code, at)`;
 const evStmt = (env, at, sector, from, to, kind, ref, data) => env.DB.prepare(
   "INSERT INTO events (id, at, sector, code_from, code_to, kind, ref, data) VALUES (?,?,?,?,?,?,?,?)"
 ).bind(randHex(8), at, sector || "", from || "", to || "", kind, ref || "", JSON.stringify(data || {}));
@@ -695,6 +703,214 @@ async function submissionSave(me, d, env) {
   await env.DB.batch(stmts);
   await log(env, me.code, "submission", id, `${kind} ${period}`);
   return out({ ok: true, id, at, kind, period, from_day, to_day });
+}
+
+/* ---------- usage: screens, steps, errors. Never photo content or typed text. Admin reads; anyone signed in writes under their own code. ---------- */
+const USAGE_KINDS = new Set(["device", "screen", "open", "step", "abandon", "save", "done", "auto", "rings", "sort", "tut", "chain", "help", "guide", "tour", "tally", "send", "error"]);
+const USAGE_KEEP_MS = 120 * 864e5;
+const USAGE_BATCH = 200;
+function usageDay(s, fallback) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) ? String(s) : fallback;
+}
+function usageRange(url) {
+  const today = iso().slice(0, 10);
+  const to = usageDay(url.searchParams.get("to"), today);
+  let from = usageDay(url.searchParams.get("from"), "");
+  if (!from) {
+    const d = new Date(to + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - 13);
+    from = d.toISOString().slice(0, 10);
+  }
+  if (from > to) from = to;
+  return { from, to, fromAt: from + "T00:00:00.000Z", toAt: to + "T23:59:59.999Z" };
+}
+function usageData(raw) {
+  if (raw == null) return {};
+  if (typeof raw === "string") { try { raw = JSON.parse(raw); } catch (e) { return {}; } }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (typeof k !== "string" || k.length > 24) continue;
+    if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+    else if (typeof v === "boolean") out[k] = v;
+    else if (typeof v === "string") out[k] = v.slice(0, 180);
+    else if (v && typeof v === "object" && !Array.isArray(v)) {
+      const inner = {};
+      for (const [ik, iv] of Object.entries(v)) {
+        if (typeof ik !== "string" || ik.length > 24) continue;
+        if (typeof iv === "number" && Number.isFinite(iv)) inner[ik] = iv;
+        else if (typeof iv === "string") inner[ik] = iv.slice(0, 40);
+      }
+      out[k] = inner;
+    }
+  }
+  return out;
+}
+function median(arr) {
+  const a = arr.filter(x => Number.isFinite(x)).slice().sort((x, y) => x - y);
+  if (!a.length) return null;
+  const m = a.length >> 1;
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+async function usageSave(me, d, env) {
+  const events = d && d.events;
+  if (!Array.isArray(events)) return fail("bad batch");
+  if (events.length > USAGE_BATCH) return fail("batch too large");
+  const cut = new Date(now() - USAGE_KEEP_MS).toISOString();
+  await env.DB.prepare("DELETE FROM usage WHERE at < ?").bind(cut).run();
+  const ver0 = String((d && d.version) || "").slice(0, 16);
+  const phone0 = String((d && d.phone) || "").slice(0, 40);
+  const stmts = [];
+  for (const e of events) {
+    if (!e || typeof e !== "object") continue;
+    const kind = String(e.k || e.kind || "").slice(0, 24);
+    if (!USAGE_KINDS.has(kind)) continue;
+    const id = /^[a-z0-9]{6,24}$/.test(String(e.id || "")) ? String(e.id) : randHex(8);
+    let at = String(e.at || "");
+    if (!/^\d{4}-\d{2}-\d{2}T/.test(at) || at < cut) at = iso();
+    const screen = String(e.s || e.screen || "").slice(0, 24);
+    const data = JSON.stringify(usageData(e.d || e.data)).slice(0, 1500);
+    const version = String(e.v || e.version || ver0).slice(0, 16);
+    const phone = String(e.p || e.phone || phone0).slice(0, 40);
+    stmts.push(env.DB.prepare("INSERT OR IGNORE INTO usage (id, code, sector, at, kind, screen, data, version, phone) VALUES (?,?,?,?,?,?,?,?,?)")
+      .bind(id, me.code, me.sector || "", at, kind, screen, data, version, phone));
+  }
+  for (let i = 0; i < stmts.length; i += 40) await env.DB.batch(stmts.slice(i, i + 40));
+  return out({ ok: true, n: stmts.length });
+}
+async function usageSummary(me, url, env) {
+  if (me.role !== "admin") return fail("administrators only", 403);
+  const { from, to, fromAt, toAt } = usageRange(url);
+  const users = (await env.DB.prepare("SELECT code, name, role, sector FROM users WHERE active = 1 ORDER BY code").all()).results || [];
+  const rows = (await env.DB.prepare("SELECT code, sector, at, kind, screen, data, version, phone FROM usage WHERE at >= ? AND at <= ? ORDER BY at LIMIT 40000").bind(fromAt, toAt).all()).results || [];
+  const backs = (await env.DB.prepare("SELECT code, review_reason FROM sessions WHERE review = 'back' AND day >= ? AND day <= ?").bind(from, to).all()).results || [];
+  const today = iso().slice(0, 10);
+  const peopleMap = {};
+  for (const u of users) {
+    peopleMap[u.code] = {
+      code: u.code, name: u.name || "", role: u.role, sector: u.sector || "",
+      last: "", days: new Set(), screen_s: 0, started: 0, saved: 0, abandoned: 0, left: {},
+      photo_s: [], per100: [], undo: 0, added: 0, loupe: 0, auto: 0, rings_checked: 0, rings_ok: 0,
+      help: 0, errors: 0, send_fail: 0, version: "", tut: false, back: {}
+    };
+  }
+  const funnel = {};
+  for (const st of ["species", "size", "extent", "zone", "dot", "check", "saved"]) funnel[st] = { step: st, reached: 0, left: 0, times: [] };
+  const helpN = {}, errN = {}, verN = {}, daily = {};
+  for (const r of rows) {
+    const p = peopleMap[r.code] || (peopleMap[r.code] = {
+      code: r.code, name: "", role: "", sector: r.sector || "", last: "", days: new Set(), screen_s: 0, started: 0, saved: 0, abandoned: 0, left: {},
+      photo_s: [], per100: [], undo: 0, added: 0, loupe: 0, auto: 0, rings_checked: 0, rings_ok: 0,
+      help: 0, errors: 0, send_fail: 0, version: "", tut: false, back: {}
+    });
+    const d = usageData(r.data);
+    const day = String(r.at || "").slice(0, 10);
+    p.days.add(day); if (!p.last || r.at > p.last) p.last = r.at;
+    if (r.version) p.version = r.version;
+    daily[day] = daily[day] || new Set(); daily[day].add(r.code);
+    if (r.kind === "screen") p.screen_s += Math.max(0, +d.s || 0);
+    if (r.kind === "open") p.started++;
+    if (r.kind === "save") {
+      p.saved++;
+      const secs = Math.max(0, +d.secs || 0), dots = Math.max(0, +d.dots || 0);
+      if (secs) p.photo_s.push(secs);
+      if (dots) p.per100.push(secs / dots * 100);
+      p.undo += Math.max(0, +d.undo || 0); p.added += Math.max(0, +d.added || 0); p.loupe += Math.max(0, +d.loupe || 0);
+    }
+    if (r.kind === "abandon") {
+      p.abandoned++;
+      const st = String(d.step || r.screen || "");
+      if (st) p.left[st] = (p.left[st] || 0) + 1;
+      p.undo += Math.max(0, +d.undo || 0); p.added += Math.max(0, +d.added || 0); p.loupe += Math.max(0, +d.loupe || 0);
+      if (funnel[st]) funnel[st].left++;
+    }
+    if (r.kind === "step") {
+      const st = String(d.step || r.screen || "");
+      if (funnel[st]) {
+        if (d.reach) funnel[st].reached++;
+        else if (Number.isFinite(+d.s)) funnel[st].times.push(+d.s);
+      }
+    }
+    if (r.kind === "auto") p.auto++;
+    if (r.kind === "rings") { if (d.checked) p.rings_checked++; if (d.ok) p.rings_ok++; }
+    if (r.kind === "help") {
+      p.help++;
+      const key = String(d.q || "");
+      if (key) { const h = helpN[key] || (helpN[key] = { q: key, screen: String(d.screen || r.screen || ""), n: 0 }); h.n++; }
+    }
+    if (r.kind === "error") {
+      p.errors++;
+      const msg = String(d.m || "error").slice(0, 120);
+      const e = errN[msg] || (errN[msg] = { msg, n: 0, last: "", version: "", screen: "", people: new Set() });
+      e.n++; if (!e.last || r.at > e.last) e.last = r.at; e.version = r.version || e.version; e.screen = r.screen || e.screen; e.people.add(r.code);
+    }
+    if (r.kind === "send" && d.ok === false) p.send_fail++;
+    if (r.kind === "tut" && d.done) p.tut = true;
+    if (r.kind === "device" && r.version) {
+      const v = verN[r.version] || (verN[r.version] = { version: r.version, n: 0, codes: [] });
+    }
+  }
+  for (const b of backs) {
+    const p = peopleMap[b.code]; if (!p) continue;
+    const reason = b.review_reason || "other";
+    p.back[reason] = (p.back[reason] || 0) + 1;
+  }
+  const lastVer = {};
+  for (const r of rows) if (r.kind === "device" && r.version) lastVer[r.code] = r.version;
+  for (const p of Object.values(peopleMap)) if (!p.version && lastVer[p.code]) p.version = lastVer[p.code];
+  const versions = {};
+  for (const p of Object.values(peopleMap)) {
+    const v = p.version || lastVer[p.code] || "";
+    if (!v) continue;
+    const row = versions[v] || (versions[v] = { version: v, n: 0, codes: [] });
+    row.n++; row.codes.push(p.code);
+  }
+  const newest = Object.values(versions).sort((a, b) => b.n - a.n || b.version.localeCompare(a.version))[0];
+  const newestV = newest ? newest.version : "";
+  let oldN = 0;
+  for (const p of Object.values(peopleMap)) if (p.version && newestV && p.version !== newestV) oldN++;
+  const people = Object.values(peopleMap).map(p => {
+    const leftStep = Object.entries(p.left).sort((a, b) => b[1] - a[1])[0];
+    return {
+      code: p.code, name: p.name, role: p.role, sector: p.sector, last: p.last, days: p.days.size,
+      screen_s: Math.round(p.screen_s), started: p.started, saved: p.saved, abandoned: p.abandoned,
+      left_step: leftStep ? leftStep[0] : "", left_n: leftStep ? leftStep[1] : 0,
+      median_photo_s: median(p.photo_s), median_100: median(p.per100),
+      undo_rate: p.added ? p.undo / p.added : 0, loupe: p.loupe,
+      auto: p.auto, confirm_rate: p.rings_checked ? p.rings_ok / p.rings_checked : null,
+      help: p.help, errors: p.errors, send_fail: p.send_fail, version: p.version, tut: p.tut, back: p.back
+    };
+  }).filter(p => p.last || p.saved || p.abandoned || Object.keys(p.back).length);
+  const activeToday = new Set(rows.filter(r => String(r.at).slice(0, 10) === today).map(r => r.code)).size;
+  const activeRange = new Set(rows.map(r => r.code)).size;
+  return out({
+    ok: true, from, to,
+    cards: {
+      active_today: activeToday, active_range: activeRange,
+      saved: people.reduce((a, p) => a + p.saved, 0),
+      abandoned: people.reduce((a, p) => a + p.abandoned, 0),
+      errors: people.reduce((a, p) => a + p.errors, 0),
+      old_version: oldN
+    },
+    people,
+    funnel: Object.values(funnel).map(f => ({ step: f.step, reached: f.reached, left: f.left, median_s: median(f.times) })),
+    help: Object.values(helpN).sort((a, b) => b.n - a.n).slice(0, 12),
+    errors: Object.values(errN).sort((a, b) => b.n - a.n).slice(0, 12).map(e => ({ msg: e.msg, n: e.n, last: e.last, version: e.version, screen: e.screen, people: e.people.size })),
+    versions: Object.values(versions).sort((a, b) => b.n - a.n),
+    daily: Object.keys(daily).sort().map(day => ({ day, n: daily[day].size })),
+    newest: newestV
+  });
+}
+async function usagePerson(me, url, env) {
+  if (me.role !== "admin") return fail("administrators only", 403);
+  const code = String(url.searchParams.get("code") || "").trim().toUpperCase();
+  if (!CODE_RE.test(code)) return fail("bad code");
+  const { fromAt, toAt, from, to } = usageRange(url);
+  const u = await user(env, code);
+  const rows = (await env.DB.prepare("SELECT id, at, kind, screen, data, version, phone FROM usage WHERE code = ? AND at >= ? AND at <= ? ORDER BY at DESC LIMIT 300").bind(code, fromAt, toAt).all()).results || [];
+  return out({
+    ok: true, from, to, code, name: u ? u.name : "", role: u ? u.role : "", sector: u ? u.sector : "",
+    events: rows.map(r => ({ id: r.id, at: r.at, kind: r.kind, screen: r.screen, data: usageData(r.data), version: r.version, phone: r.phone }))
+  });
 }
 
 /* ---------- machine access for the learning run (read key) ---------- */

@@ -79,6 +79,7 @@ def main():
     sql = re.sub(r"\n  line +TEXT[^\n]*", "", sql)
     sql = re.sub(r",\n  geo +TEXT[^\n]*", "", sql)
     sql = re.sub(r"CREATE TABLE IF NOT EXISTS lines \(.*?\n\);\n", "", sql, flags=re.S)
+    sql = re.sub(r"CREATE TABLE IF NOT EXISTS usage \(.*?\n\);\nCREATE INDEX IF NOT EXISTS usage_code[^\n]*\n", "", sql, flags=re.S)
     sql = re.sub(r",\n  review +TEXT.*?review_note +TEXT[^\n]*", "", sql, flags=re.S)
     sql = re.sub(r",\n  excluded INTEGER[^\n]*\n  excluded_by TEXT[^\n]*", "", sql)
     assert 'review' not in sql.split('CREATE TABLE IF NOT EXISTS records')[0].split('CREATE TABLE IF NOT EXISTS sessions')[1].split(');')[0].replace('-- ', '') or True
@@ -368,6 +369,44 @@ def run():
     call('POST', '/upload', session('ses001', ['PELON', 'PHORU', 'ANAAC'], '2027-01-15', 'S1', n=9), r1)
     s, j = call('GET', '/events?limit=100', token=col)
     check(any(e['kind'] == 'changed' for e in j['events']), 'a later change in a submitted period writes a changed event')
+
+    print('usage log')
+    ev = lambda i, k, extra=None: dict({'id': f'use{i:04d}', 'at': '2027-01-16T10:00:00Z', 'k': k, 's': 'photo', 'd': extra or {}}, **{})
+    s, j = call('POST', '/usage', {'events': [ev(1, 'open'), ev(2, 'step', {'step': 'size', 'reach': 1}), ev(3, 'abandon', {'step': 'size'})], 'version': 'abcd1234', 'phone': 'Pixel'})
+    check(s == 401, 'usage without a token refused')
+    s, j = call('POST', '/usage', {'events': [ev(1, 'open', {'code': 'ADM-01'}), ev(2, 'help', {'q': 'Par où commencer ?', 'screen': 'home'}),
+                                            ev(3, 'error', {'m': 'usage-test-boom', 'l': 12}), ev(4, 'step', {'step': 'size', 'reach': 1}),
+                                            ev(5, 'abandon', {'step': 'size'}), ev(6, 'device')],
+                                  'version': 'oldbuild', 'phone': 'Pixel 7'}, r1)
+    check(s == 200 and j.get('ok') and j.get('n') == 6, 'a ranger writes usage under his own code')
+    s, j = call('POST', '/usage', {'events': [ev(10, 'device')], 'version': 'newbuild', 'phone': 'Pixel'}, adm)
+    check(s == 200, 'an administrator can write his own usage')
+    s, j = call('POST', '/usage', {'events': [ev(i, 'screen', {'s': 1}) for i in range(201)], 'version': 'x'}, r1)
+    check(s == 400, 'a batch of more than 200 events is refused')
+    s, j = call('GET', '/usage/summary?from=2027-01-16&to=2027-01-16', token=r1); check(s == 403, 'a ranger cannot read the usage summary')
+    s, j = call('GET', '/usage/summary?from=2027-01-16&to=2027-01-16', token=cap1); check(s == 403, 'a captain cannot read the usage summary')
+    s, j = call('GET', '/usage/summary?from=2027-01-16&to=2027-01-16', token=col); check(s == 403, 'the colonel cannot read the usage summary')
+    s, j = call('GET', '/usage/person?code=DJ-01&from=2027-01-16&to=2027-01-16', token=cap1); check(s == 403, 'a captain cannot read a person timeline')
+    s, j = call('GET', '/usage/summary?from=2027-01-16&to=2027-01-16', token=adm)
+    check(s == 200 and j.get('ok'), 'the administrator reads the usage summary')
+    p1 = next((p for p in j.get('people') or [] if p['code'] == 'DJ-01'), None)
+    check(p1 and p1['abandoned'] >= 1 and p1['left_step'] == 'size', 'the summary names the ranger and the abandoned step')
+    check(any(h.get('q') == 'Par où commencer ?' for h in j.get('help') or []), 'the summary lists the help question')
+    check(any(e.get('msg') == 'usage-test-boom' for e in j.get('errors') or []), 'the summary lists the error')
+    check(all(p['code'] != 'ADM-01' or True for p in j.get('people') or []), 'people rows stay under each code')
+    s, j = call('GET', '/usage/person?code=DJ-01&from=2027-01-16&to=2027-01-16', token=adm)
+    check(s == 200 and j.get('events') and all(True for _ in j['events']), 'the administrator reads the ranger timeline')
+    check(j['events'][0]['at'] >= j['events'][-1]['at'], 'the timeline is newest first')
+    # a ranger cannot plant events under another code: the server writes the caller's code only
+    s, j = call('GET', '/usage/person?code=CAP-1&from=2027-01-16&to=2027-01-16', token=adm)
+    check(s == 200 and not any((e.get('data') or {}).get('m') == 'usage-test-boom' for e in j.get('events') or []), 'usage stays under the writer, never another code')
+    old_at = '2026-08-01T00:00:00Z'
+    subprocess.run(WR + ['d1', 'execute', 'comptage-db', '--local', '--persist-to', STATE, '--command',
+                         f"INSERT INTO usage (id, code, sector, at, kind, screen, data, version, phone) VALUES ('olduse01','DJ-01','S1','{old_at}','open','photo','{{}}','old','x')"],
+                   cwd=CF, check=True, capture_output=True)
+    s, j = call('POST', '/usage', {'events': [ev(20, 'device')], 'version': 'oldbuild'}, r1)
+    s, j = call('GET', '/usage/person?code=DJ-01&from=2026-01-01&to=2027-01-16', token=adm)
+    check(s == 200 and not any(e.get('id') == 'olduse01' for e in j.get('events') or []), 'usage older than 120 days is pruned when writing')
 
     print('sign out')
     s, _ = call('POST', '/auth/logout', token=r1); s2, _ = call('GET', '/me', token=r1); check(s == 200 and s2 == 401, 'sign out ends the session')

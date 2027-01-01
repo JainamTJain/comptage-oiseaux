@@ -175,3 +175,10 @@ These strings fall back to French in Wolof until a native speaker drafts them. K
 
 - Feed: `fdH`, `fdEmpty`, `fdOpen`, `fdWait`, `fdWait1`, `fdPhoto`, `fdPhotos`, `fdHand`, `fdRevOk`, `fdRevBack`, `fdRevNo`, `fdRevOther`, `fdLine`, `fdAssign`, `fdAssignOff`, `fdAccNew`, `fdAccReset`, `fdAccNewOther`, `fdAccResetOther`, `fdSector`, `fdSub`, `fdChanged`, `fdFix`, `fdMineToday`, `fdMineMonth`, `fdStWait`, `fdStOk`, `fdStBack`, `fdStNo`, `fdAlert`, `fdAlertD`, `fdAlertOn`, `fdAlertOff`.
 - Hand-off: `sbH`, `sbD`, `sbJan`, `sbMonth`, `sbPeriod`, `sbGo`, `sbWait`, `sbBack`, `sbDbl`, `sbEmpty`, `sbNoline`, `sbNoeye`, `sbFix`, `sbOver`, `sbNote`, `sbNeedNote`, `sbSrc`, `sbCarnet`, `sbDots`, `sbAccept`, `sbSend`, `sbAfterH`, `sbAfterP`, `sbAfterM`, `sbDone`, `sbList`, `sbNone`, `sbSent`, `sbAfter`, `sbSrcTag`.
+
+## To translate (usage analytics, January 2027)
+
+These strings fall back to French in Wolof until a native speaker drafts them. `usageNote` already has a draft in `wo.json`. Keep IWC and account codes as they are.
+
+- Ranger: `usageNote` (draft in wo.json: usage of the tool, never photo content or typed text, sent with the work for signed-in accounts).
+- Admin tab and screen: `tabUsage`, `usStuck`, `usPeople`, `usFunnel`, `usErrors`, `usHelp`, `usVersions`, `usDaily`, `usActiveToday`, `usActiveRange`, `usSaved`, `usAbandoned`, `usErrN`, `usOld`, `usEmpty`, `usEmptyPeople`, `usEmptyFind`, `usEmptyErr`, `usEmptyHelp`, `usTap`, `usBack`, `usLast`, `usDays`, `usTime`, `usStart`, `usLeft`, `usMed`, `usMed100`, `usUndo`, `usLoupe`, `usAuto`, `usConfirm`, `usHelpN`, `usFail`, `usVer`, `usTut`, `usTutYes`, `usTutNo`, `usReturned`, `usReach`, `usLeftN`, `usMedStep`, `usFindLeft`, `usFindHelp`, `usFindErr`, `usFindTut`, `usFindBack`, `usFindOld`, `usStep_*`, `usKind_*`, `usSec`, `usMin`.

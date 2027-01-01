@@ -270,7 +270,7 @@ async def run():
         ashot = lambda n: pa.screenshot(path=f'ui_team{SFX}/{n}.png')
         await sign_in(pa, 'ADM-01', '482915')
         await pa.click('#teamTile'); await pa.wait_for_timeout(1000)
-        check(await pa.locator('#tmTabs button').count() == 6, 'administrator has six tabs')
+        check(await pa.locator('#tmTabs button').count() == 7, 'administrator has seven tabs')
         await pa.click('[data-tab="people"]'); await pa.wait_for_timeout(900)
         await pa.click('.tm-create summary'); await pa.fill('#pcCode', 'col-1'); await pa.fill('#pcName', 'Colonel'); await pa.select_option('#pcRole', 'colonel')
         check(await pa.is_hidden('#pcSecF'), 'no sector asked for a colonel')

@@ -182,6 +182,7 @@
         <button class="btn line sm danger" id="wipeBtn" data-t="wipe"></button>
       </details>
       <p class="note" style="margin-top:20px" data-t="privacy"></p>
+      <p class="note" data-t="usageNote"></p>
     </div>
   </section>
 </div>
@@ -307,6 +308,7 @@
 const TEMPLATE_B64 = "{{TEMPLATE_B64}}";
 const SPECIES_RAW = {{SPECIES}};
 const CONFIG = {{CONFIG}};      // from config.json at build time: where to send data, and the shared key
+const BUILD = "{{BUILD}}";     // short id of this build, sent with usage so the admin sees who has not updated
 </script>
 <script>
 /* ---------- words (French first, English second) ---------- */
@@ -360,7 +362,7 @@ sendNow:"Envoyer maintenant", sendNoUrl:"Partager la fiche IWC", stOk:"Tout est 
 learnH:"L'outil apprend", learnP:"{d} points reçus de toute l'équipe. {g}", storeP:"Boîte d'envoi : {u} Mo utilisés sur {l} Mo gratuits.", storePruned:"{p} anciennes photos retirées de la boîte après copie ; tous leurs points sont gardés.", learnG:"Prochaine étape quand il y aura 1 000 points sur 30 photos et 5 journées.",
 fName:"Votre nom ou vos initiales", fNameD:"Il accompagne vos points, pour savoir qui a pointé quoi.", fLang:"Langue", fLab:"Période d'apprentissage", fLabD:"L'outil ne propose aucun point : vous pointez chaque oiseau, et ces points lui apprennent à reconnaître les oiseaux de Djoudj. À laisser activé tant que le responsable ne dit pas le contraire.",
 fAdvanced:"Pour le responsable", fUpload:"Adresse d'envoi", fUploadD:"Fournie par le responsable du projet. Vide : envoi par fichier seulement.", fToken:"Clé d'envoi", gridShare:"Part du groupe dans les carrés", gridShareD:"15 % convient à la plupart des groupes.", replayIntro:"Revoir l'introduction", wipe:"Tout effacer sur ce téléphone", confirmWipe:"Effacer tous les relevés et photos de ce téléphone ? Ceux déjà envoyés restent à l'abri.",
-privacy:"Tout reste sur ce téléphone tant que rien n'est envoyé. Les photos et points sont envoyés au projet de suivi des oiseaux, pas ailleurs.",
+privacy:"Tout reste sur ce téléphone tant que rien n'est envoyé. Les photos et points sont envoyés au projet de suivi des oiseaux, pas ailleurs.", usageNote:"Avec un compte, l'usage de l'outil (écrans, étapes, erreurs, jamais le contenu des photos ni le texte tapé) est envoyé avec votre travail pour améliorer l'outil.",
 pickSp:"Choisir l'espèce", spSearchPh:"Nom, nom latin ou code (ex. PELON)", frequent:"Fréquentes à Djoudj", recent:"Récentes", unsure:"Espèce incertaine (groupes)", results:"Résultats", close:"Fermer", done:"OK",
 todayH:"Le comptage d'aujourd'hui", fSite:"Site", fSiteD:"Le secteur où vous comptez, par exemple Djoudj Grand Lac.", fDate:"Date", fMethod:"Comment vous comptez", fConditions:"Conditions et codes IWC (facultatif)", fSiteCode:"Code site IWC", fSiteCodeD:"Si vous le connaissez. Sinon, laissez vide.", fNew:"Nouveau site", fNewD:"Le site n'a pas encore de code IWC", fParent:"Site parent", fRegion:"Région", fGps:"Position", getGps:"Prendre la position GPS",
 editTitle:"Modifier le relevé", notYours:"Ce relevé appartient à {c} : seul ce compte peut le modifier ou le supprimer.", delete:"Supprimer", saved:"Enregistré", noSite:"Choisissez d'abord le site", nothing:"Aucun point sur cette photo", needName:"Indiquez votre nom dans Réglages", needPromise:"Cochez la case : chaque oiseau est-il pointé ?",
@@ -425,7 +427,7 @@ sendNow:"Send now", sendNoUrl:"Share the IWC sheet", stOk:"Everything is sent", 
 learnH:"The tool is learning", learnP:"{d} dots received from the whole team. {g}", storeP:"Inbox: {u} MB used of {l} MB free.", storePruned:"{p} old photos removed from the inbox after copying; all their dots are kept.", learnG:"Next stage when there are 1,000 dots on 30 photos over 5 days.",
 fName:"Your name or initials", fNameD:"It goes with your dots, so we know who dotted what.", fLang:"Language", fLab:"Learning period", fLabD:"The tool suggests no dots: you dot every bird, and those dots teach it the birds of Djoudj. Leave it on until the project lead says otherwise.",
 fAdvanced:"For the project lead", fUpload:"Sending address", fUploadD:"Given by the project lead. Empty: send by file only.", fToken:"Sending key", gridShare:"Share of the flock in squares", gridShareD:"15% suits most flocks.", replayIntro:"Show the introduction again", wipe:"Erase everything on this phone", confirmWipe:"Erase all records and photos on this phone? Anything already sent stays safe.",
-privacy:"Everything stays on this phone until it is sent. Photos and dots go to the bird monitoring project, nowhere else.",
+privacy:"Everything stays on this phone until it is sent. Photos and dots go to the bird monitoring project, nowhere else.", usageNote:"When you are signed in, how the app is used (screens, steps, errors, never the photos' content or typed text) is sent with your work to help improve the tool.",
 pickSp:"Choose the species", spSearchPh:"Name, Latin name or code (e.g. PELON)", frequent:"Frequent at Djoudj", recent:"Recent", unsure:"Species unsure (groups)", results:"Results", close:"Close", done:"OK",
 todayH:"Today's count", fSite:"Site", fSiteD:"The sector you count, for example Djoudj Grand Lac.", fDate:"Date", fMethod:"How you count", fConditions:"Conditions and IWC codes (optional)", fSiteCode:"IWC site code", fSiteCodeD:"If you know it. Otherwise leave empty.", fNew:"New site", fNewD:"The site has no IWC code yet", fParent:"Parent site", fRegion:"Region", fGps:"Position", getGps:"Get GPS position",
 editTitle:"Edit record", notYours:"This record belongs to {c}: only that account can edit or delete it.", delete:"Delete", saved:"Saved", noSite:"Choose the site first", nothing:"No dots on this photo", needName:"Add your name in Settings", needPromise:"Tick the box: is every bird dotted?",
@@ -640,8 +642,11 @@ const DB = (() => {
 let SCREEN = "home";
 function go(name, push = true){
   if (name === SCREEN) return;
+  uLeaveScreen();
+  if (SCREEN === "photo" && name !== "photo") uLeavePhoto();
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === "s-" + name));
   SCREEN = name; if (push) history.pushState({ s:name }, "");
+  uEnterScreen(name);
   paintTabs();
   if (name === "home") renderHome();
   if (name === "list") renderList();
@@ -664,7 +669,7 @@ document.addEventListener("click", e => {
 function openSheet(s){ $("#scrim").classList.add("on"); $(s).classList.add("on"); }
 function closeSheets(){ $("#scrim").classList.remove("on"); document.querySelectorAll(".sheet").forEach(s => s.classList.remove("on")); }
 $("#scrim").onclick = closeSheets;
-function openHelp(k){ $("#helpBody").innerHTML = ((T[LANG].help || T.fr.help)[k] || T.fr.help[k] || T.fr.help.home).map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join(""); if (window.TEAM_TOUR && AUTH && AUTH.user && !AUTH.user.must_change) window.TEAM_TOUR.helpButton(); openSheet("#helpSheet"); }
+function openHelp(k){ $("#helpBody").innerHTML = ((T[LANG].help || T.fr.help)[k] || T.fr.help[k] || T.fr.help.home).map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join(""); if (window.TEAM_TOUR && AUTH && AUTH.user && !AUTH.user.must_change) window.TEAM_TOUR.helpButton(); openSheet("#helpSheet"); uHelpOpen(k); }
 
 /* the tab bar: home, map, records, team (signed in), send. Shown on the top-level screens; hidden while working on a
    photo, typing a notebook count or reading the guide, so the work keeps the whole screen */
@@ -701,7 +706,7 @@ const WHY = () => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12
 let IP = 0;
 function renderIntro(){
   const pages = [
-    () => `${ART}<div class="kick">${t("heroKick")}</div><h2>${t("i1H")}</h2><p>${t("i1P")}</p>`,
+    () => `${ART}<div class="kick">${t("heroKick")}</div><h2>${t("i1H")}</h2><p>${t("i1P")}</p><p class="note" style="margin-top:16px">${t("usageNote")}</p>`,
     () => `<h2>${t("i2H")}</h2><div class="day"><div><em>1</em><span><b>${t("d1")}</b><span>${t("d1d")}</span></span></div><div><em>2</em><span><b>${t("d2")}</b><span>${t("d2d")}</span></span></div><div><em>3</em><span><b>${t("d3")}</b><span>${t("d3d")}</span></span></div></div>`,
     () => `<h2>${t("i3H")}</h2><p>${t("i3P")}</p>${WHY()}`,
     () => `<h2>${t("i4H")}</h2><p style="margin-bottom:20px">${t("i4P")}</p><input type="text" id="introName" autocomplete="name" value="${esc(PREFS.name)}" placeholder="${FRISH() ? "ex. Mamadou Sow" : "e.g. Mamadou Sow"}">`
@@ -846,7 +851,7 @@ function snapMask(r){
 function setMaskMode(on){ V.mode = on ? "mask" : "edit"; $("#maskBar").hidden = !on; }
 function maskedOut(){ V.pts = V.pts.filter(p => !(V.masks || []).some(m => inRect(p, m))); V.labels = V.labels.filter(l => !(V.masks || []).some(m => inRect([l.x, l.y], m))); }
 function pushUndo(){ V.undo.push({ pts:V.pts.map(p => p.slice()), labels:V.labels.map(l => ({ ...l })), zone:V.zone && { ...V.zone }, sample:V.sample && { ...V.sample }, birdArea:V.birdArea, sizeBox:V.sizeBox && { ...V.sizeBox }, sizeBox2:V.sizeBox2 && { ...V.sizeBox2 }, masks:(V.masks || []).map(m => ({ ...m })), species:photoSpecies().slice(), active:ACTIVE }); if (V.undo.length > 60) V.undo.shift(); }
-function undo(){ const u = V.undo.pop(); if (!u) return; const sp = u.species, act = u.active; delete u.species; delete u.active; Object.assign(V, u); if (sp) V.species = sp; if (act){ ACTIVE = act; persist(); } refreshCount(); draw(); if (F.step === "dot" || F.step === "check") renderStep(); }
+function undo(){ const u = V.undo.pop(); if (!u) return; const sp = u.species, act = u.active; delete u.species; delete u.active; Object.assign(V, u); if (sp) V.species = sp; if (act){ ACTIVE = act; persist(); } refreshCount(); draw(); if (F.step === "dot" || F.step === "check") renderStep(); uDot("undo"); }
 /* touch: one finger taps or drags, two fingers zoom */
 const pointers = new Map(); let gesture = null;
 cv.addEventListener("pointerdown", e => {
@@ -858,7 +863,7 @@ cv.addEventListener("pointerdown", e => {
     if (V.mode === "zone" || V.mode === "size" || V.mode === "mask"){ const [ix, iy] = toImg(e.offsetX, e.offsetY); V.drag = { ix, iy, rect:null }; }
     // in a clump the finger hides the bird: holding still for a quarter second opens a magnifier with a crosshair
     if (SPACE){ gesture.moved = true; V.drag = null; return; }
-    if (V.mode === "edit"){ const g = gesture; g.hold = setTimeout(() => { if (gesture === g && !g.moved){ g.loupe = true; showLoupe(e.offsetX, e.offsetY); if (navigator.vibrate) navigator.vibrate(10); } }, 250); }
+    if (V.mode === "edit"){ const g = gesture; g.hold = setTimeout(() => { if (gesture === g && !g.moved){ g.loupe = true; showLoupe(e.offsetX, e.offsetY); uLoupe(); if (navigator.vibrate) navigator.vibrate(10); } }, 250); }
   }
   else if (gesture) { clearTimeout(gesture.hold); hideLoupe(); }
 });
@@ -867,7 +872,7 @@ cv.addEventListener("pointermove", e => {
   if (gesture && gesture.type === "pinch" && pointers.size === 2){
     const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     const ns = Math.max(0.05, Math.min(40, gesture.s * d / gesture.d));
-    V.tx = mx - (gesture.mx - gesture.tx) * ns / gesture.s; V.ty = my - (gesture.my - gesture.ty) * ns / gesture.s; V.s = ns; V.userZoom = true; tutEvent("zoom"); draw(); return;
+    V.tx = mx - (gesture.mx - gesture.tx) * ns / gesture.s; V.ty = my - (gesture.my - gesture.ty) * ns / gesture.s; V.s = ns; V.userZoom = true; tutEvent("zoom"); uZoomNow(); draw(); return;
   }
   if (!gesture || pointers.size !== 1) return;
   if (gesture.type === "edge"){
@@ -912,7 +917,7 @@ function endPointer(e){
   V.drag = null; draw();
 }
 cv.addEventListener("pointerup", endPointer); cv.addEventListener("pointercancel", endPointer);
-cv.addEventListener("wheel", e => { e.preventDefault(); const f = Math.exp(-e.deltaY * 0.0015), ns = Math.max(0.05, Math.min(40, V.s * f)); V.tx = e.offsetX - (e.offsetX - V.tx) * ns / V.s; V.ty = e.offsetY - (e.offsetY - V.ty) * ns / V.s; V.s = ns; V.userZoom = true; tutEvent("zoom"); draw(); }, { passive:false });
+cv.addEventListener("wheel", e => { e.preventDefault(); const f = Math.exp(-e.deltaY * 0.0015), ns = Math.max(0.05, Math.min(40, V.s * f)); V.tx = e.offsetX - (e.offsetX - V.tx) * ns / V.s; V.ty = e.offsetY - (e.offsetY - V.ty) * ns / V.s; V.s = ns; V.userZoom = true; tutEvent("zoom"); uZoomNow(); draw(); }, { passive:false });
 function tapAt(sx, sy){
   if (V.mode !== "edit") return;
   const [ix, iy] = toImg(sx, sy); if (ix < 0 || iy < 0 || ix > V.W || iy > V.H) return;
@@ -935,8 +940,8 @@ function tapAt(sx, sy){
     const p = V.pts[bi]; V.pts.splice(bi, 1);
     const li = V.labels.findIndex(l => l.pos && l.c === p[2] && (l.x - p[0]) ** 2 + (l.y - p[1]) ** 2 < 4);
     if (li >= 0) V.labels.splice(li, 1); else V.labels.push({ x:p[0], y:p[1], c:p[2], pos:false });     // removed tool dot = "not a bird"
-    tutEvent("remove");
-  } else { V.pts.push([ix, iy, ACTIVE]); V.labels.push({ x:ix, y:iy, c:ACTIVE, pos:true, t:Date.now() - V.t0 }); tutEvent("add"); }
+    tutEvent("remove"); uDot("removed");
+  } else { V.pts.push([ix, iy, ACTIVE]); V.labels.push({ x:ix, y:iy, c:ACTIVE, pos:true, t:Date.now() - V.t0 }); tutEvent("add"); uDot("added"); }
   if (navigator.vibrate) navigator.vibrate(6);
   refreshCount(); draw();
 }
@@ -1175,9 +1180,10 @@ async function loadImage(src, truth, srcHash, orig){
   $("#photoEmpty").style.display = "none"; $("#photoWork").style.display = "flex";
   Object.assign(F, { many:false, promise:false, savedN:0, eyes:{}, auto:null, autoReview:null }); V.autoRings = null;
   requestAnimationFrame(() => { sizeCanvas(); fit(); });
+  uPhotoOpen();
   setStep("species");
 }
-function closePhoto(){ hrReset(); $("#maskBar").hidden = true; V.cells = null; cellBar(); V.img = null; V.species = []; $("#photoWork").style.display = "none"; $("#photoEmpty").style.display = "flex"; F.tut = null; $("#photoTitle").textContent = t("tPhoto"); renderSpBar(); }
+function closePhoto(){ uLeavePhoto(); hrReset(); $("#maskBar").hidden = true; V.cells = null; cellBar(); V.img = null; V.species = []; $("#photoWork").style.display = "none"; $("#photoEmpty").style.display = "flex"; F.tut = null; $("#photoTitle").textContent = t("tPhoto"); renderSpBar(); }
 /* assist mode only (after the learning period): the tool places dots first */
 function autoCount(loud){
   if (PREFS.lab || F.tut) return;
@@ -1209,6 +1215,7 @@ function runAuto(){
     const added = V.pts.filter(p => !pre.some(q => q[0] === p[0] && q[1] === p[1]));
     const confirmed = F.auto.cmp.onlyAuto.filter(a => added.some(p => (p[0] - a[0]) ** 2 + (p[1] - a[1]) ** 2 < R * R));
     F.auto.cmp = autoCompare(F.auto.person0, F.auto.pts, F.auto.seeds, F.auto.R, chap, { confirmed }); F.auto.added = confirmed.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]);
+    uLog("rings", "photo", { ok:1, confirmed:confirmed.length }); if (US) US.ringsOk = 1;
     F.autoReview = null; V.autoRings = null; return;
   }
   if (F.auto && F.auto.photoId === V.photoId) return;          // counted once per photo, on the first "I'm done"
@@ -1220,6 +1227,7 @@ function runAuto(){
   const cmp = autoCompare(person, pts, seeds, R, chap);
   F.auto = { photoId:V.photoId, R, seeds, pts, person0:person.map(p => p.slice()), cmp };
   if (!cmp.onlyAuto.length) F.auto.cmp = autoCompare(person, pts, seeds, R, chap, { confirmed:[] });
+  uLog("auto", "photo", { shown:1, found:cmp.auto, self:cmp.self }); if (US) US.auto = 1;
 }
 function autoSummary(){
   const a = F.auto; if (!a) return null; const c = a.cmp;
@@ -1245,7 +1253,9 @@ function zoomToBirds(){
 /* the step card */
 const STEPS = () => F.many ? ["species", "size", "extent", "zone", "dot", "check"] : ["species", "size", "extent", "dot", "check"];
 function setStep(s){ const mb = $("#maskBar"); if (mb) mb.hidden = true;
+  uLeaveStep();
   F.step = s;
+  uEnterStep(s);
   $("#viewer").style.minHeight = s === "check" ? "150px" : "";
   V.mode = s === "size" ? "size" : s === "zone" ? "zone" : s === "dot" ? "edit" : "view";
   if (s === "dot" && !PREFS.lab && V.pts.filter(p => p[2] === ACTIVE).length >= 5 && !V.pts.some(p => p[2] === ACTIVE && p[3] === "a")) autoCount();
@@ -1284,7 +1294,7 @@ function renderStep(){
     const tut2 = F.tut && F.tut.n === 2;
     card.innerHTML = `${tut ? `<div class="k">${t("tutBadge")}</div>` : k}<h3>${h}</h3>${sugOpen ? sortCard() : `<p>${p}</p>`}<div class="dotsbar">${!PREFS.lab && !F.tut ? `<button class="btn line sm" id="stRe" style="flex:0 0 auto;width:auto">${t("recount")}</button>` : ""}${photoSpecies().length > 1 && (!F.tut || tut2) && !sugOpen && (!tut2 || F.tut.stage === "sort" || F.tut.stage === "name") ? `<button class="btn line sm" id="stSort" style="flex:0 0 auto;width:auto">${t("spSort")}</button>` : ""}<button class="btn ${sugOpen ? "line" : "primary"}" id="stDone" ${(tut && !tut.canFinish) || (!anyDots() && !V.sample) ? "disabled" : ""}>${t("finished")}</button></div><div class="keys"><b>${t("keysH")}</b><br>${t("keysL")}</div>`;
     if ($("#stRe")) $("#stRe").onclick = () => { V.pts = V.pts.filter(p => !(p[2] === ACTIVE && p[3] === "a")); autoCount(true); };
-    $("#stDone").onclick = () => { if (tut2 && F.tut.stage !== "sort"){ tut2Advance(); return; } V.sugg = null; if (F.tut){ tutFinish(); return; } $("#busy").classList.add("on"); setTimeout(() => { try { runAuto(); } catch(e){ F.auto = null; } $("#busy").classList.remove("on"); setStep("check"); }, 30); };
+    $("#stDone").onclick = () => { if (tut2 && F.tut.stage !== "sort"){ tut2Advance(); return; } V.sugg = null; if (F.tut){ tutFinish(); return; } uLog("done", "photo", { step:F.step }); $("#busy").classList.add("on"); setTimeout(() => { try { runAuto(); } catch(e){ F.auto = null; } $("#busy").classList.remove("on"); setStep("check"); }, 30); };
     if ($("#stSort")) $("#stSort").onclick = () => { if (tut2) F.tut.stage = "sort"; sortSpecies(); };
     if ($("#stAccept")) $("#stAccept").onclick = acceptSure;
     if ($("#stHideSug")) $("#stHideSug").onclick = () => { V.sugg = null; draw(); renderStep(); };
@@ -1307,7 +1317,7 @@ function renderStep(){
     card.querySelectorAll("#stWhere [data-v]").forEach(b => b.onclick = () => { F.where = b.dataset.v; const keep = F.eyes; renderStep(); F.eyes = keep; });
     card.querySelectorAll(".eyeIn").forEach(i => i.oninput = () => { F.eyes = F.eyes || {}; const n = parseInt(i.value, 10); F.eyes[i.dataset.sp] = n >= 0 ? n : null; });
     $("#stBack").onclick = () => setStep("dot"); $("#stSave").onclick = savePhoto;
-    if ($("#stAuRev")) $("#stAuRev").onclick = () => { F.autoReview = { pre:V.pts.map(p => p.slice()) }; V.autoRings = F.auto.cmp.onlyAuto.map(q => [q[0], q[1]]); V.userZoom = false; setStep("dot"); fit(); };
+    if ($("#stAuRev")) $("#stAuRev").onclick = () => { uLog("rings", "photo", { checked:1 }); if (US) US.ringsC = 1; F.autoReview = { pre:V.pts.map(p => p.slice()) }; V.autoRings = F.auto.cmp.onlyAuto.map(q => [q[0], q[1]]); V.userZoom = false; setStep("dot"); fit(); };
   } else if (F.step === "saved"){
     card.innerHTML = `<h3>${t("s7H")}</h3><p>${t("s7P", { list:esc(F.savedList || "") })}</p>${V.series ? `<p class="note">${t("serSaved", { i:V.series.idx })}</p>` : ""}<div class="acts"><label class="btn primary" for="fileIn" id="stNewPh">${t("newPhoto")}</label><button class="btn line" id="stSeries">${t("serNext")}</button><button class="btn line" id="stView2">${t("view2")}</button><button class="btn text" id="stHome">${t("home")}</button></div><p class="note">${t("view2D")}</p>`;
     $("#stHome").onclick = () => { closePhoto(); go("home"); };
@@ -1322,6 +1332,7 @@ function sortSpecies(){
   const r = suggestSpecies(V.data, V.W, V.H, V.pts, { birdR:birdRAt(V.W / 2, V.H / 2), radiusAt:V.sizeBox2 ? birdRAt : null });
   if (!r.ready){ const need = Object.entries(r.need); if (need.length){ const [c, n] = need[0]; toast(t("spNeed", { n, sp:spName(c) })); } return; }
   V.sugg = r.sugg; if (!V.sugg.length) toast(t("spNone")); draw(); renderStep();
+  uLog("sort", "photo", { used:1 }); if (US) US.sort = 1;
 }
 function sortCard(){
   const sure = V.sugg.filter(q => q.margin >= SURE), b = V.sugg.length - sure.length;
@@ -1339,6 +1350,7 @@ function acceptSure(){
   const sure = V.sugg.filter(q => q.margin >= SURE); if (!sure.length) return; pushUndo();
   for (const q of sure){ const p = V.pts[q.i]; if (!p) continue; p[2] = q.c; p[3] = "s"; if (!photoSpecies().includes(q.c)) addPhotoSpecies(q.c); }
   V.sugg = V.sugg.filter(q => q.margin < SURE); toast(t("spDone", { n:sure.length })); refreshCount(); renderSpBar(); draw(); renderStep();
+  uLog("sort", "photo", { accepted:sure.length }); if (US) US.sug = (US.sug || 0) + sure.length;
 }
 /* a second view of the same group, from another point (birds hidden behind others, or in trees): linked to the first
    photo's group; the sheets keep the larger count of the views for each species (mergeViews in engine.js) and the gap
@@ -1392,7 +1404,7 @@ async function savePhoto(){
   V.editId = null; V.lastSaved = sid; persist();
   F.savedN = codes.reduce((a, c) => a + counts[c], 0);
   F.savedList = codes.map(c => `${fmt(counts[c])} ${spName(c)}`).join(", ");
-  F.eyes = {}; F.where = "water"; setStep("saved"); toast(t("saved"));
+  F.eyes = {}; F.where = "water"; uPhotoSave(); setStep("saved"); toast(t("saved"));
   sendQueue();
 }
 const PARK_PLACE = { lat:16.36, lon:-16.27 };     // Djoudj, used for the sun's height when the photo has no GPS and no site position is set
@@ -1427,6 +1439,7 @@ function lightWindows(){
 function renderGuide(){
   const g = (T[LANG] && T[LANG].guide) || T.fr.guide;
   $("#guideBody").innerHTML = `<p class="note">${t("guideIntro")}</p>${lightWindows()}` + g.map((sec, i) => `<details class="more guide"${i === 0 ? " open" : ""}><summary>${esc(sec.h)}</summary><ol>${sec.steps.map(x => `<li>${esc(LANG === "en" ? x : nbspFr(x))}</li>`).join("")}</ol></details>`).join("");
+  $("#guideBody").querySelectorAll("details.guide").forEach((el, i) => { el.addEventListener("toggle", () => { if (el.open) uLog("guide", "guide", { i, h:String(((T.fr.guide || [])[i] || {}).h || "").slice(0, 80) }); }); });
 }
 /* ---------- a series: one group too wide for one photo, photographed from one point, turning left to right.
    Successive photos share about a third. The shared part is greyed on the new photo ("Partie déjà comptée") so its
@@ -1617,7 +1630,7 @@ $("#tMask").onclick = () => { closeSheets(); if (V.sample){ toast(t("maskSq")); 
 $("#maskCancel").onclick = () => { setMaskMode(false); V.drag = null; draw(); };
 $("#tMaskClear").onclick = () => { pushUndo(); V.masks = []; closeSheets(); draw(); if (F.step === "dot") renderStep(); };
 /* laptops: zoom buttons and keyboard shortcuts (Z undo, F fit, + and - zoom, space + drag pans, Escape closes a panel) */
-function zoomBy(f){ if (!V.img) return; const r = $("#viewer").getBoundingClientRect(), cx = r.width / 2, cy = r.height / 2, ns = Math.max(0.05, Math.min(40, V.s * f)); V.tx = cx - (cx - V.tx) * ns / V.s; V.ty = cy - (cy - V.ty) * ns / V.s; V.s = ns; V.userZoom = true; tutEvent("zoom"); draw(); }
+function zoomBy(f){ if (!V.img) return; const r = $("#viewer").getBoundingClientRect(), cx = r.width / 2, cy = r.height / 2, ns = Math.max(0.05, Math.min(40, V.s * f)); V.tx = cx - (cx - V.tx) * ns / V.s; V.ty = cy - (cy - V.ty) * ns / V.s; V.s = ns; V.userZoom = true; tutEvent("zoom"); uZoomNow(); draw(); }
 $("#zoomIn").onclick = () => zoomBy(1.5); $("#zoomOut").onclick = () => zoomBy(1 / 1.5);
 let SPACE = false;
 document.addEventListener("keydown", e => {
@@ -1661,14 +1674,16 @@ function openTutChooser(opt){
 }
 /* ---------- guided example: a real photo of 36 pelicans, nothing saved; at the end, missed birds get yellow rings ---------- */
 function startTutorial(){
-  go("photo"); V.tutRings = null;
+  uLog("tut", "photo", { n:1, start:1 }, true);
   F.tut = { stage:"tap", adds:0, removed:false, zoomed:false, truth:TUT.pos.length };
+  go("photo"); V.tutRings = null;
   $("#photoTitle").textContent = t("lTut");
   loadImage(TUT.url, TUT.pos.length).then(() => { V.birdArea = 0; ACTIVE = ACTIVE || "PELON"; setStep("species"); renderSpBar(); });
 }
 function startTutorial2(){
-  go("photo"); V.tutRings = null;
+  uLog("tut", "photo", { n:2, start:1 }, true);
   F.tut = { n:2, stage:"intro", truth:TUT2.pos.length };
+  go("photo"); V.tutRings = null;
   $("#photoTitle").textContent = t("lTut");
   loadImage(TUT2.url, TUT2.pos.length).then(() => {
     V.birdArea = 0; V.photo = { view:"aerial" }; ACTIVE = "EUDAL"; V.species = ["EUDAL"];
@@ -1742,6 +1757,7 @@ function tutFinish(){
   V.sizeBox = null; V.tutRings = { miss:m.miss, extra:m.extra, wrong:two ? m.wrong : [], r:m.R }; V.userZoom = false; fit();
   $("#stepCard").classList.remove("coach");
   markTutDone(two ? 2 : 1);
+  uLog("tut", "photo", { n:two ? 2 : 1, done:1 }, true);
   if (two){
     const rows = Object.entries(m.by).map(([c, r]) => `<tr><td>${esc(spName(c))}</td><td class="num">${fmt(r.n)}</td><td class="num">${fmt(r.found)}</td><td class="num">${fmt(r.wrong)}</td></tr>`).join("");
     $("#stepCard").innerHTML = `<div class="k">${t("tutBadge")}</div><h3>${t("tut2End")}</h3><p>${t("tut2EndP", { n, s:Object.keys(m.by).length, f, miss:m.miss.length, x, w })}</p>${m.miss.length ? `<p>${t("tutTruthNote")}</p>` : ""}<div class="legend"><span><i style="background:var(--dot)"></i>${t("legFound")}</span><span><i style="border:3px solid var(--sun)"></i>${t("legMissed")}</span><span><i style="border:2px dashed var(--ink)"></i>${t("legExtra")}</span><span><i style="border:3px solid var(--flam)"></i>${t("legWrong")}</span></div>
@@ -1825,6 +1841,7 @@ $("#roostChk").onclick = () => { roostOn = !roostOn; $("#roostChk").classList.to
 $("#tallySave").onclick = () => {
   if (!TALLY){ toast(t("tallyNone")); $("#tallyIn").focus(); return; } if (!VISIT.site){ toast(t("noSite")); openVisit(); return; }
   const r = addRecord(ACTIVE, TALLY, estOn || roostOn ? -1 : 0, "tally"); if (roostOn){ r.v = Object.assign({}, r.v, { where:"roost" }); persist(); }
+  uLog("tally", "tally", { used:1 });
   toast(`${t("saved")} : ${fmt(TALLY)} ${spName(ACTIVE)}`); setTally(0); estOn = false; roostOn = false; $("#estChk").classList.remove("on"); $("#roostChk").classList.remove("on"); sendQueue();
 };
 let EDIT = null;
@@ -1898,6 +1915,91 @@ $("#gpsBtn").onclick = () => {
    (the project's Cloudflare server, which needs a signed-in account).
    Nothing is removed from the queue until the inbox answers "ok".
    ========================================================= */
+/* usage log: signed-in accounts only. Never photo content, never typed text, never try mode, tour or the example chain. */
+let ULOG = JSON.parse(ls("flock.ulog") || "[]");
+let US = null, USTEP = null, USCR = { name:"home", t:Date.now() }, UFLUSH = false;
+const ULOG_MAX = 800, ULOG_BATCH = 200;
+function uOn(force){
+  if (!AUTH || !AUTH.user || AUTH.user.must_change) return false;
+  if (window.__tourDemo || window.__chainOn) return false;
+  if (!force && F && F.tut) return false;
+  return true;
+}
+function phoneModel(){
+  const ua = navigator.userAgent || "";
+  const a = ua.match(/Android [^;]*; ([^)]+)/); if (a) return a[1].replace(/ Build\/.*/, "").trim().slice(0, 40);
+  if (/iPhone/.test(ua)) return "iPhone"; if (/iPad/.test(ua)) return "iPad";
+  return ua.slice(0, 40) || "unknown";
+}
+function uSave(){ try { ls("flock.ulog", JSON.stringify(ULOG)); } catch(e){} }
+function uLog(kind, screen, data, force){
+  if (!uOn(force)) return;
+  ULOG.push({ id:uid(), at:new Date().toISOString(), k:kind, s:screen || SCREEN || "", d:data || {}, v:BUILD, p:phoneModel() });
+  if (ULOG.length > ULOG_MAX) ULOG = ULOG.slice(-ULOG_MAX);
+  uSave();
+}
+function uEnterScreen(name){ USCR = { name, t:Date.now() }; }
+function uLeaveScreen(){
+  if (!USCR || !USCR.t) return;
+  const s = Math.max(0, Math.round((Date.now() - USCR.t) / 1000));
+  if (s > 0) uLog("screen", USCR.name, { s });
+  USCR.t = Date.now();
+}
+function uEnterStep(step){ USTEP = { step, t:Date.now() }; uLog("step", "photo", { step, reach:1 }); }
+function uLeaveStep(){
+  if (!USTEP) return;
+  const s = Math.max(0, Math.round((Date.now() - USTEP.t) / 1000));
+  uLog("step", "photo", { step:USTEP.step, s });
+  USTEP = null;
+}
+function uPhotoOpen(){
+  if (!uOn()) { US = null; return; }
+  US = { t0:Date.now(), added:0, removed:0, undo:0, loupe:0, zoom:1, auto:0, ringsC:0, ringsOk:0, sort:0, sug:0, saved:false };
+  uLog("open", "photo", {});
+}
+function uDot(what){ if (!US || !uOn()) return; if (what === "added") US.added++; else if (what === "removed") US.removed++; else if (what === "undo") US.undo++; }
+function uLoupe(){ if (US && uOn()) US.loupe++; }
+function uZoomNow(){
+  if (!US || !V.W) return;
+  const r = $("#viewer") && $("#viewer").getBoundingClientRect(); if (!r || !r.width) return;
+  const fitS = Math.min(r.width / V.W, r.height / V.H) || 1;
+  US.zoom = Math.max(US.zoom || 1, V.s / fitS);
+}
+function uPhotoBits(){
+  uZoomNow();
+  return { added:US ? US.added : 0, removed:US ? US.removed : 0, undo:US ? US.undo : 0, loupe:US ? US.loupe : 0, zoom:US ? Math.round((US.zoom || 1) * 10) / 10 : 1,
+    secs:US ? Math.max(0, Math.round((Date.now() - US.t0) / 1000)) : 0, dots:V.pts ? V.pts.length : 0, auto:US && US.auto ? 1 : 0, sort:US && US.sort ? 1 : 0, sug:US ? US.sug || 0 : 0 };
+}
+function uPhotoSave(){
+  if (!US) return;
+  uLeaveStep();
+  uLog("save", "photo", uPhotoBits());
+  US.saved = true; US = null; USTEP = null;
+}
+function uLeavePhoto(){
+  if (!US || US.saved){ US = null; USTEP = null; return; }
+  if (F.step === "saved"){ US = null; USTEP = null; return; }
+  uLeaveStep();
+  uLog("abandon", "photo", Object.assign({ step:F.step || "species" }, uPhotoBits()));
+  US = null; USTEP = null;
+}
+function uHelpOpen(k){
+  uLog("help", k, { screen:k, q:"" });
+  const box = $("#helpBody"); if (!box) return;
+  const fr = ((T.fr.help || {})[k] || T.fr.help.home || []);
+  box.querySelectorAll("details.qa").forEach((el, i) => {
+    el.addEventListener("toggle", () => { if (el.open) uLog("help", k, { screen:k, i, q:String((fr[i] && fr[i][0]) || "").slice(0, 120) }); });
+  });
+}
+function uDevice(){
+  uLog("device", SCREEN, { lang:LANG, w:screen.width, h:screen.height, on:navigator.onLine ? 1 : 0, ua:phoneModel() }, true);
+}
+window.uLog = uLog; window.uDevice = uDevice;
+window.addEventListener("error", e => { uLog("error", SCREEN, { m:String(e.message || "").slice(0, 160), f:String(e.filename || "").slice(-80), l:e.lineno || 0 }, true); });
+window.addEventListener("unhandledrejection", e => { const r = e.reason; uLog("error", SCREEN, { m:String(r && r.message || r || "").slice(0, 160), f:"", l:0 }, true); });
+addEventListener("online", () => uLog("device", SCREEN, { on:1 }, true));
+addEventListener("offline", () => uLog("device", SCREEN, { on:0 }, true));
+
 let SENDING = false, SEND_ERR = false;
 async function sessionPayload(id){
   if (id.startsWith("x:")) return { kind:"delete", id:id.slice(2) };
@@ -1908,13 +2010,37 @@ async function sessionPayload(id){
   const { blob, orig, ...meta } = p || { pts:[], species:[...new Set(recs.map(r => r.sp))], counts:Object.fromEntries(recs.map(r => [r.sp, r.count])) };
   return { kind:"session", id, meta, records:recs, visit:recs[0]?.v || snapshotVisit(), photo:blob, countsOnly:!p };
 }
+async function flushUsage(){
+  if (UFLUSH || !uOn(true) || !PREFS.upload || !navigator.onLine || !ULOG.length) return;
+  UFLUSH = true;
+  const base = PREFS.upload.replace(/\/+$/, ""), hdr = { "X-Token":AUTH.token, "Content-Type":"text/plain;charset=utf-8" };
+  try {
+    while (ULOG.length){
+      const batch = ULOG.slice(0, ULOG_BATCH);
+      const r = await fetch(`${base}/usage`, { method:"POST", headers:hdr, body:JSON.stringify({ events:batch, version:BUILD, phone:phoneModel() }) });
+      let j = {}; try { j = await r.json(); } catch(e){}
+      if (r.status === 401){ signedOut(); break; }
+      if (!j.ok){ uLog("send", "send", { ok:false, status:r.status, q:mineQueue().length }, true); break; }
+      const ids = new Set(batch.map(x => x.id));
+      ULOG = ULOG.filter(x => !ids.has(x.id)); uSave();
+    }
+  } catch(e){ /* keep the log until the server answers ok */ }
+  UFLUSH = false;
+}
 async function sendQueue(){
   // try mode (no account) or passcode not yet chosen: nothing leaves the phone, the queue waits
   if (window.__tourDemo){ if (SCREEN === "send") renderSend(); return; }
-  if (SENDING || !PREFS.upload || !QUEUE.length || (AUTH && !mineQueue().length) || !navigator.onLine || !AUTH || AUTH.user.must_change) { if (SCREEN === "send") renderSend(); return; }
+  const canSend = PREFS.upload && navigator.onLine && AUTH && !AUTH.user.must_change;
+  const hasWork = QUEUE.length && !(AUTH && !mineQueue().length);
+  if (SENDING || !canSend || !hasWork){
+    if (canSend) await flushUsage();
+    if (SCREEN === "send") renderSend();
+    return;
+  }
   SENDING = true; SEND_ERR = false; if (SCREEN === "send") renderSend();
   const base = PREFS.upload.replace(/\/+$/, ""), hdr = { "X-Token":AUTH.token };
   tagQueue();      // items made in try mode now belong to whoever signs in first
+  uLog("send", "send", { attempt:1, q:mineQueue().length }, true);
   for (const id of mineQueue()){
     try {
       const body = await sessionPayload(id);
@@ -1926,19 +2052,20 @@ async function sendQueue(){
         if (body.photo){
           const q = `name=session_${id}&day=${encodeURIComponent(v.date || "")}&sector=${encodeURIComponent(body.sector)}`;
           const r0 = await fetch(`${base}/photo?${q}`, { method:"POST", headers:hdr, body:new Blob([await body.photo.arrayBuffer()]) });
-          const j0 = await r0.json(); if (r0.status === 401) { signedOut(); break; } if (r0.status === 409) { SEND_ERR = true; continue; } if (!j0.ok) throw new Error(j0.error || "refused"); delete body.photo;
+          const j0 = await r0.json(); if (r0.status === 401) { signedOut(); break; } if (r0.status === 409) { SEND_ERR = true; continue; } if (!j0.ok){ uLog("send", "send", { ok:false, status:r0.status, q:mineQueue().length }, true); throw new Error(j0.error || "refused"); } delete body.photo;
         }
         // then the dots and counts
         const r = await fetch(`${base}/upload`, { method:"POST", headers:{ ...hdr, "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(body) });
-        const j = await r.json(); if (r.status === 401) { signedOut(); break; } if (r.status === 409) { SEND_ERR = true; continue; } if (!j.ok) throw new Error(j.error || "refused");
+        const j = await r.json(); if (r.status === 401) { signedOut(); break; } if (r.status === 409) { SEND_ERR = true; continue; } if (!j.ok){ uLog("send", "send", { ok:false, status:r.status, q:mineQueue().length }, true); throw new Error(j.error || "refused"); }
       }
       // counts went without the photo and dots (storage could not be read): keep the item and try the photo again
       // later; only after ten unreadable tries is the photo taken as truly lost on this phone
       if (body && body.countsOnly){ MISS[id] = (MISS[id] || 0) + 1; ls("flock.miss", JSON.stringify(MISS)); if (MISS[id] < 10) continue; }
       delete MISS[id]; ls("flock.miss", JSON.stringify(MISS));
       QUEUE = QUEUE.filter(x => x !== id); PREFS.lastSent = new Date().toISOString(); persist();
-    } catch(e){ SEND_ERR = true; break; }
+    } catch(e){ SEND_ERR = true; uLog("send", "send", { ok:false, status:0, q:mineQueue().length }, true); break; }
   }
+  await flushUsage();
   SENDING = false; renderHome(); if (SCREEN === "send") renderSend();
 }
 /* the server no longer knows this phone's session (reset, disabled, expired): keep every queued item, ask to sign in again */
@@ -2008,7 +2135,7 @@ $("#setLab").onclick = () => { PREFS.lab = !PREFS.lab; $("#setLab").classList.to
 $("#setLang").onclick = e => { const b = e.target.closest("button"); if (!b) return; setLang(b.dataset.v); };
 $("#gridChips").onclick = e => { const b = e.target.closest("button"); if (!b) return; PREFS.gridF = +b.dataset.v; persist(); renderSettings(); };
 $("#replayIntro").onclick = showIntro;
-$("#wipeBtn").onclick = async () => { if (!confirm(t("confirmWipe"))) return; RECORDS = []; QUEUE = []; await DB.clear(); persist(); toast("OK"); go("home"); };
+$("#wipeBtn").onclick = async () => { if (!confirm(t("confirmWipe"))) return; RECORDS = []; QUEUE = []; ULOG = []; ls("flock.ulog", "[]"); await DB.clear(); persist(); toast("OK"); go("home"); };
 function setLang(l){ LANG = l; ls("flock.lang", LANG); applyLang(); renderHome(); paintSp(); if (V.img){ refreshCount(); renderStep(); renderSpBar(); } if (SCREEN === "list") renderList(); if (SCREEN === "send") renderSend(); }
 $("#langBtn").onclick = () => { $("#langList").innerHTML = LANGS.map(([c, n]) => `<button class="sp-row" data-lang="${c}"><span class="t"><b>${n}</b></span>${c === LANG ? `<code>✓</code>` : ""}</button>`).join(""); openSheet("#langSheet"); };
 $("#langList").onclick = e => { const b = e.target.closest("[data-lang]"); if (!b) return; setLang(b.dataset.lang); closeSheets(); };
@@ -2021,9 +2148,10 @@ $("#langList").onclick = e => { const b = e.target.closest("[data-lang]"); if (!
 history.replaceState({ s:"home" }, "");
 applyLang(); renderHome(); paintSp(); setTally(0); fetchStatus().then(() => { if (SCREEN === "send") renderSend(); });
 if (!PREFS.onboarded) showIntro();
+uEnterScreen("home"); if (AUTH && AUTH.user && !AUTH.user.must_change) uDevice();
 sendQueue();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-window.__app = { runAuto, autoBlock, autoR, autoCount, get AUTO(){ return F.auto; }, TUT, TUT2, V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, go, setStep, tapAt, loadImage, startTutorial, startTutorial2, openTutChooser, startChain, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, estimateOf, makeDemo, buildXlsx, countRows, addRecord, completeRegion, photoSpecies, spColor, spMark, addPhotoSpecies, speciesCount, PALETTE, undo, DB, closePhoto, reopenPhoto, readExif, photoContext, sunPosition, suggestSpecies, sortSpecies, acceptSure, birdRAt, startNextInSeries, seriesShift, grayAt, placeSeriesOverlap, HR, enhAuto, makeCells, goCell, nextCell, zoom100, hrLoad };
+window.__app = { runAuto, autoBlock, autoR, autoCount, get AUTO(){ return F.auto; }, TUT, TUT2, V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, ULOG:() => ULOG, go, setStep, tapAt, loadImage, startTutorial, startTutorial2, openTutChooser, startChain, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, estimateOf, makeDemo, buildXlsx, countRows, addRecord, completeRegion, photoSpecies, spColor, spMark, addPhotoSpecies, speciesCount, PALETTE, undo, DB, closePhoto, reopenPhoto, readExif, photoContext, sunPosition, suggestSpecies, sortSpecies, acceptSure, birdRAt, startNextInSeries, seriesShift, grayAt, placeSeriesOverlap, HR, enhAuto, makeCells, goCell, nextCell, zoom100, hrLoad };
 </script>
 </body>
 </html>

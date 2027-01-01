@@ -42,7 +42,28 @@ const TEAM = (() => {
       tmRole_admin:"Administrateur", tmRole_colonel:"Colonel", tmRole_captain:"Capitaine", tmRole_ranger:"Agent",
       tmSector:"Secteur", tmSectorD:"Le secteur où vous comptez aujourd'hui.", tmAllSectors:"Tous les secteurs", tmNoSector:"Aucun",
       tmFrom:"Du", tmTo:"au", tmAll:"Tout", tmToday:"Aujourd'hui", tmRefresh:"Actualiser",
-      tabTeam:"Équipe", tabResults:"Résultats", tabPeople:"Personnes", tabSectors:"Secteurs", tabLog:"Journal",
+      tabTeam:"Équipe", tabResults:"Résultats", tabPeople:"Personnes", tabSectors:"Secteurs", tabLog:"Journal", tabUsage:"Utilisation",
+      usStuck:"Où l'outil coince", usPeople:"Par personne", usFunnel:"Parcours d'une photo", usErrors:"Erreurs", usHelp:"Questions d'aide les plus ouvertes", usVersions:"Versions en cours", usDaily:"Personnes actives par jour",
+      usActiveToday:"Actives aujourd'hui", usActiveRange:"Actives sur la période", usSaved:"Photos enregistrées", usAbandoned:"Photos quittées", usErrN:"Erreurs", usOld:"Téléphones pas à jour",
+      usEmpty:"Aucun usage reçu sur cette période. Les agents doivent être connectés et envoyer leur travail, ou ouvrir Envoyer dès qu'il y a du réseau.",
+      usEmptyPeople:"Personne n'a encore envoyé d'usage. Demandez à chacun de se connecter, puis de pointer au moins une photo.",
+      usEmptyFind:"Rien à signaler pour l'instant. Revenez après quelques jours d'usage réel.",
+      usEmptyErr:"Aucune erreur reçue sur cette période.", usEmptyHelp:"Aucune question d'aide ouverte sur cette période.",
+      usTap:"Touchez une personne pour voir son fil et ses chiffres.", usBack:"Retour à l'utilisation",
+      usLast:"Dernière fois", usDays:"Jours actifs", usTime:"Temps à l'écran", usStart:"Photos ouvertes", usLeft:"Quittées à", usMed:"Médiane par photo", usMed100:"Médiane pour 100 points",
+      usUndo:"Annulations", usLoupe:"Loupe", usAuto:"Comptage auto", usConfirm:"Cercles confirmés", usHelpN:"Aide", usFail:"Envois ratés", usVer:"Version", usTut:"Exemple guidé", usTutYes:"Fait", usTutNo:"Pas fini",
+      usReturned:"Photos renvoyées", usReach:"Arrivées", usLeftN:"Quittées ici", usMedStep:"Médiane",
+      usFindLeft:"L'étape « {s} » est celle où l'on quitte le plus souvent une photo ({n}).",
+      usFindHelp:"L'aide de l'écran {s} est la plus ouverte : {q}",
+      usFindErr:"L'erreur « {m} » a été vue par {n} personnes.",
+      usFindTut:"{c} n'a pas fini l'exemple guidé.",
+      usFindBack:"{c} a {n} photos renvoyées pour la même raison : {r}.",
+      usFindOld:"{n} téléphone(s) n'ont pas la version la plus récente.",
+      usStep_species:"Espèce", usStep_size:"Taille", usStep_extent:"Combien", usStep_zone:"Contour", usStep_dot:"Pointer", usStep_check:"Vérifier", usStep_saved:"Enregistré",
+      usKind_device:"Téléphone", usKind_screen:"Écran", usKind_open:"Photo ouverte", usKind_step:"Étape", usKind_abandon:"Photo quittée", usKind_save:"Photo enregistrée", usKind_done:"J'ai fini",
+      usKind_auto:"Comptage auto", usKind_rings:"Cercles", usKind_sort:"Tri des espèces", usKind_tut:"Exemple guidé", usKind_chain:"Chaîne de l'exemple", usKind_help:"Aide", usKind_guide:"Guide",
+      usKind_tour:"Visite guidée", usKind_tally:"Carnet", usKind_send:"Envoi", usKind_error:"Erreur",
+      usSec:"{n} s", usMin:"{n} min",
       tmPerson:"Personne", tmPhotos:"Photos", tmBirds:"Oiseaux", tmMinPhoto:"Min par photo", tmHand:"Sans photo", tmLast:"Dernier envoi", tmNothing:"Rien d'envoyé sur cette période.",
       tmSessions:"Photos pointées", tmSee:"Voir", tmPhotoGone:"Photo retirée pour garder de la place ; ses points sont conservés.",
       tmSpecies:"Espèce", tmTotal:"Total parc", tmSheetSector:"Feuille IWC par secteur", tmSheetSectorD:"Une ligne par secteur et par espèce",
@@ -90,7 +111,8 @@ const TEAM = (() => {
         ["Doublons possibles","Deux personnes du même secteur ont noté la même espèce à moins d'une heure d'intervalle. Regardez les photos et décochez la ligne qui compte le même groupe une deuxième fois. Les feuilles suivent vos choix."],
         ["Les comptages au carnet restent-ils officiels ?","Oui. Pendant les premiers mois, comparez la feuille de l'outil avec la feuille du carnet, secteur par secteur."],
         ["Nouveautés","En haut de l'accueil et de l'écran Équipe : ce qui s'est passé et vous concerne. Une photo renvoyée s'ouvre pour correction. Le capitaine voit aussi le nombre de photos à valider."],
-        ["Transmettre la fiche","Le colonel choisit le recensement ou le mois, vérifie la liste, choisit Carnet ou Points par secteur, puis télécharge la feuille. L'envoi sur iwc.wetlands.org reste un geste humain."]]
+        ["Transmettre la fiche","Le colonel choisit le recensement ou le mois, vérifie la liste, choisit Carnet ou Points par secteur, puis télécharge la feuille. L'envoi sur iwc.wetlands.org reste un geste humain."],
+        ["Utilisation","Réservé aux administrateurs. On y voit comment l'outil est utilisé, où l'on bloque, et ce qui casse. Jamais le contenu des photos ni le texte tapé."]]
     },
     en: {
       tabReview:"To validate", rvWait:"{n} photos wait for your decision", rvWait1:"1 photo waits for your decision", rvNone:"No photo to validate in this period.",
@@ -127,7 +149,28 @@ const TEAM = (() => {
       tmRole_admin:"Administrator", tmRole_colonel:"Colonel", tmRole_captain:"Captain", tmRole_ranger:"Ranger",
       tmSector:"Sector", tmSectorD:"The sector you count in today.", tmAllSectors:"All sectors", tmNoSector:"None",
       tmFrom:"From", tmTo:"to", tmAll:"All", tmToday:"Today", tmRefresh:"Refresh",
-      tabTeam:"Team", tabResults:"Results", tabPeople:"People", tabSectors:"Sectors", tabLog:"Log",
+      tabTeam:"Team", tabResults:"Results", tabPeople:"People", tabSectors:"Sectors", tabLog:"Log", tabUsage:"Usage",
+      usStuck:"Where the tool struggles", usPeople:"By person", usFunnel:"Photo flow", usErrors:"Errors", usHelp:"Help questions opened most", usVersions:"Versions in use", usDaily:"Active people by day",
+      usActiveToday:"Active today", usActiveRange:"Active in the period", usSaved:"Photos saved", usAbandoned:"Photos left", usErrN:"Errors", usOld:"Phones not updated",
+      usEmpty:"No usage received in this period. Rangers need to be signed in and send their work, or open Send as soon as there is signal.",
+      usEmptyPeople:"Nobody has sent usage yet. Ask each person to sign in, then dot at least one photo.",
+      usEmptyFind:"Nothing to flag yet. Come back after a few days of real use.",
+      usEmptyErr:"No error received in this period.", usEmptyHelp:"No help question opened in this period.",
+      usTap:"Tap a person to see their timeline and their numbers.", usBack:"Back to usage",
+      usLast:"Last seen", usDays:"Active days", usTime:"Time on screen", usStart:"Photos opened", usLeft:"Left at", usMed:"Median per photo", usMed100:"Median per 100 dots",
+      usUndo:"Undo", usLoupe:"Magnifier", usAuto:"Automatic count", usConfirm:"Rings confirmed", usHelpN:"Help", usFail:"Send failures", usVer:"Version", usTut:"Guided example", usTutYes:"Done", usTutNo:"Not finished",
+      usReturned:"Returned photos", usReach:"Reached", usLeftN:"Left here", usMedStep:"Median",
+      usFindLeft:"The step \"{s}\" is where a photo is left most often ({n}).",
+      usFindHelp:"Help on the {s} screen is opened most: {q}",
+      usFindErr:"The error \"{m}\" was seen by {n} people.",
+      usFindTut:"{c} has not finished the guided example.",
+      usFindBack:"{c} has {n} photos returned for the same reason: {r}.",
+      usFindOld:"{n} phone(s) do not have the latest version.",
+      usStep_species:"Species", usStep_size:"Size", usStep_extent:"How many", usStep_zone:"Outline", usStep_dot:"Dot", usStep_check:"Check", usStep_saved:"Saved",
+      usKind_device:"Phone", usKind_screen:"Screen", usKind_open:"Photo opened", usKind_step:"Step", usKind_abandon:"Photo left", usKind_save:"Photo saved", usKind_done:"I'm done",
+      usKind_auto:"Automatic count", usKind_rings:"Rings", usKind_sort:"Species sort", usKind_tut:"Guided example", usKind_chain:"Example chain", usKind_help:"Help", usKind_guide:"Guide",
+      usKind_tour:"Guided tour", usKind_tally:"Notebook", usKind_send:"Send", usKind_error:"Error",
+      usSec:"{n} s", usMin:"{n} min",
       tmPerson:"Person", tmPhotos:"Photos", tmBirds:"Birds", tmMinPhoto:"Min per photo", tmHand:"No photo", tmLast:"Last sent", tmNothing:"Nothing sent in this period.",
       tmSessions:"Dotted photos", tmSee:"See", tmPhotoGone:"Photo removed to save space; its dots are kept.",
       tmSpecies:"Species", tmTotal:"Park total", tmSheetSector:"IWC sheet by sector", tmSheetSectorD:"One row per sector and species",
@@ -175,7 +218,8 @@ const TEAM = (() => {
         ["Possible double counts","Two people in the same sector logged the same species less than an hour apart. Look at the photos and untick the row that counts the same flock again. The sheets follow your choices."],
         ["Do notebook counts stay official?","Yes. In the first months, compare the tool's sheet with the notebook sheet, sector by sector."],
         ["What's new","At the top of Home and of the Team screen: what happened that concerns you. A returned photo opens for correction. The captain also sees how many photos wait for validation."],
-        ["Submit the sheet","The colonel chooses the census or the month, checks the list, picks Notebook or Dots for each sector, then downloads the sheet. Uploading on iwc.wetlands.org stays a human step."]]
+        ["Submit the sheet","The colonel chooses the census or the month, checks the list, picks Notebook or Dots for each sector, then downloads the sheet. Uploading on iwc.wetlands.org stays a human step."],
+        ["Usage","Administrators only. It shows how the app is used, where people get stuck, and what breaks. It never shows photo content or typed text."]]
     }
   };
   for (const k of ["fr", "en"]) { const { help_team, ...words } = L[k]; Object.assign(T[k], words); T[k].help = Object.assign({}, T[k].help, { team:help_team }); }
@@ -183,7 +227,7 @@ const TEAM = (() => {
   const RANKS = ["ranger","captain","colonel","admin"];
   const rank = r => RANKS.indexOf(r);
   let SECTORS = JSON.parse(ls("flock.sectors") || "[]");
-  const S = { okOnly:false, tab:null, from:new Date().toISOString().slice(0, 10), to:new Date().toISOString().slice(0, 10), sector:"", data:null, team:null, people:null, person:null };
+  const S = { okOnly:false, tab:null, from:new Date().toISOString().slice(0, 10), to:new Date().toISOString().slice(0, 10), sector:"", data:null, team:null, people:null, person:null, usagePerson:null, usageSort:{ k:"code", dir:1 }, usage:null };
   const me = () => window.__chainMe || (AUTH && AUTH.user);
   const base = () => (PREFS.upload || "").replace(/\/+$/, "");
   const roleName = r => t("tmRole_" + r);
@@ -287,7 +331,7 @@ const TEAM = (() => {
     AUTH.user = j.user; save(); AUTHSTEP.temp = ""; toast(t("tmChanged"));
     if (AUTHSTEP.step === "first") afterSignIn(); else closeSheets();
   }
-  function afterSignIn(){ closeSheets(); toast(t("tmWelcome", { c:AUTH.user.code })); loadSectors(); if (window.SECT) SECT.afterSignIn(); if (!VISIT.sector && AUTH.user.sector){ VISIT.sector = AUTH.user.sector; persist(); } paintAll(); sendQueue(); if (!PREFS.tourSeen) offerTour(); }
+  function afterSignIn(){ closeSheets(); toast(t("tmWelcome", { c:AUTH.user.code })); loadSectors(); if (window.SECT) SECT.afterSignIn(); if (!VISIT.sector && AUTH.user.sector){ VISIT.sector = AUTH.user.sector; persist(); } paintAll(); if (window.uDevice) window.uDevice(); sendQueue(); if (!PREFS.tourSeen) offerTour(); }
   async function signOut(){
     if (!confirmOut()) return;
     await api("POST", "/auth/logout"); AUTH = null; save(); paintAll(); if (SCREEN === "team") go("home");
@@ -366,10 +410,10 @@ const TEAM = (() => {
     const r = me().role;
     if (r === "ranger") return ["mine"];
     const out = ["review", "team", "results", "people"];
-    if (r === "admin") out.push("sectors", "log");
+    if (r === "admin") out.push("sectors", "log", "usage");
     return out;
   }
-  const TABNAME = { review:"tabReview", team:"tabTeam", results:"tabResults", people:"tabPeople", sectors:"tabSectors", log:"tabLog", mine:"tmMine" };
+  const TABNAME = { review:"tabReview", team:"tabTeam", results:"tabResults", people:"tabPeople", sectors:"tabSectors", log:"tabLog", usage:"tabUsage", mine:"tmMine" };
   function render(){
     const u = me(); if (!u){ go("home"); return; }
     const list = tabs(); if (!list.includes(S.tab)) S.tab = list[0];
@@ -380,9 +424,10 @@ const TEAM = (() => {
     $("#tmTabs").style.display = list.length > 1 ? "" : "none";
     $("#tmTabs").innerHTML = list.map(k => `<button data-tab="${k}" class="${k === S.tab ? "on" : ""}">${t(TABNAME[k])}</button>`).join("");
     $(".tm-filter").style.display = ["people", "sectors", "log"].includes(S.tab) ? "none" : "";
+    if (S.tab === "usage") $("#tmSecWrap").style.display = "none";
     load();
   }
-  $("#tmTabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (!b) return; S.tab = b.dataset.tab; S.person = null; render(); };
+  $("#tmTabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (!b) return; if (b.dataset.tab === "usage" && S.tab !== "usage"){ const to = new Date(), from = new Date(to.getTime() - 13 * 864e5); S.to = to.toISOString().slice(0, 10); S.from = from.toISOString().slice(0, 10); } S.tab = b.dataset.tab; S.person = null; S.usagePerson = null; render(); };
   $("#tmFrom").onchange = e => { S.from = e.target.value || S.from; if (S.to < S.from) S.to = S.from; render(); };
   $("#tmTo").onchange = e => { S.to = e.target.value || S.to; if (S.to < S.from) S.from = S.to; render(); };
   $("#tmSec").onchange = e => { S.sector = e.target.value; render(); };
@@ -403,6 +448,7 @@ const TEAM = (() => {
     if (S.tab === "people") return loadPeople();
     if (S.tab === "sectors") return loadSectorsTab();
     if (S.tab === "log") return loadLog();
+    if (S.tab === "usage") return loadUsage();
   }
   const when = s => s ? new Date(s).toLocaleString(LANG === "en" ? "en-GB" : "fr-FR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) : "";
   function sessionList(sessions, extra){
@@ -766,6 +812,108 @@ const TEAM = (() => {
       const j2 = await api("POST", "/sectors", { sectors:list }); if (!j2.ok){ $("#secErr").textContent = errText(j2); return; }
       SECTORS = j2.sectors.filter(s => s.active); ls("flock.sectors", JSON.stringify(SECTORS)); paintVisitSector(); toast(t("saved")); loadSectorsTab();
     };
+  }
+
+  /* usage (admin only): how the app is used, where people get stuck, what breaks */
+  const usTime = s => { s = Math.max(0, Math.round(+s || 0)); return s >= 90 ? t("usMin", { n:Math.round(s / 60) }) : t("usSec", { n:s }); };
+  const usStep = s => t("usStep_" + s) === "usStep_" + s ? s : t("usStep_" + s);
+  function usageFindings(j){
+    const out = [], fun = (j.funnel || []).slice().sort((a, b) => b.left - a.left);
+    if (fun[0] && fun[0].left) out.push(t("usFindLeft", { s:usStep(fun[0].step), n:fun[0].left }));
+    const help = (j.help || [])[0];
+    if (help) out.push(t("usFindHelp", { s:help.screen || "", q:help.q }));
+    for (const e of j.errors || []) if (e.people >= 2){ out.push(t("usFindErr", { m:e.msg, n:e.people })); break; }
+    for (const p of j.people || []) if (!p.tut && (p.started || p.saved || p.abandoned)) out.push(t("usFindTut", { c:p.code }));
+    for (const p of j.people || []){
+      const back = p.back || {}, top = Object.entries(back).sort((a, b) => b[1] - a[1])[0];
+      if (top && top[1] >= 2) out.push(t("usFindBack", { c:p.code, n:top[1], r:t("rvR_" + top[0]) || top[0] }));
+    }
+    if (j.cards && j.cards.old_version) out.push(t("usFindOld", { n:j.cards.old_version }));
+    return out.slice(0, 8);
+  }
+  function usageSortPeople(list){
+    const { k, dir } = S.usageSort || { k:"code", dir:1 };
+    return list.slice().sort((a, b) => {
+      const va = a[k], vb = b[k];
+      if (typeof va === "number" || typeof vb === "number") return dir * ((+va || 0) - (+vb || 0));
+      return dir * String(va || "").localeCompare(String(vb || ""));
+    });
+  }
+  async function loadUsage(){
+    if (S.usagePerson) return loadUsagePerson(S.usagePerson);
+    const j = await api("GET", "/usage/summary?from=" + encodeURIComponent(S.from) + "&to=" + encodeURIComponent(S.to));
+    if (!j.ok) return failed(j);
+    S.usage = j;
+    const c = j.cards || {};
+    const empty = !(j.people || []).length && !(j.help || []).length && !(j.errors || []).length;
+    if (empty){ body(`<p class="note tm-pad">${t("usEmpty")}</p>`); return; }
+    const finds = usageFindings(j);
+    const maxR = Math.max(1, ...((j.funnel || []).map(f => f.reached)));
+    const people = usageSortPeople(j.people || []);
+    const th = (k, lab) => `<th data-usort="${k}" class="${S.usageSort.k === k ? "on" : ""}">${lab}</th>`;
+    body(`<div class="tm-kpis us-kpis">
+        <div><b class="num">${fmt(c.active_today || 0)}</b><span>${t("usActiveToday")}</span></div>
+        <div><b class="num">${fmt(c.active_range || 0)}</b><span>${t("usActiveRange")}</span></div>
+        <div><b class="num">${fmt(c.saved || 0)}</b><span>${t("usSaved")}</span></div>
+        <div><b class="num">${fmt(c.abandoned || 0)}</b><span>${t("usAbandoned")}</span></div>
+        <div><b class="num">${fmt(c.errors || 0)}</b><span>${t("usErrN")}</span></div>
+        <div><b class="num">${fmt(c.old_version || 0)}</b><span>${t("usOld")}</span></div>
+      </div>
+      <div class="sec">${t("usStuck")}</div>
+      ${finds.length ? `<ul class="us-find" id="usFind">${finds.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="note tm-pad">${t("usEmptyFind")}</p>`}
+      <div class="sec">${t("usPeople")}</div>
+      <p class="note tm-pad">${t("usTap")}</p>
+      ${people.length ? `<div class="tm-table"><table><tr>${th("code", t("tmPerson"))}${th("last", t("usLast"))}${th("days", t("usDays"))}${th("saved", t("usSaved"))}${th("abandoned", t("usAbandoned"))}${th("errors", t("usErrN"))}${th("version", t("usVer"))}</tr>
+        ${people.map(p => `<tr data-uperson="${esc(p.code)}"><td><b class="mono">${esc(p.code)}</b>${p.name ? `<br><small>${esc(p.name)}</small>` : ""}</td><td>${when(p.last)}</td><td class="r num">${fmt(p.days)}</td><td class="r num">${fmt(p.saved)}</td><td class="r num">${fmt(p.abandoned)}${p.left_step ? `<br><small>${esc(usStep(p.left_step))}</small>` : ""}</td><td class="r num">${fmt(p.errors)}</td><td class="mono">${esc(p.version || "")}</td></tr>`).join("")}</table></div>` : `<p class="note tm-pad">${t("usEmptyPeople")}</p>`}
+      <div class="sec">${t("usFunnel")}</div>
+      <div class="us-funnel" id="usFunnel">${(j.funnel || []).map(f => `<div class="us-bar"><span>${esc(usStep(f.step))}</span><i style="width:${Math.round(100 * f.reached / maxR)}%"></i><b class="num">${fmt(f.reached)}</b><small>${t("usLeftN")} ${fmt(f.left)}${f.median_s != null ? ", " + t("usMedStep") + " " + usTime(f.median_s) : ""}</small></div>`).join("")}</div>
+      <div class="sec">${t("usErrors")}</div>
+      ${(j.errors || []).length ? `<div class="tm-table"><table>${j.errors.map(e => `<tr><td>${esc(e.msg)}</td><td class="r num">${fmt(e.n)}</td><td>${when(e.last)}</td><td class="mono">${esc(e.version || "")}</td><td>${esc(e.screen || "")}</td></tr>`).join("")}</table></div>` : `<p class="note tm-pad">${t("usEmptyErr")}</p>`}
+      <div class="sec">${t("usHelp")}</div>
+      ${(j.help || []).length ? `<div class="list" id="usHelp">${j.help.map(h => `<div class="dl"><span class="t"><b>${esc(h.q)}</b><span>${esc(h.screen)}</span></span><span class="x num">${fmt(h.n)}</span></div>`).join("")}</div>` : `<p class="note tm-pad">${t("usEmptyHelp")}</p>`}
+      <div class="sec">${t("usVersions")}</div>
+      ${(j.versions || []).length ? `<div class="list">${j.versions.map(v => `<div class="dl"><span class="t"><b class="mono">${esc(v.version)}</b><span>${esc((v.codes || []).join(", "))}</span></span><span class="x num">${fmt(v.n)}</span></div>`).join("")}</div>` : ""}
+      <div class="sec">${t("usDaily")}</div>
+      ${(j.daily || []).length ? `<div class="tm-table"><table>${j.daily.map(d => `<tr><td>${esc(dmy(d.day))}</td><td class="r num">${fmt(d.n)}</td></tr>`).join("")}</table></div>` : ""}`);
+    $("#tmBody").querySelectorAll("[data-usort]").forEach(h => h.onclick = () => { const k = h.dataset.usort; S.usageSort = { k, dir:S.usageSort.k === k ? -S.usageSort.dir : 1 }; loadUsage(); });
+    $("#tmBody").querySelectorAll("[data-uperson]").forEach(tr => tr.onclick = () => { S.usagePerson = tr.dataset.uperson; loadUsage(); });
+  }
+  async function loadUsagePerson(code){
+    const [sum, tl] = await Promise.all([
+      api("GET", "/usage/summary?from=" + encodeURIComponent(S.from) + "&to=" + encodeURIComponent(S.to)),
+      api("GET", "/usage/person?code=" + encodeURIComponent(code) + "&from=" + encodeURIComponent(S.from) + "&to=" + encodeURIComponent(S.to))
+    ]);
+    if (!tl.ok) return failed(tl);
+    const p = ((sum.ok && sum.people) || []).find(x => x.code === code) || { code };
+    const back = Object.entries(p.back || {}).map(([r, n]) => `${t("rvR_" + r) || r} : ${n}`).join(", ");
+    body(`<button class="btn text" id="usBack">${t("usBack")}</button>
+      <h2 class="tm-pad"><span class="mono">${esc(code)}</span>${tl.name ? " " + esc(tl.name) : ""}</h2>
+      <div class="tm-kpis us-kpis">
+        <div><b class="num">${fmt(p.saved || 0)}</b><span>${t("usSaved")}</span></div>
+        <div><b class="num">${fmt(p.abandoned || 0)}</b><span>${t("usAbandoned")}</span></div>
+        <div><b class="num">${fmt(p.errors || 0)}</b><span>${t("usErrN")}</span></div>
+      </div>
+      <div class="tm-table"><table>
+        <tr><td>${t("usLast")}</td><td>${when(p.last)}</td></tr>
+        <tr><td>${t("usDays")}</td><td class="num">${fmt(p.days || 0)}</td></tr>
+        <tr><td>${t("usTime")}</td><td>${usTime(p.screen_s)}</td></tr>
+        <tr><td>${t("usStart")}</td><td class="num">${fmt(p.started || 0)}</td></tr>
+        <tr><td>${t("usLeft")}</td><td>${p.left_step ? esc(usStep(p.left_step)) : ""}</td></tr>
+        <tr><td>${t("usMed")}</td><td>${p.median_photo_s != null ? usTime(p.median_photo_s) : ""}</td></tr>
+        <tr><td>${t("usMed100")}</td><td>${p.median_100 != null ? usTime(p.median_100) : ""}</td></tr>
+        <tr><td>${t("usUndo")}</td><td>${p.undo_rate != null ? Math.round(100 * p.undo_rate) + " %" : ""}</td></tr>
+        <tr><td>${t("usLoupe")}</td><td class="num">${fmt(p.loupe || 0)}</td></tr>
+        <tr><td>${t("usAuto")}</td><td class="num">${fmt(p.auto || 0)}</td></tr>
+        <tr><td>${t("usConfirm")}</td><td>${p.confirm_rate != null ? Math.round(100 * p.confirm_rate) + " %" : ""}</td></tr>
+        <tr><td>${t("usHelpN")}</td><td class="num">${fmt(p.help || 0)}</td></tr>
+        <tr><td>${t("usFail")}</td><td class="num">${fmt(p.send_fail || 0)}</td></tr>
+        <tr><td>${t("usVer")}</td><td class="mono">${esc(p.version || "")}</td></tr>
+        <tr><td>${t("usTut")}</td><td>${p.tut ? t("usTutYes") : t("usTutNo")}</td></tr>
+        <tr><td>${t("usReturned")}</td><td>${esc(back)}</td></tr>
+      </table></div>
+      <div class="sec">${t("usPeople")}</div>
+      ${(tl.events || []).length ? `<div class="tm-table"><table>${tl.events.map(e => `<tr><td>${when(e.at)}</td><td>${esc(t("usKind_" + e.kind) === "usKind_" + e.kind ? e.kind : t("usKind_" + e.kind))}</td><td>${esc(e.screen || "")}</td><td><small>${esc(JSON.stringify(e.data || {}))}</small></td></tr>`).join("")}</table></div>` : `<p class="note tm-pad">${t("usEmpty")}</p>`}`);
+    $("#usBack").onclick = () => { S.usagePerson = null; loadUsage(); };
   }
 
   /* log (admin) */
@@ -1185,6 +1333,7 @@ const TEAM = (() => {
   }
   async function startTour(){
     const u = AUTH && AUTH.user; if (!u || u.must_change) return;
+    if (window.uLog) window.uLog("tour", "home", { start:1 }, true);
     snapshot();
     window.__tourDemo = true;
     const role = u.role;
@@ -1199,6 +1348,7 @@ const TEAM = (() => {
     ensureTourDom(); tourGo(0);
   }
   function startChain(ex){
+    if (window.uLog) window.uLog("chain", "home", { start:1 }, true);
     snapshot();
     CHAIN = { ex };
     window.__chainOn = true; window.__tourDemo = true;
@@ -1211,6 +1361,7 @@ const TEAM = (() => {
   function endTour(){
     const chain = !!(TOUR && TOUR.chain) || !!CHAIN;
     TOUR = null; DEMO = null; CHAIN = null; window.__tourDemo = false; window.__chainOn = false; window.__chainMe = null;
+    if (window.uLog) window.uLog(chain ? "chain" : "tour", "home", chain ? { done:1 } : { done:1 }, true);
     const root = $("#tourRoot"); if (root) root.hidden = true;
     const off = $("#tourOffer"); if (off) off.remove();
     const rec = $("#chainRec"); if (rec) rec.remove();

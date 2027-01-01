@@ -149,6 +149,19 @@ CREATE TABLE IF NOT EXISTS submissions ( -- a sheet handed to Wetlands (or DPN, 
 );
 CREATE INDEX IF NOT EXISTS submissions_at ON submissions(at);
 
+CREATE TABLE IF NOT EXISTS usage (       -- how the app is used: screens, steps, errors. Never photo content or typed text.
+  id      TEXT PRIMARY KEY,
+  code    TEXT NOT NULL,
+  sector  TEXT NOT NULL DEFAULT '',
+  at      TEXT NOT NULL,
+  kind    TEXT NOT NULL,
+  screen  TEXT NOT NULL DEFAULT '',
+  data    TEXT NOT NULL DEFAULT '{}',
+  version TEXT NOT NULL DEFAULT '',
+  phone   TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS usage_code ON usage(code, at);
+
 -- The 7 counting sectors, as placeholders until the DPN shares their official names and IWC site codes.
 INSERT OR IGNORE INTO sectors (id, name, sort) VALUES
   ('S1','Secteur 1',1),('S2','Secteur 2',2),('S3','Secteur 3',3),('S4','Secteur 4',4),

@@ -160,3 +160,5 @@ Khar), compass words used on the boats, and IWC terms in French, as for species 
 - Transition panel (team.js): `phH`, `phD`, `phStep1` to `phStep3`.
 - Guide: the four new sections (lines of sight, birds in trees, shadows, the gradual move) and the rewritten
   "Tourner autour du groupe ?".
+
+- Automatic count (January 2027): auH, auP, auOnly, auRev, auRevH, auRevP, auEst, auEstD, auNone, auNeed, auAdded, rvAuto

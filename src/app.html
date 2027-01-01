@@ -314,6 +314,7 @@ const T = {
 fr:{
 appName:"Comptage Djoudj", heroKick:"Recensement des oiseaux d'eau", photoCredit:"Pélicans blancs, vue de drone", pickKick:"Pointer une photo", tipLang:"Langue : français, wolof, english", tipHelp:"Aide sur cet écran", tipBack:"Retour", tipClose:"Fermer", tipUndo:"Annuler le dernier geste (Z)", tipFit:"Voir toute la photo (F)", tipMore:"Plus d'outils : effacer, recommencer, autre photo", tipZoomIn:"Zoomer (+)", tipZoomOut:"Dézoomer (−)", vUndo:"Annuler", vFit:"Recadrer", vMore:"Outils", keysH:"Raccourcis clavier", keysL:"<kbd>Z</kbd> annuler <kbd>F</kbd> toute la photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>1</kbd> zoom 100 % <kbd>H</kbd> maintenir : sans les points <kbd>N</kbd> case suivante <kbd>Espace</kbd> + glisser : déplacer", legFound:"Oiseau pointé", legMissed:"Oiseau oublié", legExtra:"Point en trop", tutTruthNote:"Les cercles jaunes montrent les oiseaux sans point. Zoomez pour les voir.", hello:"Bonjour {n}", helloAnon:"Bonjour", change:"Modifier", today:"Aujourd'hui", chooseSite:"Choisir le site", dotsBy:"Points par {n}",
 tPhoto:"Pointer une photo", tPhotoD:"Une photo prise sur le terrain", tTally:"Reporter le carnet", tTallyD:"Un groupe noté sans photo", tList:"Mes relevés", tSend:"Envoyer", lTut:"Exemple guidé", lHelp:"Aide", lSettings:"Réglages",
+auH:"Comptage automatique", auP:"L'outil a appris sur vos {k} premiers oiseaux, puis a cherché seul sur toute la photo : il trouve {a} oiseaux. Vous en avez pointé {s}. Trouvés par les deux : {b}.", auOnly:"Il a trouvé {n} oiseau(x) que vous n'avez pas pointés, et peut-être des choses qui n'en sont pas. Vérifiez-les : cela donne aussi l'estimation des oiseaux que personne n'a vus.", auRev:"Vérifier les {n} cercles", auRevH:"Vérifiez les cercles roses", auRevP:"Cercles roses en pointillés : ce que l'outil a trouvé et pas vous. Si c'est un oiseau, touchez-le pour le pointer. Sinon, ne faites rien. Puis touchez J'ai fini.", auEst:"Estimation : {n} oiseaux (entre {lo} et {hi}). Vous avez ajouté {c} oiseau(x) trouvé(s) par l'outil.", auEstD:"L'estimation compte aussi les oiseaux que ni vous ni l'outil n'avez vus : vous et l'outil êtes deux observateurs du même groupe (méthode de Chapman). Elle part avec le relevé comme information ; le nombre officiel reste celui de vos points.", auNone:"Vous et l'outil avez trouvé les mêmes oiseaux.", auNeed:"Pointez d'abord 5 oiseaux de cette espèce, bien répartis : l'outil apprend sur eux, puis compte le reste.", auAdded:"{n} oiseau(x) ajouté(s) par l'outil. Vérifiez, corrigez, puis J'ai fini.", rvAuto:"comptage automatique {a}, estimation {e}",
 tutPickH:"Quel exemple ?", tutPickP:"Rien n'est enregistré. Choisissez selon le temps que vous avez.", tut1H:"Pélicans", tut1D:"Environ 2 minutes. Une seule espèce, photo de drone.", tut2H:"Plusieurs espèces", tut2D:"Environ 5 minutes. Photo de drone vue de dessus, trois espèces.", tutDone:"Déjà fait", tutAgain:"Refaire",
 listD:"{n} relevés aujourd'hui", listD0:"Rien pour l'instant", sendDok:"Tout est envoyé", sendDwait:"{n} en attente d'envoi", sendDoff:"Envoi par fichier",
 pickH:"Choisissez une photo du groupe", pickP:"Ouvrez une photo prise dans le bateau ou à pied. Une photo par groupe d'oiseaux.", pickBtn:"Ouvrir une photo",
@@ -363,6 +364,7 @@ send:[["Où partent les données ?","Au projet de suivi (Wetlands International 
 en:{
 appName:"Djoudj Count", heroKick:"Waterbird census", photoCredit:"White pelicans, drone view", pickKick:"Dot a photo", tipLang:"Language: français, wolof, english", tipHelp:"Help for this screen", tipBack:"Back", tipClose:"Close", tipUndo:"Undo the last action (Z)", tipFit:"See the whole photo (F)", tipMore:"More tools: clear, restart, another photo", tipZoomIn:"Zoom in (+)", tipZoomOut:"Zoom out (−)", vUndo:"Undo", vFit:"Fit", vMore:"Tools", keysH:"Keyboard shortcuts", keysL:"<kbd>Z</kbd> undo <kbd>F</kbd> whole photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>1</kbd> 100% zoom <kbd>H</kbd> hold: no dots <kbd>N</kbd> next cell <kbd>Space</kbd> + drag: pan", legFound:"Bird dotted", legMissed:"Bird missed", legExtra:"Extra dot", tutTruthNote:"Yellow rings show birds with no dot. Zoom in to see them.", hello:"Hello {n}", helloAnon:"Hello", change:"Change", today:"Today", chooseSite:"Choose the site", dotsBy:"Dots by {n}",
 tPhoto:"Dot a photo", tPhotoD:"A photo taken in the field", tTally:"From the notebook", tTallyD:"A flock noted with no photo", tList:"My records", tSend:"Send", lTut:"Guided example", lHelp:"Help", lSettings:"Settings",
+auH:"Automatic count", auP:"The tool learned from your first {k} birds, then searched the whole photo on its own: it finds {a} birds. You dotted {s}. Found by both: {b}.", auOnly:"It found {n} bird(s) you did not dot, and perhaps things that are not birds. Check them: this also gives the estimate of the birds nobody saw.", auRev:"Check the {n} rings", auRevH:"Check the pink rings", auRevP:"Dashed pink rings: what the tool found and you did not. If it is a bird, tap it to dot it. If not, do nothing. Then tap I'm done.", auEst:"Estimate: {n} birds (between {lo} and {hi}). You added {c} bird(s) the tool found.", auEstD:"The estimate also counts the birds neither you nor the tool saw: you and the tool are two observers of the same group (Chapman's method). It travels with the record as information; the official number stays the count of your dots.", auNone:"You and the tool found the same birds.", auNeed:"First dot 5 birds of this species, spread out: the tool learns from them, then counts the rest.", auAdded:"{n} bird(s) added by the tool. Check, correct, then I'm done.", rvAuto:"automatic count {a}, estimate {e}",
 tutPickH:"Which example?", tutPickP:"Nothing is saved. Choose by the time you have.", tut1H:"Pelicans", tut1D:"About 2 minutes. One species, a drone photo.", tut2H:"Several species", tut2D:"About 5 minutes. A drone photo looking straight down, three species.", tutDone:"Already done", tutAgain:"Do it again",
 listD:"{n} records today", listD0:"Nothing yet", sendDok:"Everything sent", sendDwait:"{n} waiting to be sent", sendDoff:"Send by file",
 pickH:"Choose a photo of the flock", pickP:"Open a photo taken from the boat or on foot. One photo per flock.", pickBtn:"Open a photo",
@@ -725,6 +727,7 @@ function paint(){
   if (V.tutRings && F.tut){ ctx.save(); ctx.lineWidth = 3 * px; ctx.strokeStyle = "#f5b400"; for (const [x, y] of V.tutRings.miss){ ctx.beginPath(); ctx.arc(x, y, V.tutRings.r, 0, 6.2832); ctx.stroke(); }
     ctx.strokeStyle = "#fff"; ctx.setLineDash([5 * px, 4 * px]); for (const [x, y] of V.tutRings.extra){ ctx.beginPath(); ctx.arc(x, y, rad * 2.2, 0, 6.2832); ctx.stroke(); } ctx.restore(); }
   drawTutWrong();
+  if (V.autoRings && F.autoReview && F.step === "dot"){ ctx.save(); ctx.lineWidth = 2.5 * px; ctx.strokeStyle = "#ff4fa0"; ctx.setLineDash([5 * px, 4 * px]); const ar = Math.max(F.auto ? F.auto.R * 1.05 : rad * 2.2, 8 * px); for (const [x, y] of V.autoRings){ ctx.beginPath(); ctx.arc(x, y, ar, 0, 6.2832); ctx.stroke(); } ctx.restore(); }
   if (V.cells) paintCells(ctx, px);
   if (!V.peek) for (const p of V.pts) drawDot(ctx, p[0], p[1], rad, p[2], px);
 }
@@ -1122,28 +1125,64 @@ async function loadImage(src, truth, srcHash, orig){
   Object.assign(V, { img:c, W, H, data:x.getImageData(0, 0, W, H).data, pts:[], labels:[], cache:null, zone:null, sample:null, birdArea:0, sizeBox:null, sizeBox2:null, sugg:null, undo:[], truth:truth || 0, photoId:uid(), t0:Date.now(), userZoom:false, srcHash:srcHash || null, origW:img.naturalWidth, origH:img.naturalHeight, tutRings:null, species:[ACTIVE], masks:[], editId:null, photo:null, cells:null, peek:false, series:null, view:null, seriesView:null });
   hrReset(orig, img.naturalWidth, img.naturalHeight); cellBar();
   $("#photoEmpty").style.display = "none"; $("#photoWork").style.display = "flex";
-  Object.assign(F, { many:false, promise:false, savedN:0, eyes:{} });
+  Object.assign(F, { many:false, promise:false, savedN:0, eyes:{}, auto:null, autoReview:null }); V.autoRings = null;
   requestAnimationFrame(() => { sizeCanvas(); fit(); });
   setStep("species");
 }
 function closePhoto(){ hrReset(); $("#maskBar").hidden = true; V.cells = null; cellBar(); V.img = null; V.species = []; $("#photoWork").style.display = "none"; $("#photoEmpty").style.display = "flex"; F.tut = null; $("#photoTitle").textContent = t("tPhoto"); renderSpBar(); }
 /* assist mode only (after the learning period): the tool places dots first */
-function autoCount(){
+function autoCount(loud){
   if (PREFS.lab || F.tut) return;
+  const mine = V.pts.filter(p => p[2] === ACTIVE && (!V.zone || inRect(p, V.zone)));
+  if (mine.length < 5){ if (loud) toast(t("auNeed")); return; }
   $("#busy").classList.add("on");
   setTimeout(() => {
-    const labs = V.labels.filter(l => l.c === ACTIVE && (!V.zone || inRect([l.x, l.y], V.zone)));
-    let pts;
-    if (labs.some(l => l.pos)){
-      const key = `${V.birdArea}|${JSON.stringify(V.zone)}`;
-      if (!V.cache || V.cache.key !== key) V.cache = { key, C:candidates(V.data, V.W, V.H, { sens:72, zone:V.zone, birdArea:V.birdArea }) };
-      pts = learnCount(V.data, V.W, V.H, labs, { cands:V.cache.C, birdArea:V.birdArea }).pts;
-      const R = Math.sqrt((V.birdArea || V.cache.C.typ) / Math.PI);
-      for (const l of labs) if (l.pos && !pts.some(q => (q[0] - l.x) ** 2 + (q[1] - l.y) ** 2 < R * R * 0.5)) pts.push([l.x, l.y]);
-    } else pts = detect(V.data, V.W, V.H, { sens:+$("#sens").value, polarity:PREF.pol, zone:V.zone, birdArea:V.birdArea }).pts;
-    V.pts = V.pts.filter(p => p[2] !== ACTIVE || (V.zone && !inRect(p, V.zone))).concat(pts.map(p => [p[0], p[1], ACTIVE]));
-    $("#busy").classList.remove("on"); refreshCount(); draw();
+    const R = autoR(), r = autoBirds(V.data, V.W, V.H, { R, seeds:mine.slice(0, 8), known:V.pts });
+    const ok = r.pts.filter(q => (!V.zone || inRect(q, V.zone)) && !(V.masks || []).some(m => inRect(q, m)) && (!V.sample || inGrid(q, V.sample)) && !V.pts.some(p => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < R * R));
+    pushUndo(); for (const q of ok) V.pts.push([q[0], q[1], ACTIVE, "a"]);
+    $("#busy").classList.remove("on"); refreshCount(); draw(); toast(t("auAdded", { n:ok.length }));
   }, 30);
+}
+/* the bird's radius for the automatic count: the size box if drawn, else half the usual gap between the person's dots */
+function autoR(){
+  if (V.birdArea) return Math.sqrt(V.birdArea / Math.PI);
+  const P = V.pts, d = [];
+  if (P.length < 6) return 8;                                           // too few dots to read a spacing: a mid-size bird
+  for (let i = 0; i < P.length && i < 200; i++){ let m = Infinity; for (let j = 0; j < P.length; j++) if (i !== j){ const q = (P[i][0] - P[j][0]) ** 2 + (P[i][1] - P[j][1]) ** 2; if (q < m) m = q; } if (m < Infinity) d.push(Math.sqrt(m)); }
+  d.sort((a, b) => a - b); return Math.max(3, Math.min(60, d.length ? d[d.length >> 1] * 0.5 : 6));
+}
+/* after "I'm done", in every mode: the tool counts on its own, learning only from the first birds dotted,
+   so its number is independent of the rest of the person's work; shown only now, never while dotting */
+function runAuto(){
+  if (F.tut || V.sample || !V.img) { F.auto = null; return; }
+  const chap = window.EST && EST.chapman;
+  if (F.autoReview && F.auto){
+    const pre = F.autoReview.pre, R = F.auto.R * 1.2;
+    const added = V.pts.filter(p => !pre.some(q => q[0] === p[0] && q[1] === p[1]));
+    const confirmed = F.auto.cmp.onlyAuto.filter(a => added.some(p => (p[0] - a[0]) ** 2 + (p[1] - a[1]) ** 2 < R * R));
+    F.auto.cmp = autoCompare(F.auto.person0, F.auto.pts, F.auto.seeds, F.auto.R, chap, { confirmed }); F.auto.added = confirmed.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]);
+    F.autoReview = null; V.autoRings = null; return;
+  }
+  if (F.auto && F.auto.photoId === V.photoId) return;          // counted once per photo, on the first "I'm done"
+  const person = V.pts.filter(p => !(V.masks || []).some(m => inRect(p, m)) && (!V.zone || inRect(p, V.zone)));
+  if (person.length < 4){ F.auto = null; return; }
+  const R = autoR(), seeds = person.slice(0, Math.min(8, Math.max(2, Math.floor(person.length / 3))));
+  const r = autoBirds(V.data, V.W, V.H, { R, seeds, known:person });
+  const pts = r.pts.filter(q => (!V.zone || inRect(q, V.zone)) && !(V.masks || []).some(m => inRect(q, m)));
+  const cmp = autoCompare(person, pts, seeds, R, chap);
+  F.auto = { photoId:V.photoId, R, seeds, pts, person0:person.map(p => p.slice()), cmp };
+  if (!cmp.onlyAuto.length) F.auto.cmp = autoCompare(person, pts, seeds, R, chap, { confirmed:[] });
+}
+function autoSummary(){
+  const a = F.auto; if (!a) return null; const c = a.cmp;
+  return { v:1, R:Math.round(a.R * 10) / 10, seeds:c.seeds, found:c.auto, self0:c.self, both:c.both, onlyAuto:c.onlyAuto.length, reviewed:c.reviewed, confirmed:c.confirmed, est:c.est, lo:c.lo, hi:c.hi, added:a.added || [] };
+}
+function autoBlock(){
+  const a = F.auto; if (!a) return ""; const c = a.cmp;
+  let s = `<div class="autobox" id="autoBox"><div class="auhead"><b>${t("auH")}</b><span class="num">${fmt(c.auto)}</span></div><p>${t("auP", { k:c.seeds, a:fmt(c.auto), s:fmt(c.self), b:fmt(c.both) })}</p>`;
+  if (c.reviewed) s += `${c.onlyAuto.length ? "" : `<p>${t("auNone")}</p>`}${c.est != null ? `<p class="auest">${t("auEst", { n:fmt(c.est), lo:fmt(c.lo), hi:fmt(c.hi), c:c.confirmed })}</p><p class="note">${t("auEstD")}</p>` : ""}`;
+  else s += `<p>${t("auOnly", { n:c.onlyAuto.length })}</p><button class="btn line sm" id="stAuRev">${t("auRev", { n:c.onlyAuto.length })}</button>`;
+  return s + `</div>`;
 }
 const PREF = { pol:"auto" };
 /* when dotting starts, zoom so one bird is about a fingertip wide (28 px), centred on the boxed bird or the outline */
@@ -1161,7 +1200,7 @@ function setStep(s){ const mb = $("#maskBar"); if (mb) mb.hidden = true;
   F.step = s;
   $("#viewer").style.minHeight = s === "check" ? "150px" : "";
   V.mode = s === "size" ? "size" : s === "zone" ? "zone" : s === "dot" ? "edit" : "view";
-  if (s === "dot" && !V.pts.some(p => p[2] === ACTIVE)) autoCount();
+  if (s === "dot" && !PREFS.lab && V.pts.filter(p => p[2] === ACTIVE).length >= 5 && !V.pts.some(p => p[2] === ACTIVE && p[3] === "a")) autoCount();
   if (s === "dot") zoomToBirds();
   refreshCount(); renderStep(); renderSpBar(); draw();
 }
@@ -1192,12 +1231,12 @@ function renderStep(){
     card.innerHTML = `${k}<h3>${t("s4H")}</h3><p>${t("s4P")}</p>`;
   } else if (F.step === "dot"){
     const tut = F.tut ? tutCard() : null;
-    const h = tut ? tut.h : t(V.sample ? "s5Hsq" : "s5H"), p = tut ? tut.p : t(PREFS.lab ? "s5P" : "s5Pa");
+    const rev = !tut && F.autoReview, h = tut ? tut.h : rev ? t("auRevH") : t(V.sample ? "s5Hsq" : "s5H"), p = tut ? tut.p : rev ? t("auRevP") : t(PREFS.lab ? "s5P" : "s5Pa");
     const sugOpen = V.sugg && V.sugg.length;     // with suggestions open, the card is about them: the instructions step aside
     const tut2 = F.tut && F.tut.n === 2;
     card.innerHTML = `${tut ? `<div class="k">${t("tutBadge")}</div>` : k}<h3>${h}</h3>${sugOpen ? sortCard() : `<p>${p}</p>`}<div class="dotsbar">${!PREFS.lab && !F.tut ? `<button class="btn line sm" id="stRe" style="flex:0 0 auto;width:auto">${t("recount")}</button>` : ""}${photoSpecies().length > 1 && (!F.tut || tut2) && !sugOpen && (!tut2 || F.tut.stage === "sort" || F.tut.stage === "name") ? `<button class="btn line sm" id="stSort" style="flex:0 0 auto;width:auto">${t("spSort")}</button>` : ""}<button class="btn ${sugOpen ? "line" : "primary"}" id="stDone" ${(tut && !tut.canFinish) || (!anyDots() && !V.sample) ? "disabled" : ""}>${t("finished")}</button></div><div class="keys"><b>${t("keysH")}</b><br>${t("keysL")}</div>`;
-    if ($("#stRe")) $("#stRe").onclick = () => { pushUndo(); V.pts = V.pts.filter(p => p[2] !== ACTIVE); autoCount(); };
-    $("#stDone").onclick = () => { if (tut2 && F.tut.stage !== "sort"){ tut2Advance(); return; } V.sugg = null; F.tut ? tutFinish() : setStep("check"); };
+    if ($("#stRe")) $("#stRe").onclick = () => { V.pts = V.pts.filter(p => !(p[2] === ACTIVE && p[3] === "a")); autoCount(true); };
+    $("#stDone").onclick = () => { if (tut2 && F.tut.stage !== "sort"){ tut2Advance(); return; } V.sugg = null; if (F.tut){ tutFinish(); return; } $("#busy").classList.add("on"); setTimeout(() => { try { runAuto(); } catch(e){ F.auto = null; } $("#busy").classList.remove("on"); setStep("check"); }, 30); };
     if ($("#stSort")) $("#stSort").onclick = () => { if (tut2) F.tut.stage = "sort"; sortSpecies(); };
     if ($("#stAccept")) $("#stAccept").onclick = acceptSure;
     if ($("#stHideSug")) $("#stHideSug").onclick = () => { V.sugg = null; draw(); renderStep(); };
@@ -1209,7 +1248,7 @@ function renderStep(){
       const other = V.view ? viewTotal(V.view.grp, code) : null;
       return `<div class="ckrow"><span class="ckname"><span class="mk" style="background:${col};color:${inkOn(col)}">${spMark(code)}</span><span>${esc(spName(code))}</span></span><b class="num">${fmt(e ? e.est : dots)}</b><input type="number" inputmode="numeric" min="0" class="eyeIn" data-sp="${esc(code)}" value="${v}" aria-label="${esc(t("eyeL"))} ${esc(spName(code))}">${e ? `<small class="ckest">${t("estOf", { n:e.n, p:e.pct })}${e.lo != null ? `. ${t("estRange", { a:fmt(e.lo), b:fmt(e.hi) })}` : ""}</small>` : ""}${other != null ? `<small class="ckest">${viewNote(other, e ? e.est : dots)}</small>` : ""}</div>`;
     }).join("");
-    card.innerHTML = `${k}<h3>${t("s6H")}</h3>
+    card.innerHTML = `${k}<h3>${t("s6H")}</h3>${autoBlock()}
       <div class="ckhead"><span></span><span>${t("ckTotal")}</span><span>${t("ckEye")}</span></div>
       <div class="cklist">${rows}</div>
       <p class="ckhelp">${t("eyeD")}</p>${V.masks && V.masks.length ? `<p class="ckhelp ckmask">${t("maskNote")}</p>` : ""}
@@ -1220,6 +1259,7 @@ function renderStep(){
     card.querySelectorAll("#stWhere [data-v]").forEach(b => b.onclick = () => { F.where = b.dataset.v; const keep = F.eyes; renderStep(); F.eyes = keep; });
     card.querySelectorAll(".eyeIn").forEach(i => i.oninput = () => { F.eyes = F.eyes || {}; const n = parseInt(i.value, 10); F.eyes[i.dataset.sp] = n >= 0 ? n : null; });
     $("#stBack").onclick = () => setStep("dot"); $("#stSave").onclick = savePhoto;
+    if ($("#stAuRev")) $("#stAuRev").onclick = () => { F.autoReview = { pre:V.pts.map(p => p.slice()) }; V.autoRings = F.auto.cmp.onlyAuto.map(q => [q[0], q[1]]); V.userZoom = false; setStep("dot"); fit(); };
   } else if (F.step === "saved"){
     card.innerHTML = `<h3>${t("s7H")}</h3><p>${t("s7P", { list:esc(F.savedList || "") })}</p>${V.series ? `<p class="note">${t("serSaved", { i:V.series.idx })}</p>` : ""}<div class="acts"><label class="btn primary" for="fileIn" id="stNewPh">${t("newPhoto")}</label><button class="btn line" id="stSeries">${t("serNext")}</button><button class="btn line" id="stView2">${t("view2")}</button><button class="btn text" id="stHome">${t("home")}</button></div><p class="note">${t("view2D")}</p>`;
     $("#stHome").onclick = () => { closePhoto(); go("home"); };
@@ -1297,7 +1337,7 @@ async function savePhoto(){
     pts:V.pts.filter(p => codes.includes(p[2])).map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, p[2]]), labels:V.labels,
     sp_from:V.pts.some(p => p[3] === "s") ? V.pts.filter(p => codes.includes(p[2])).map(p => p[3] === "s" ? "s" : "h") : null, sizeBox2:V.sizeBox2 || null,
     eye:eye >= 0 ? eye : null, eyes, masks:(V.masks || []).slice(), zone:V.zone, sample:V.sample, at:new Date().toISOString(), site:VISIT.site, date:VISIT.date, mode:PREFS.lab ? "label" : "assist", labeller:PREFS.name,
-    complete:PREFS.lab ? completeRegion() : null, srcHash:V.srcHash, origW:V.origW, origH:V.origH, secs:Math.round((Date.now() - V.t0) / 1000), birdArea:V.birdArea || 0, photo:V.photo || null, series:V.series || null, view:V.view || null, where:F.where || "water",
+    complete:PREFS.lab ? completeRegion() : null, srcHash:V.srcHash, origW:V.origW, origH:V.origH, secs:Math.round((Date.now() - V.t0) / 1000), birdArea:V.birdArea || 0, photo:V.photo || null, series:V.series || null, view:V.view || null, auto:autoSummary(), where:F.where || "water",
     range90:V.sample ? Object.fromEntries(codes.map(c => { const e = estimateOf(c); return [c, e && e.lo != null ? [e.lo, e.hi] : null]; })) : null,
     orig:HR.src && HR.src.size <= 30e6 && Math.max(HR.ow, HR.oh) > Math.max(V.W, V.H) * 1.15 ? HR.src : (V.editOrig || null), cells:V.cells ? { cols:V.cells.cols, rows:V.cells.rows, done:V.cells.done } : null });
   if (!QUEUE.includes(sid)) QUEUE.push(sid);
@@ -1918,7 +1958,7 @@ applyLang(); renderHome(); paintSp(); setTally(0); fetchStatus().then(() => { if
 if (!PREFS.onboarded) showIntro();
 sendQueue();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-window.__app = { TUT, TUT2, V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, go, setStep, tapAt, loadImage, startTutorial, startTutorial2, openTutChooser, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, estimateOf, makeDemo, buildXlsx, countRows, addRecord, completeRegion, photoSpecies, spColor, spMark, addPhotoSpecies, speciesCount, PALETTE, undo, DB, closePhoto, reopenPhoto, readExif, photoContext, sunPosition, suggestSpecies, sortSpecies, acceptSure, birdRAt, startNextInSeries, seriesShift, grayAt, placeSeriesOverlap, HR, enhAuto, makeCells, goCell, nextCell, zoom100, hrLoad };
+window.__app = { runAuto, autoBlock, autoR, autoCount, get AUTO(){ return F.auto; }, TUT, TUT2, V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, go, setStep, tapAt, loadImage, startTutorial, startTutorial2, openTutChooser, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, estimateOf, makeDemo, buildXlsx, countRows, addRecord, completeRegion, photoSpecies, spColor, spMark, addPhotoSpecies, speciesCount, PALETTE, undo, DB, closePhoto, reopenPhoto, readExif, photoContext, sunPosition, suggestSpecies, sortSpecies, acceptSure, birdRAt, startNextInSeries, seriesShift, grayAt, placeSeriesOverlap, HR, enhAuto, makeCells, goCell, nextCell, zoom100, hrLoad };
 </script>
 </body>
 </html>

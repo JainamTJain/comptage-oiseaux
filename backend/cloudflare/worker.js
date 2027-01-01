@@ -562,7 +562,7 @@ async function dots(me, url, env) {
   const m = JSON.parse(r.meta || "{}");
   return out({ ok: true, id: r.id, code: r.code, sector: r.sector, day: r.day, species: JSON.parse(r.species), counts: JSON.parse(r.counts),
     dots: JSON.parse(r.dots), complete: JSON.parse(r.complete || "null"), w: m.w, h: m.h, colors: m.colors || null, eye: r.eye, total: r.total, secs: r.secs,
-    review: r.review || "", review_by: r.review_by || "", review_at: r.review_at || "", review_reason: r.review_reason || "", review_note: r.review_note || "", photo: m.photo || null });
+    review: r.review || "", review_by: r.review_by || "", review_at: r.review_at || "", review_reason: r.review_reason || "", review_note: r.review_note || "", photo: m.photo || null, auto: m.auto || null });
 }
 async function img(me, url, env) {
   const r = await sessionInScope(me, url.searchParams.get("id"), env);

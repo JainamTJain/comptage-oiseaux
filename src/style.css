@@ -770,3 +770,11 @@ ul.chk li.good{border-color:#b9dcc8;background:var(--ok-soft);color:#0e5f3a}
 .maskbar[hidden]{display:none}
 .maskbar span{flex:1}
 .maskbar button{flex:none;min-height:40px;padding:0 14px;border-radius:9px;background:#fff;color:var(--ink);font:700 15px/1 var(--ui)}
+/* automatic count on the check step */
+.autobox{ background:#fdf0f6; border:1px solid #f4c4da; border-radius:12px; padding:10px 12px; margin:8px 0 10px; }
+.autobox .auhead{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.autobox .auhead b{ font-size:14px; color:var(--ink); }
+.autobox .auhead .num{ font-size:22px; font-weight:700; color:#b0245f; }
+.autobox p{ margin:6px 0 0; font-size:13.5px; line-height:1.45; }
+.autobox .auest{ font-weight:700; color:var(--ink); }
+.autobox .btn{ margin-top:8px; }

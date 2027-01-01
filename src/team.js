@@ -630,7 +630,7 @@ const TEAM = (() => {
     const judge = ctx === "review" && canJudge(ses);
     const geoFacts = window.SECT ? SECT.facts(ses) : [];
     $("#viewBody").innerHTML = `<div class="tm-legend">${d.species.map(c => `<span><i class="tm-sw" style="background:${col(c)}"></i>${esc(spLabel(c))} <b class="num">${fmt(d.counts[c] || 0)}</b></span>`).join("")}</div>
-      <p class="note rv-facts">${[recs.length ? t("rvCarnet", { a:fmt(recs.reduce((a, r) => a + r.eye, 0)), b:fmt(recs.reduce((a, r) => a + r.count, 0)) }) : "", d.secs ? t("rvSecs", { m:fmt(Math.max(1, Math.round(d.secs / 60))) }) : "", ...photoFacts(d.photo), ...geoFacts].filter(Boolean).join(", ")}</p>
+      <p class="note rv-facts">${[recs.length ? t("rvCarnet", { a:fmt(recs.reduce((a, r) => a + r.eye, 0)), b:fmt(recs.reduce((a, r) => a + r.count, 0)) }) : "", d.secs ? t("rvSecs", { m:fmt(Math.max(1, Math.round(d.secs / 60))) }) : "", ...photoFacts(d.photo), d.auto && d.auto.found ? t("rvAuto", { a:fmt(d.auto.found), e:d.auto.est != null ? `${fmt(d.auto.est)} [${fmt(d.auto.lo)}, ${fmt(d.auto.hi)}]` : "?" }) : "", ...geoFacts].filter(Boolean).join(", ")}</p>
       ${gone ? `<p class="note">${t("tmPhotoGone")}</p>` : ""}<canvas id="viewCv" class="tm-view"></canvas><div class="rv-map" id="rvMap"></div>
       <div id="rvPanel"></div>`;
     const panel = () => {

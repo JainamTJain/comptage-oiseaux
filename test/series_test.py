@@ -40,14 +40,19 @@ P1, P2, P2bad, P2blank = [os.path.join(tmp, n) for n in ('p1.jpg', 'p2.jpg', 'p2
 shot(P1, 0, h1); shot(P2, OFF, h2); shot(P2bad, OFF, h1 + 5); shot(P2blank, 0, h2, blank=True)
 OTHER = {o: os.path.join(tmp, f'p2_{o}.jpg') for o in (640, 1280)}      # 60% and 20% shared
 for o, path in OTHER.items(): shot(path, o, h1 + o / FW * HFOV)
+# turning left: photo 1 is the right part of the panorama, photo 2 sits 1067 px to its left; no compass on photo 2
+P1R, P2L = os.path.join(tmp, 'p1r.jpg'), os.path.join(tmp, 'p2l.jpg')
+def shot_nocompass(path, x0):
+    im = pano.crop((x0, 0, x0 + FW, PH)); ex = Image.Exif(); e = ex.get_ifd(0x8769); e[0x9003] = '2027:01:15 09:30:00'; e[0x9011] = '+00:00'; im.save(path, 'JPEG', quality=92, exif=ex.tobytes())
+shot_nocompass(P1R, PW - FW); shot_nocompass(P2L, PW - FW - OFF)
 
-async def run_case(br, second, label):
+async def run_case(br, second, label, first=None):
     pg = await br.new_page(viewport={'width': 412, 'height': 900})
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.goto('file://' + os.path.abspath(os.path.join(ROOT, 'dist/index.html')))
     await pg.evaluate("localStorage.setItem('flock.prefs', JSON.stringify({name:'Test', onboarded:true, lab:true})); localStorage.setItem('flock.visit', JSON.stringify({site:'Djoudj', date:'2027-01-15'}))")
     await pg.reload(); await pg.wait_for_timeout(500)
-    await pg.set_input_files('#fileIn', P1); await pg.wait_for_timeout(1200)
+    await pg.set_input_files('#fileIn', first or P1); await pg.wait_for_timeout(1200)
     await pg.click('#stNext'); await pg.wait_for_timeout(200); await pg.click('#stSkip'); await pg.wait_for_timeout(200); await pg.click('#stFew'); await pg.wait_for_timeout(300)
     await pg.evaluate(f"(()=>{{ const V=__app.V, k=V.W/{FW}; for (const [x,y] of {json.dumps([list(b) for b in birds if b[0] < FW])}) {{ V.pts.push([x*k,y*k,'PELON']); V.labels.push({{x:x*k,y:y*k,c:'PELON',pos:true,t:1}}); }} __app.setStep('dot'); }})()")
     await pg.click('#stDone'); await pg.wait_for_timeout(200); await pg.click('#stPromise'); await pg.click('#stSave'); await pg.wait_for_timeout(1200)
@@ -81,6 +86,9 @@ async def main():
             pg, s, masks, W, errs = await run_case(br, path, f'shared_{o}')
             f = s['overlap']['frac']; want = (FW - o) / FW
             check(f is not None and abs(f - want) < 0.04 and s['overlap']['agree'] is True, f'{round(want * 100)}% shared: found {f}')
+        pg, s, masks, W, errs = await run_case(br, P2L, 'turn_left', first=P1R)
+        o = s['overlap']
+        check(o['how'] == 'pixels' and abs(o['frac'] - (FW - OFF) / FW) < 0.04 and masks and masks[0]['x'] > 0, f"turning left, with no compass: the shared part is found from the pixels ({o['frac']}) and greyed on the right of photo 2")
         pg, s, masks, W, errs = await run_case(br, P2blank, 'blank')
         o = s['overlap']
         check(o['how'] in ('compass', '') , f"a photo with nothing to match falls back to the compass ({o['how']})")

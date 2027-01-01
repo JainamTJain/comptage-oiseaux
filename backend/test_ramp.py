@@ -1,3 +1,4 @@
+import json
 """Rehearsal of the whole back office on made-up data where the truth is known.
 Builds zips exactly like the app's export, then runs every ramp.py step and checks that it recovers
 what we planted: who misses most, how the eye leans, how good the model is."""
@@ -79,7 +80,11 @@ with open(f"{OUT}/predictions.csv", "w") as f:
     f.write("image,x,y\n")
     for src, M in preds:
         for im in ph[ph.photo_key == src].image: f.write("".join(f"{im},{x:.1f},{y:.1f}\n" for x, y in M))
+print("== evaluate on validation (fits the conformal intervals)"); run("evaluate", D, f"{OUT}/predictions.csv", "--split", "val")
 print("== evaluate   [planted model: finds 88% of birds, 4% extra dots, so bias about -8%]"); run("evaluate", D, f"{OUT}/predictions.csv")
+_rt = json.load(open(f"{D}/report_test.json"))
+assert "conformal90" in _rt, "conformal intervals missing from the test report"
+print("conformal 90 %: validation photos", _rt["conformal90"]["fit"]["n"], "q", _rt["conformal90"]["fit"]["q"])
 print("== reconcile   [planted eye: leans -5% at 100 birds, lower for bigger flocks]"); run("reconcile", D, "--pred", f"{OUT}/predictions.csv")
 print("== gate"); run("gate", D, "--report", f"{D}/report_test.json")
 print("== status (what the app shows)"); run("status", D, f"{OUT}/status.json", "--report", f"{D}/report_test.json")

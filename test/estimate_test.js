@@ -286,6 +286,21 @@ if (fs.existsSync(fixPath)) {
   check(false, "shared fixtures missing: test/fixtures/estimate.json");
 }
 
+// conformal prediction: same number as backend/estimate.py on a fixed case, and coverage on simulated errors
+{
+  const f = EST.conformalFit([10, 20, 30, 40], [12, 18, 33, 39], 0.2);
+  check(Math.abs(f.q - 0.16705408466316624) < 1e-12, "conformal q matches Python");
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(6.2832 * rnd());
+  let hit = 0, tot = 0;
+  for (let r = 0; r < 200; r++){
+    const draw = n => Array.from({ length:n }, () => { const y = 20 + Math.floor(rnd() * 2000); return [Math.max(0, Math.round(y * Math.exp(-0.08 + 0.2 * gauss()))), y]; });
+    const cal = draw(120), fit = EST.conformalFit(cal.map(x => x[0]), cal.map(x => x[1]), 0.1);
+    for (const [p, y] of draw(60)){ const iv = EST.conformalInterval(p, fit); if (iv.low <= y && y <= iv.high) hit++; tot++; }
+  }
+  cov.conformal90 = { rate: hit / tot, n: tot };
+  check(hit / tot >= 0.88 && hit / tot <= 0.93, "conformal 90 % covers about 90 % (" + (hit / tot).toFixed(3) + ")");
+}
+
 if (FAIL.length) {
   console.log(FAIL.length + " failed");
   process.exit(1);

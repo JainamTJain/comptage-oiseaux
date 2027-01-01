@@ -275,6 +275,38 @@ if os.path.exists(fix_path):
     check(p["dx"] == F["phase"]["dx"] and p["dy"] == F["phase"]["dy"], "fixture phaseShift")
     check(near(E.hfovFromExif(F["hfov"]["f35"]), F["hfov"]["hfov"], 1e-12), "fixture hfov")
 
+
+# ---- conformal prediction: marginal and per-group coverage on simulated detector errors ----
+def _conformal_sim():
+    import random, math
+    rnd = random.Random(2027)
+    def draw(n):
+        rows = []
+        for _ in range(n):
+            g = rnd.choice(["sparse", "dense"]); y = rnd.randint(20, 400) if g == "sparse" else rnd.randint(400, 5000)
+            sd = 0.08 if g == "sparse" else 0.25                      # dense flocks: the model is more often wrong
+            bias = -0.05 if g == "sparse" else -0.12
+            p = max(0, round(y * math.exp(rnd.gauss(bias, sd))))
+            rows.append((p, y, g))
+        return rows
+    hit = hitg = {"sparse": [0, 0], "dense": [0, 0]}
+    pooled_hit = 0; total = 0; widths = []
+    for rep in range(200):
+        cal, new = draw(120), draw(60)
+        f = E.conformalFit([r[0] for r in cal], [r[1] for r in cal], 0.1, [r[2] for r in cal])
+        for p, y, g in new:
+            iv = E.conformalInterval(p, f, g); ok = iv["low"] <= y <= iv["high"]
+            hitg[g][0] += ok; hitg[g][1] += 1; total += 1
+            ivp = E.conformalInterval(p, f); pooled_hit += ivp["low"] <= y <= ivp["high"]
+            widths.append((iv["high"] - iv["low"]) / max(1, p))
+    return hitg, pooled_hit / total, sorted(widths)[len(widths) // 2]
+_hg, _pool, _w = _conformal_sim()
+_cs, _cd = _hg["sparse"][0] / _hg["sparse"][1], _hg["dense"][0] / _hg["dense"][1]
+check(0.88 <= _pool <= 0.93, "conformal 90 %: pooled interval covers about 90 % of new photos " + f"{_pool:.3f}")
+check(_cs >= 0.88 and _cd >= 0.88, "conformal 90 %: Mondrian covers about 90 % in each density band " + f"sparse {_cs:.3f}, dense {_cd:.3f}")
+COV["conformal90_pooled"] = round(_pool, 4); COV["conformal90_sparse"] = round(_cs, 4); COV["conformal90_dense"] = round(_cd, 4)
+_f = E.conformalFit([10, 20, 30, 40], [12, 18, 33, 39], 0.2)
+check(abs(_f["q"] - 0.16705408466316624) < 1e-12, "conformal matches the JavaScript on a fixed case " + str(_f["q"]))
 print("COVERAGE", json.dumps(COV))
 if FAIL:
     print(len(FAIL), "failed")

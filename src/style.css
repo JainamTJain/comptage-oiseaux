@@ -516,3 +516,6 @@ details.more[open] summary::after{content:"\2212"}
 .ctxnote.warn{background:var(--flam-soft);color:#8f1d47}
 .serstrip{display:block;width:100%;height:auto;margin-top:8px;border-radius:8px}
 .cellbar[hidden]{display:none}
+.card.lw{margin:10px 0 14px;display:grid;gap:6px}
+.card.lw b{font-family:var(--display);font-stretch:80%;font-size:22px}
+.card.lw p{margin:0}.card.lw small{color:var(--mute);font-size:15px}

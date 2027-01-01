@@ -167,7 +167,7 @@ Send screen shows progress <---------------- status.json on GitHub Pages <-- gat
   - removes a dot only if the tap is within `min(14 screen px, birdR, max(0.5 × birdR, 6 screen px))`;
   - otherwise adds a dot, plus a positive label with its time `t`;
   - removing a tool-placed dot records a negative label.
-- `dotRadius()` is a third of a bird, between 2.5 and 7 screen px. `zoomToBirds()` targets about 36 screen px per bird, centred on the outline or the boxed bird.
+- `dotRadius()` is about a fifth of a bird (0.22 of its radius), between 3 and 5 screen px, times the Affichage size. The species number shows beside the dot (never inside) only when the photo has two or more species and a bird is at least 12 screen px in radius (January 2027: larger dots hid small birds' heads, and every dot of a one-species photo read "1"). `zoomToBirds()` targets about 36 screen px per bird, centred on the outline or the boxed bird.
 - `savePhoto()` checks, in order:
   1. a site is chosen;
   2. a name is set (learning period);

@@ -774,6 +774,12 @@ ul.chk li.good{border-color:#b9dcc8;background:var(--ok-soft);color:#0e5f3a}
 .tm-ses .dl .x{flex-shrink:0;max-width:40%}
 @media (max-width:520px){.tm-ses .dl{flex-wrap:wrap}.tm-ses .dl .x{order:-1;width:100%;max-width:none;align-items:flex-start;flex-direction:row}.tm-ses .dl::after{display:none}}
 
+/* the already-counted tool: a bar over the photo while it is on, so it is never on by surprise */
+.maskbar{position:absolute;left:10px;right:10px;top:10px;z-index:4;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:rgba(15,38,33,.92);color:#fff;font:700 15px/1.3 var(--ui);box-shadow:var(--float)}
+.maskbar[hidden]{display:none}
+.maskbar span{flex:1}
+.maskbar button{flex:none;min-height:40px;padding:0 14px;border-radius:9px;background:#fff;color:var(--ink);font:700 15px/1 var(--ui)}
+
 </style>
 </head>
 <body>
@@ -839,6 +845,7 @@ ul.chk li.good{border-color:#b9dcc8;background:var(--ok-soft);color:#0e5f3a}
       <div class="photoCol">
       <div class="viewer" id="viewer">
         <canvas id="cv"></canvas>
+        <div class="maskbar" id="maskBar" hidden><span data-t="maskBar"></span><button type="button" id="maskCancel" data-t="cancel"></button></div>
         <div class="count"><b class="num" id="hudN">0</b><span id="hudSp"></span><small id="hudEst" style="display:none"></small></div>
         <div class="vside">
           <button id="viewBtn" class="tip-l" data-tip-t="tipView" aria-label="Affichage"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button>
@@ -1197,6 +1204,8 @@ Object.assign(T.fr, {
   whTip_flight:"Comptez un groupe en vol seulement s'il se pose dans votre bande. Un groupe qui passe ne se compte pas.",
   view2:"Autre angle du même groupe", view2D:"Pour les oiseaux cachés derrière d'autres ou dans les arbres : photographiez le même groupe depuis un autre point. La feuille garde la plus grande des deux vues, jamais la somme.",
   view2Cmp:"Autre vue de ce groupe : {a}, celle-ci : {b}. La feuille garde {k}.", view2Hidden:"Part cachée dans la vue la plus faible : environ {p} %.", view2Tag:"2e vue",
+  maskBar:"Faites glisser le doigt sur la partie déjà comptée", cancel:"Annuler",
+  maskDone:"Partie grisée. Tirez la poignée blanche pour ajuster son bord, ou touchez la partie pour la retirer.", maskDelQ:"Retirer cette partie grisée ? Vous pourrez y pointer de nouveau.",
   roostL:"Arrivées au dortoir", roostD:"Oiseaux comptés en arrivant le soir aux arbres du dortoir, quand ils y sont invisibles le jour. Compté comme une estimation."
 });
 Object.assign(T.en, {
@@ -1208,6 +1217,8 @@ Object.assign(T.en, {
   whTip_flight:"Count a flock in flight only if it lands in your strip. A flock passing by is not counted.",
   view2:"Another angle of the same group", view2D:"For birds hidden behind others or in trees: photograph the same group from another point. The sheet keeps the larger of the two views, never their sum.",
   view2Cmp:"Other view of this group: {a}, this one: {b}. The sheet keeps {k}.", view2Hidden:"Share hidden in the weaker view: about {p} %.", view2Tag:"2nd view",
+  maskBar:"Drag your finger over the part already counted", cancel:"Cancel",
+  maskDone:"Part greyed. Drag the white handle to adjust its edge, or tap the part to remove it.", maskDelQ:"Remove this grey part? You will be able to dot there again.",
   roostL:"Arrivals at a roost", roostD:"Birds counted arriving in the evening at roost trees, where they cannot be seen by day. Counted as an estimate."
 });
 /* guide sections added in January 2027: lines of sight, birds hidden in trees, shadows, the gradual move to the tool.
@@ -3068,6 +3079,11 @@ function paint(){
       let fs = Math.min(26 * px, m.h / 4); ctx.font = `700 ${fs}px sans-serif`;
       const tw = ctx.measureText(t("maskLabel")).width; if (tw > m.w * 0.86) fs *= m.w * 0.86 / tw;      // shrink to fit a narrow part
       if (fs > 7 * px){ ctx.fillStyle = "#fff"; ctx.font = `700 ${fs}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t("maskLabel"), m.x + m.w / 2, m.y + m.h / 2); }
+      // a handle on each edge that is not the photo's own edge: drag it to move that edge
+      for (const h of maskHandles(m)){ ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = "rgba(10,18,15,.8)"; ctx.lineWidth = 2 * px;
+        const L = 34 * px, W = 12 * px, vert = h.side === "l" || h.side === "r";
+        const rx = vert ? h.x - W / 2 : h.x - L / 2, ry = vert ? h.y - L / 2 : h.y - W / 2, rw = vert ? W : L, rh = vert ? L : W;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, W / 2); else ctx.rect(rx, ry, rw, rh); ctx.fill(); ctx.stroke(); ctx.restore(); }
     }
     ctx.restore();
   }
@@ -3109,13 +3125,48 @@ function drawDot(c, x, y, rad, code, px){
     return;
   }
   c.beginPath(); c.arc(x, y, rad, 0, 6.2832); c.fillStyle = col; c.fill();
-  c.lineWidth = 1.4 * (px || 1); c.strokeStyle = "#fff"; c.stroke();
-  const screenR = rad / (px || (1 / V.s));
-  if (screenR >= 6){
-    c.fillStyle = inkOn(col); c.font = `700 ${Math.max(8, rad * 1.1)}px sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillText(spMark(code), x, y + 0.4 * (px || 1));
+  c.lineWidth = 1.2 * px; c.strokeStyle = "#fff"; c.stroke();
+  // the species number only tells two species apart, so it shows only when the photo has several, and only when
+  // zoomed in enough to read it; it sits beside the dot, small, so the dot stays small and the bird stays visible
+  if (photoSpecies().length > 1 && birdRAt(x, y) / px >= 12){
+    const fs = 11 * px, ox = x + rad + 1.5 * px, oy = y - rad - 0.5 * px;
+    c.save(); c.font = `700 ${fs}px sans-serif`; c.textAlign = "left"; c.textBaseline = "bottom";
+    c.lineJoin = "round"; c.lineWidth = 3 * px; c.strokeStyle = "rgba(10,18,15,.8)"; c.strokeText(spMark(code), ox, oy);
+    c.fillStyle = "#fff"; c.fillText(spMark(code), ox, oy); c.restore();
   }
 }
+/* the already-counted parts: their inner edges (not on the photo's border) carry a handle that can be dragged */
+function maskHandles(m){
+  const out = [], e = 1;
+  if (m.x > e) out.push({ side:"l", x:m.x, y:m.y + m.h / 2 });
+  if (m.x + m.w < V.W - e) out.push({ side:"r", x:m.x + m.w, y:m.y + m.h / 2 });
+  if (m.y > e) out.push({ side:"t", x:m.x + m.w / 2, y:m.y });
+  if (m.y + m.h < V.H - e) out.push({ side:"b", x:m.x + m.w / 2, y:m.y + m.h });
+  return out;
+}
+function maskEdgeAt(ix, iy){            // an inner edge within reach of the finger (18 screen px), anywhere along it
+  const tol = 18 / V.s;
+  for (let i = 0; i < (V.masks || []).length; i++){
+    const m = V.masks[i];
+    for (const h of maskHandles(m)){
+      const vert = h.side === "l" || h.side === "r";
+      if (vert && Math.abs(ix - h.x) <= tol && iy >= m.y - tol && iy <= m.y + m.h + tol) return { i, side:h.side };
+      if (!vert && Math.abs(iy - h.y) <= tol && ix >= m.x - tol && ix <= m.x + m.w + tol) return { i, side:h.side };
+    }
+  }
+  return null;
+}
+/* an already-counted part nearly touching the photo's edge is a strip left by the overlap: stretch it to the edge */
+function snapMask(r){
+  const sx = V.W * 0.04, sy = V.H * 0.04, o = { ...r };
+  if (o.x <= sx){ o.w += o.x; o.x = 0; }
+  if (V.W - (o.x + o.w) <= sx) o.w = V.W - o.x;
+  if (o.y <= sy){ o.h += o.y; o.y = 0; }
+  if (V.H - (o.y + o.h) <= sy) o.h = V.H - o.y;
+  return o;
+}
+function setMaskMode(on){ V.mode = on ? "mask" : "edit"; $("#maskBar").hidden = !on; }
+function maskedOut(){ V.pts = V.pts.filter(p => !(V.masks || []).some(m => inRect(p, m))); V.labels = V.labels.filter(l => !(V.masks || []).some(m => inRect([l.x, l.y], m))); }
 function pushUndo(){ V.undo.push({ pts:V.pts.map(p => p.slice()), labels:V.labels.map(l => ({ ...l })), zone:V.zone && { ...V.zone }, sample:V.sample && { ...V.sample }, birdArea:V.birdArea, sizeBox:V.sizeBox && { ...V.sizeBox }, sizeBox2:V.sizeBox2 && { ...V.sizeBox2 }, masks:(V.masks || []).map(m => ({ ...m })), species:photoSpecies().slice(), active:ACTIVE }); if (V.undo.length > 60) V.undo.shift(); }
 function undo(){ const u = V.undo.pop(); if (!u) return; const sp = u.species, act = u.active; delete u.species; delete u.active; Object.assign(V, u); if (sp) V.species = sp; if (act){ ACTIVE = act; persist(); } refreshCount(); draw(); if (F.step === "dot" || F.step === "check") renderStep(); }
 /* touch: one finger taps or drags, two fingers zoom */
@@ -3124,7 +3175,9 @@ cv.addEventListener("pointerdown", e => {
   cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x:e.offsetX, y:e.offsetY, x0:e.offsetX, y0:e.offsetY });
   if (pointers.size === 2){ const [a, b] = [...pointers.values()]; gesture = { type:"pinch", d:Math.hypot(a.x - b.x, a.y - b.y) || 1, mx:(a.x + b.x) / 2, my:(a.y + b.y) / 2, s:V.s, tx:V.tx, ty:V.ty }; V.drag = null; }
   else if (pointers.size === 1){
-    gesture = { type:"tap", moved:false }; if (V.mode === "zone" || V.mode === "size" || V.mode === "mask"){ const [ix, iy] = toImg(e.offsetX, e.offsetY); V.drag = { ix, iy, rect:null }; }
+    gesture = { type:"tap", moved:false };
+    if ((V.mode === "edit" || V.mode === "mask") && V.masks && V.masks.length && !SPACE){ const [ix, iy] = toImg(e.offsetX, e.offsetY), h = maskEdgeAt(ix, iy); if (h){ gesture = { type:"edge", moved:false, h, undo:false }; return; } }
+    if (V.mode === "zone" || V.mode === "size" || V.mode === "mask"){ const [ix, iy] = toImg(e.offsetX, e.offsetY); V.drag = { ix, iy, rect:null }; }
     // in a clump the finger hides the bird: holding still for a quarter second opens a magnifier with a crosshair
     if (SPACE){ gesture.moved = true; V.drag = null; return; }
     if (V.mode === "edit"){ const g = gesture; g.hold = setTimeout(() => { if (gesture === g && !g.moved){ g.loupe = true; showLoupe(e.offsetX, e.offsetY); if (navigator.vibrate) navigator.vibrate(10); } }, 250); }
@@ -3139,6 +3192,17 @@ cv.addEventListener("pointermove", e => {
     V.tx = mx - (gesture.mx - gesture.tx) * ns / gesture.s; V.ty = my - (gesture.my - gesture.ty) * ns / gesture.s; V.s = ns; V.userZoom = true; tutEvent("zoom"); draw(); return;
   }
   if (!gesture || pointers.size !== 1) return;
+  if (gesture.type === "edge"){
+    if (Math.hypot(p.x - p.x0, p.y - p.y0) > 4) gesture.moved = true; if (!gesture.moved) return;
+    if (!gesture.undo){ pushUndo(); gesture.undo = true; }
+    const m = V.masks[gesture.h.i], [ix, iy] = toImg(p.x, p.y), min = 8;
+    const X = Math.max(0, Math.min(V.W, ix)), Y = Math.max(0, Math.min(V.H, iy));
+    if (gesture.h.side === "l"){ const r = m.x + m.w; m.x = Math.min(X, r - min); m.w = r - m.x; }
+    if (gesture.h.side === "r") m.w = Math.max(min, X - m.x);
+    if (gesture.h.side === "t"){ const b = m.y + m.h; m.y = Math.min(Y, b - min); m.h = b - m.y; }
+    if (gesture.h.side === "b") m.h = Math.max(min, Y - m.y);
+    draw(); return;
+  }
   if (gesture.loupe){ showLoupe(p.x, p.y); return; }          // aiming, not panning
   if (Math.hypot(p.x - p.x0, p.y - p.y0) > 7){ gesture.moved = true; clearTimeout(gesture.hold); }
   if (!gesture.moved) return;
@@ -3149,18 +3213,24 @@ function endPointer(e){
   pointers.delete(e.pointerId); if (pointers.size) return;
   const g = gesture; gesture = null; if (!g) return;
   clearTimeout(g.hold);
+  if (g.type === "edge"){
+    if (g.moved){ maskedOut(); refreshCount(); if (V.series && V.series.overlap) V.series.overlap.edited = true; if (F.step === "dot") renderStep(); }
+    else { const i = g.h.i; if (confirm(t("maskDelQ"))){ pushUndo(); V.masks.splice(i, 1); refreshCount(); if (F.step === "dot") renderStep(); } }
+    draw(); return;
+  }
   if (g.loupe){ hideLoupe(); const p = LOUPE.at; if (p) tapAt(p[0], p[1]); V.drag = null; draw(); return; }
   if (V.drag && V.drag.rect && V.drag.rect.w > 4 && V.drag.rect.h > 4){
-    const r = clampRect(V.drag.rect, V.W, V.H); pushUndo();
+    let r = clampRect(V.drag.rect, V.W, V.H); if (V.mode === "mask") r = snapMask(r); pushUndo();
     if (V.mode === "zone"){ V.zone = r; makeGrid(); V.drag = null; setStep("dot"); }
     else if (V.mode === "size" && F.sizeFar){ V.sizeBox2 = r; F.sizeFar = false; V.drag = null; toast(t("s2FarDone")); setStep("extent"); }
     else if (V.mode === "size"){ V.birdArea = Math.max(4, r.w * r.h * 0.62); V.sizeBox = r; V.sizeBox2 = null; V.drag = null; toast(t("s2Done")); if (F.tut || (V.photo && V.photo.view === "aerial")){ setStep("extent"); } else { V.mode = "view"; renderStep(); } }
     else if (V.mode === "mask"){
       V.masks = V.masks || []; V.masks.push(r);
-      V.pts = V.pts.filter(p => !inRect(p, r)); V.labels = V.labels.filter(l => !inRect([l.x, l.y], r));   // dots already counted elsewhere go
-      V.mode = "edit"; V.drag = null; refreshCount(); if (F.step === "dot") renderStep();
+      maskedOut();                                          // dots already counted elsewhere go
+      setMaskMode(false); V.drag = null; refreshCount(); toast(t("maskDone")); if (F.step === "dot") renderStep();
     }
-  } else if (g.type === "tap" && !g.moved) tapAt(e.offsetX, e.offsetY);
+  } else if (g.type === "tap" && !g.moved && V.mode === "mask") toast(t("maskHow"));      // a tap is not a drag: say so, stay in the tool
+  else if (g.type === "tap" && !g.moved) tapAt(e.offsetX, e.offsetY);
   V.drag = null; draw();
 }
 cv.addEventListener("pointerup", endPointer); cv.addEventListener("pointercancel", endPointer);
@@ -3168,7 +3238,8 @@ cv.addEventListener("wheel", e => { e.preventDefault(); const f = Math.exp(-e.de
 function tapAt(sx, sy){
   if (V.mode !== "edit") return;
   const [ix, iy] = toImg(sx, sy); if (ix < 0 || iy < 0 || ix > V.W || iy > V.H) return;
-  if ((V.masks || []).some(m => inRect([ix, iy], m))){ toast(t("maskTap")); return; }
+  const mi = (V.masks || []).findIndex(m => inRect([ix, iy], m));
+  if (mi >= 0){ if (confirm(t("maskDelQ"))){ pushUndo(); V.masks.splice(mi, 1); refreshCount(); draw(); if (F.step === "dot") renderStep(); } else toast(t("maskTap")); return; }
   // a tap removes a dot only if it lands on the dot itself: half a bird's radius, at least 6 screen px so it can be hit,
   // but never wider than one bird or 14 screen px, so in a clump a tap on the next bird adds a dot instead of erasing it
   const birdR = birdRAt(ix, iy);
@@ -3225,7 +3296,9 @@ function birdRAt(x, y){
   const r = ra + (rb - ra) * (y - ya) / (yb - ya);
   return Math.max(Math.min(ra, rb) * 0.6, Math.min(Math.max(ra, rb) * 1.6, r));
 }
-function dotRadius(){ const birdR = V.birdArea ? Math.sqrt(V.birdArea / Math.PI) : 6, k = (PREFS.markSize || 100) / 100; return Math.max(2.5 * k / V.s, Math.min(7 * k / V.s, 0.33 * k * birdR)); }
+/* a dot marks a bird without hiding it: about a fifth of the bird's width, 3 to 5 screen pixels in radius (times the
+   size chosen in Affichage). A bigger dot covered a small, distant bird's head, so a misplaced dot could not be seen. */
+function dotRadius(){ const birdR = V.birdArea ? Math.sqrt(V.birdArea / Math.PI) : 6, k = (PREFS.markSize || 100) / 100; return Math.max(3 * k / V.s, Math.min(5 * k / V.s, 0.22 * k * birdR)); }
 
 /* ---------- full resolution: the working image is capped (memory), but a drone photo holds far more detail.
    Zoomed in past the working image's own pixels, the original file is decoded once (up to the phone's memory budget)
@@ -3385,6 +3458,9 @@ function refreshCount(){
   $("#hudN").textContent = fmt(est ? est.est : n); $("#hudSp").textContent = spName(ACTIVE);
   const e = $("#hudEst"); e.style.display = est ? "block" : "none"; if (est) e.textContent = t("estOf", { n:est.n, p:est.pct });
   renderSpBar();
+  // "I'm done" follows the dots as they are placed or removed (it was only set when the step card was drawn, so after
+  // the first dots on an empty photo it stayed greyed out). The guided examples keep their own rule (canFinish).
+  const done = $("#stDone"); if (done && F.step === "dot" && !F.tut) done.disabled = !anyDots() && !V.sample;
 }
 function renderSpBar(){
   const el = $("#spBar"); if (!el) return;
@@ -3423,7 +3499,7 @@ async function loadImage(src, truth, srcHash, orig){
   requestAnimationFrame(() => { sizeCanvas(); fit(); });
   setStep("species");
 }
-function closePhoto(){ hrReset(); V.cells = null; cellBar(); V.img = null; V.species = []; $("#photoWork").style.display = "none"; $("#photoEmpty").style.display = "flex"; F.tut = null; $("#photoTitle").textContent = t("tPhoto"); renderSpBar(); }
+function closePhoto(){ hrReset(); $("#maskBar").hidden = true; V.cells = null; cellBar(); V.img = null; V.species = []; $("#photoWork").style.display = "none"; $("#photoEmpty").style.display = "flex"; F.tut = null; $("#photoTitle").textContent = t("tPhoto"); renderSpBar(); }
 /* assist mode only (after the learning period): the tool places dots first */
 function autoCount(){
   if (PREFS.lab || F.tut) return;
@@ -3454,7 +3530,7 @@ function zoomToBirds(){
 }
 /* the step card */
 const STEPS = () => F.many ? ["species", "size", "extent", "zone", "dot", "check"] : ["species", "size", "extent", "dot", "check"];
-function setStep(s){
+function setStep(s){ const mb = $("#maskBar"); if (mb) mb.hidden = true;
   F.step = s;
   $("#viewer").style.minHeight = s === "check" ? "150px" : "";
   V.mode = s === "size" ? "size" : s === "zone" ? "zone" : s === "dot" ? "edit" : "view";
@@ -3822,7 +3898,8 @@ $("#moreBtn").onclick = () => {
   $("#tMaskClear").style.display = dotting && V.masks && V.masks.length ? "" : "none";
   openSheet("#toolsSheet");
 };
-$("#tMask").onclick = () => { closeSheets(); if (V.sample){ toast(t("maskSq")); return; } V.mode = "mask"; toast(t("maskHow")); };
+$("#tMask").onclick = () => { closeSheets(); if (V.sample){ toast(t("maskSq")); return; } setMaskMode(true); };
+$("#maskCancel").onclick = () => { setMaskMode(false); V.drag = null; draw(); };
 $("#tMaskClear").onclick = () => { pushUndo(); V.masks = []; closeSheets(); draw(); if (F.step === "dot") renderStep(); };
 /* laptops: zoom buttons and keyboard shortcuts (Z undo, F fit, + and - zoom, space + drag pans, Escape closes a panel) */
 function zoomBy(f){ if (!V.img) return; const r = $("#viewer").getBoundingClientRect(), cx = r.width / 2, cy = r.height / 2, ns = Math.max(0.05, Math.min(40, V.s * f)); V.tx = cx - (cx - V.tx) * ns / V.s; V.ty = cy - (cy - V.ty) * ns / V.s; V.s = ns; V.userZoom = true; tutEvent("zoom"); draw(); }

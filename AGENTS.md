@@ -153,7 +153,7 @@ Send screen shows progress <---------------- status.json on GitHub Pages <-- gat
 
 - `go(name)` shows one `<section class="screen" id="s-NAME">`: `home`, `photo`, `guide`, `tally`, `list`, `send`, `settings`, plus `team` (team.js) and `map` (sectors.js). The tab bar (`#tabbar`, first child of `.app`; `#teamTile` is its team button) shows on `TAB_SCREENS` and hides while working (`body.tabs-off`); on laptops it is the left rail. Rail-only buttons use `data-nav`, so `[data-go=…]` always finds a visible button first. Each push adds a history entry, so the phone's back button works. `[data-go]`, `[data-back]`, `[data-help]` and `[data-close]` are handled by one document click listener.
 - Sheets (bottom panels): `#spSheet` (species), `#visitSheet` (today's count), `#editSheet` (edit a record), `#toolsSheet` (photo tools), `#viewSheetP` (display: image adjustment, marks, sharp pixels, work grid, 100% zoom), `#helpSheet`. Use `openSheet(sel)` and `closeSheets()`.
-- First run: `#intro` overlay, four pages (`renderIntro`, `IP` index). It asks for the ranger's name, then offers the guided example (`startTutorial`). It shows again from Settings.
+- First run: `#intro` overlay, four pages (`renderIntro`, `IP` index). It asks for the ranger's name, then offers the guided example chooser (`openTutChooser`). Several species is first and recommended; Pelicans stays the short option. It shows again from Settings.
 
 ### The guided photo flow
 
@@ -179,7 +179,7 @@ Send screen shows progress <---------------- status.json on GitHub Pages <-- gat
 
   It adds the session id to `QUEUE` and calls `sendQueue()`.
 - `loadImage` keeps up to 4,096 px in the learning period and 1,600 px otherwise.
-- Guided example: the real photo `TUT` (956 x 760 px, 36 pelicans placed by hand, `TUT.pos`, `TUT.birdR` 22 px). Stages: tap 5, remove 1, then the rest using the magnifier; it **saves nothing**. `tutFinish()` matches each pelican to the nearest unused dot within one bird radius and stores `V.tutRings` (missed: yellow rings; extra: dashed rings). `makeDemo()` is still used by the tests for big synthetic flocks.
+- Guided example: the chooser offers several species first (`TUT2`, recommended) and pelicans (`TUT`, 956 x 760 px, 36 birds placed by hand) as the short option. Both **save nothing**. `tutFinish()` rings missed, extra and wrong-species birds, then offers "Et ensuite ? Envoyer et valider": a chained walkthrough (record, send queue, captain validation, colonel sheets, IWC export) on the TEAM demo, with no sign-in, nothing written to `QUEUE` or IndexedDB, and real state restored after. `makeDemo()` is still used by the tests for big synthetic flocks.
 
 ### Other screens
 
@@ -301,6 +301,7 @@ python3 backend/test_species.py # species model on made-up photos: named dots on
 node test/estimate_test.js   # statistics layer in JavaScript: matching, intervals, coverage, fixtures
 python3 backend/test_estimate.py # the same checks in Python, plus agreement with ramp.py reconcile
 python3 test/tutorial2_test.py # second guided example: tap, name, sort, end-card numbers
+python3 test/guided_chain_test.py # multi-species example, then the send and validate chain; QUEUE, records and lines unchanged
 python3 test/tour_test.py     # each role tour in demo mode at 412 and 1440, screenshots in test/ui_tours/, no server call
 node test/geo_test.js          # lines of sight: sides, fixed posts, overlaps in ha, coverage, the real park map, photo wedges (30 checks)
 python3 test/sectors_test.py   # demo mode: captain draws an overlapping line and saves, photo flags and mini map, double counts by place,
@@ -310,7 +311,7 @@ python3 test/sectors_test.py   # demo mode: captain draws an overlapping line an
 # (used for the English copy of the field guide; team_ui_test then reports its French-wording checks as failures, which is expected)
 ```
 
-**Before any pull request:** rebuild, then run `team_test.py`, `team_ui_test.py`, `multispecies_test.py`, `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `species_suggest_test.py`, `photo_context_test.py`, `series_test.py`, `tutorial2_test.py`, `tour_test.py`, `sectors_test.py`, `test/geo_test.js`, `backend/test_ramp.py`, `backend/test_optimize.py`, `backend/test_species.py`, `test/estimate_test.js` and `backend/test_estimate.py`. All must pass with no page errors.
+**Before any pull request:** rebuild, then run `team_test.py`, `team_ui_test.py`, `multispecies_test.py`, `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `species_suggest_test.py`, `photo_context_test.py`, `series_test.py`, `tutorial2_test.py`, `guided_chain_test.py`, `tour_test.py`, `sectors_test.py`, `test/geo_test.js`, `backend/test_ramp.py`, `backend/test_optimize.py`, `backend/test_species.py`, `test/estimate_test.js` and `backend/test_estimate.py`. All must pass with no page errors.
 
 ## 11. Rules that must not be broken
 

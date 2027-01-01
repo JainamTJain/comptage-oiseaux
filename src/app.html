@@ -314,7 +314,22 @@ const T = {
 fr:{
 appName:"Comptage Djoudj", heroKick:"Recensement des oiseaux d'eau", photoCredit:"Pélicans blancs, vue de drone", pickKick:"Pointer une photo", tipLang:"Langue : français, wolof, english", tipHelp:"Aide sur cet écran", tipBack:"Retour", tipClose:"Fermer", tipUndo:"Annuler le dernier geste (Z)", tipFit:"Voir toute la photo (F)", tipMore:"Plus d'outils : effacer, recommencer, autre photo", tipZoomIn:"Zoomer (+)", tipZoomOut:"Dézoomer (−)", vUndo:"Annuler", vFit:"Recadrer", vMore:"Outils", keysH:"Raccourcis clavier", keysL:"<kbd>Z</kbd> annuler <kbd>F</kbd> toute la photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>1</kbd> zoom 100 % <kbd>H</kbd> maintenir : sans les points <kbd>N</kbd> case suivante <kbd>Espace</kbd> + glisser : déplacer", legFound:"Oiseau pointé", legMissed:"Oiseau oublié", legExtra:"Point en trop", tutTruthNote:"Les cercles jaunes montrent les oiseaux sans point. Zoomez pour les voir.", hello:"Bonjour {n}", helloAnon:"Bonjour", change:"Modifier", today:"Aujourd'hui", chooseSite:"Choisir le site", dotsBy:"Points par {n}",
 tPhoto:"Pointer une photo", tPhotoD:"Une photo prise sur le terrain", tTally:"Reporter le carnet", tTallyD:"Un groupe noté sans photo", tList:"Mes relevés", tSend:"Envoyer", lTut:"Exemple guidé", lHelp:"Aide", lSettings:"Réglages",
-tutPickH:"Quel exemple ?", tutPickP:"Rien n'est enregistré. Choisissez selon le temps que vous avez.", tut1H:"Pélicans", tut1D:"Environ 2 minutes. Une seule espèce, photo de drone.", tut2H:"Plusieurs espèces", tut2D:"Environ 5 minutes. Photo de drone vue de dessus, trois espèces.", tutDone:"Déjà fait", tutAgain:"Refaire",
+tutPickH:"Quel exemple ?", tutPickP:"Rien n'est enregistré. Plusieurs espèces est le parcours complet. Pélicans reste le plus court.", tut1H:"Pélicans", tut1D:"Environ 2 minutes. Une seule espèce, photo de drone.", tut2H:"Plusieurs espèces", tut2D:"Environ 5 minutes. Photo de drone vue de dessus, trois espèces. Puis l'envoi et la validation.", tutRec:"Conseillé", tutDone:"Déjà fait", tutAgain:"Refaire", tutNext:"Et ensuite ? Envoyer et valider",
+chainRecH:"Le relevé de l'exemple", chainRecP:"Voici le relevé que cet exemple créerait. Rien n'est enregistré. Dans le vrai travail, il reste dans la file du téléphone et compte même sans réseau.",
+chainSite:"Site", chainTime:"Heure", chainPlace:"Lieu", chainDir:"Direction", chainPhoto:"Photo",
+chainSendH:"La file d'envoi", chainSendP:"Envoyez dès qu'il y a du signal, le jour même si possible. Sinon tout attend en sécurité. Cela part chez le capitaine de votre secteur. Cette file est un exemple : rien n'est vraiment envoyé.",
+chainSendWait:"1 photo d'exemple en attente",
+chainCapH:"Le capitaine reçoit", chainCapP:"La photo arrive dans À valider. Les photos avec une alerte passent en tête.",
+chainPhotoH:"La photo et les points", chainPhotoP:"Le capitaine voit les points, les espèces, et la photo telle que l'agent l'a prise.",
+chainMapH:"La ligne de visée", chainMapP:"La petite carte montre la ligne de l'agent et ce que la photo a vu.",
+chainFlagH:"Les alertes", chainFlagP:"Un écart avec le carnet, une photo loin de la ligne, ou une zone comptée non indiquée : des indices, rien n'est bloqué.",
+chainJudgeH:"Valider ou renvoyer", chainJudgeP:"Valider si le pointage est juste. Renvoyer à l'agent avec une raison et un mot. Dans l'exemple, rien n'est envoyé.",
+chainColH:"Le colonel voit le parc", chainColP:"La feuille des espèces du jour, secteur par secteur. Un même terrain compté deux fois garde la plus grande vue, jamais la somme.",
+chainDblH:"Lignes voisines", chainDblP:"Deux lignes voisines peuvent voir les mêmes oiseaux. Décochez la ligne en trop. La feuille ne les additionne pas.",
+chainPhH:"Le passage progressif", chainPhP:"Par secteur, le colonel compare le carnet et les points. Passer la porte ne change rien tout seul : le colonel et Wetlands International décident.",
+chainXlsH:"La fiche IWC", chainXlsP:"La fiche officielle part chez Wetlands International et la DPN. Dans l'exemple, le téléchargement ne crée aucun fichier réel à envoyer.",
+chainEndH:"La chaîne, en cinq temps", chainEndP:"Rien n'a été enregistré. Touchez Accueil pour revenir.", chainEnd1:"1. Pointer chaque oiseau, nommer les espèces.", chainEnd2:"2. Le relevé reste sur le téléphone, même sans réseau.", chainEnd3:"3. Dès le signal, il part chez le capitaine du secteur.", chainEnd4:"4. Le capitaine valide, ou renvoie avec un mot.", chainEnd5:"5. Le colonel voit le parc, puis la fiche IWC part au projet.",
+chainHome:"Accueil",
 listD:"{n} relevés aujourd'hui", listD0:"Rien pour l'instant", sendDok:"Tout est envoyé", sendDwait:"{n} en attente d'envoi", sendDoff:"Envoi par fichier",
 pickH:"Choisissez une photo du groupe", pickP:"Ouvrez une photo prise dans le bateau ou à pied. Une photo par groupe d'oiseaux.", pickBtn:"Ouvrir une photo",
 counting:"Comptage…", stepOf:"Étape {a} sur {b}",
@@ -363,7 +378,22 @@ send:[["Où partent les données ?","Au projet de suivi (Wetlands International 
 en:{
 appName:"Djoudj Count", heroKick:"Waterbird census", photoCredit:"White pelicans, drone view", pickKick:"Dot a photo", tipLang:"Language: français, wolof, english", tipHelp:"Help for this screen", tipBack:"Back", tipClose:"Close", tipUndo:"Undo the last action (Z)", tipFit:"See the whole photo (F)", tipMore:"More tools: clear, restart, another photo", tipZoomIn:"Zoom in (+)", tipZoomOut:"Zoom out (−)", vUndo:"Undo", vFit:"Fit", vMore:"Tools", keysH:"Keyboard shortcuts", keysL:"<kbd>Z</kbd> undo <kbd>F</kbd> whole photo <kbd>+</kbd><kbd>−</kbd> zoom <kbd>1</kbd> 100% zoom <kbd>H</kbd> hold: no dots <kbd>N</kbd> next cell <kbd>Space</kbd> + drag: pan", legFound:"Bird dotted", legMissed:"Bird missed", legExtra:"Extra dot", tutTruthNote:"Yellow rings show birds with no dot. Zoom in to see them.", hello:"Hello {n}", helloAnon:"Hello", change:"Change", today:"Today", chooseSite:"Choose the site", dotsBy:"Dots by {n}",
 tPhoto:"Dot a photo", tPhotoD:"A photo taken in the field", tTally:"From the notebook", tTallyD:"A flock noted with no photo", tList:"My records", tSend:"Send", lTut:"Guided example", lHelp:"Help", lSettings:"Settings",
-tutPickH:"Which example?", tutPickP:"Nothing is saved. Choose by the time you have.", tut1H:"Pelicans", tut1D:"About 2 minutes. One species, a drone photo.", tut2H:"Several species", tut2D:"About 5 minutes. A drone photo looking straight down, three species.", tutDone:"Already done", tutAgain:"Do it again",
+tutPickH:"Which example?", tutPickP:"Nothing is saved. Several species is the full path. Pelicans stays the short one.", tut1H:"Pelicans", tut1D:"About 2 minutes. One species, a drone photo.", tut2H:"Several species", tut2D:"About 5 minutes. A drone photo looking straight down, three species. Then sending and validation.", tutRec:"Recommended", tutDone:"Already done", tutAgain:"Do it again", tutNext:"What next? Send and validate",
+chainRecH:"The example record", chainRecP:"This is the record the example would create. Nothing is saved. In real work it sits in the phone's queue and counts even with no signal.",
+chainSite:"Site", chainTime:"Time", chainPlace:"Place", chainDir:"Direction", chainPhoto:"Photo",
+chainSendH:"The send queue", chainSendP:"Send once there is signal, the same day if possible. Everything waits safely otherwise. It goes to the captain of your sector. This queue is an example: nothing is really sent.",
+chainSendWait:"1 example photo waiting",
+chainCapH:"The captain receives", chainCapP:"The photo arrives under To validate. Photos with a warning come first.",
+chainPhotoH:"The photo and the dots", chainPhotoP:"The captain sees the dots, the species, and the photo as the ranger took it.",
+chainMapH:"The line of sight", chainMapP:"The small map shows the ranger's line and what the photo saw.",
+chainFlagH:"The warnings", chainFlagP:"A gap with the notebook, a photo far from the line, or no counted area: hints, nothing is blocked.",
+chainJudgeH:"Validate or send back", chainJudgeP:"Validate if the dots are right. Send back to the ranger with a reason and a note. In the example, nothing is sent.",
+chainColH:"The colonel sees the park", chainColP:"The species sheet for the day, sector by sector. The same ground counted twice keeps the larger view, never the sum.",
+chainDblH:"Neighbouring lines", chainDblP:"Two neighbouring lines can see the same birds. Untick the extra row. The sheet does not add them.",
+chainPhH:"The gradual move", chainPhP:"By sector, the colonel compares the notebook and the dots. Passing the gate changes nothing by itself: the colonel and Wetlands International decide.",
+chainXlsH:"The IWC sheet", chainXlsP:"The official sheet goes to Wetlands International and the DPN. In the example, the download creates no real file to send.",
+chainEndH:"The chain, in five steps", chainEndP:"Nothing was saved. Touch Home to go back.", chainEnd1:"1. Dot every bird, then name the species.", chainEnd2:"2. The record stays on the phone, even with no signal.", chainEnd3:"3. As soon as there is signal, it goes to the sector captain.", chainEnd4:"4. The captain validates, or sends it back with a note.", chainEnd5:"5. The colonel sees the park, then the IWC sheet goes to the project.",
+chainHome:"Home",
 listD:"{n} records today", listD0:"Nothing yet", sendDok:"Everything sent", sendDwait:"{n} waiting to be sent", sendDoff:"Send by file",
 pickH:"Choose a photo of the flock", pickP:"Open a photo taken from the boat or on foot. One photo per flock.", pickBtn:"Open a photo",
 counting:"Counting…", stepOf:"Step {a} of {b}",
@@ -553,7 +583,7 @@ if (!PREFS.uploadSet) PREFS.upload = CONFIG.upload_url || "";     // follow conf
 let QUEUE = JSON.parse(ls("flock.queue") || "[]");       // photo sessions and records not yet sent
 let MISS = JSON.parse(ls("flock.miss") || "{}");
 let QOWN = JSON.parse(ls("flock.qown") || "{}");   // queued item -> code of the account that made it (one phone, several agents)   // queued photos whose storage could not be read, and how often
-const persist = () => { ls("flock.visit", JSON.stringify(VISIT)); ls("flock.records", JSON.stringify(RECORDS)); ls("flock.recent", JSON.stringify(RECENT)); ls("flock.active", ACTIVE); ls("flock.prefs", JSON.stringify(PREFS)); ls("flock.queue", JSON.stringify(QUEUE)); tagQueue(); };
+const persist = () => { if (window.__chainOn) return; ls("flock.visit", JSON.stringify(VISIT)); ls("flock.records", JSON.stringify(RECORDS)); ls("flock.recent", JSON.stringify(RECENT)); ls("flock.active", ACTIVE); ls("flock.prefs", JSON.stringify(PREFS)); ls("flock.queue", JSON.stringify(QUEUE)); tagQueue(); };
 function curCode(){ return typeof AUTH !== "undefined" && AUTH && AUTH.user ? AUTH.user.code : null; }
 /* the account an entry belongs to: set when it was made signed in; null for try-mode entries */
 function ownerOf(id){
@@ -662,7 +692,7 @@ function renderIntro(){
   $("#introSkip").textContent = IP < 3 ? t("iSkip") : t("iLater");
   if (IP === 3) setTimeout(() => $("#introName").focus(), 200);
 }
-function finishIntro(tut){ const n = $("#introName"); if (n) PREFS.name = n.value.trim(); PREFS.onboarded = true; persist(); $("#intro").classList.remove("on"); renderHome(); if (tut) openTutChooser(); }
+function finishIntro(tut){ const n = $("#introName"); if (n) PREFS.name = n.value.trim(); PREFS.onboarded = true; persist(); $("#intro").classList.remove("on"); renderHome(); if (tut) openTutChooser({ fromIntro:true }); }
 $("#introNext").onclick = () => { if (IP < 3){ IP++; renderIntro(); } else finishIntro(true); };
 $("#introSkip").onclick = () => { if (IP < 3){ IP = 3; renderIntro(); } else finishIntro(false); };
 function showIntro(){ IP = 0; renderIntro(); $("#intro").classList.add("on"); }
@@ -1564,10 +1594,10 @@ function drawTutWrong(){
   ctx.restore();
 }
 function markTutDone(n){ PREFS.tutDone = PREFS.tutDone || []; if (!PREFS.tutDone.includes(n)) PREFS.tutDone.push(n); persist(); }
-function openTutChooser(){
-  const done = PREFS.tutDone || [];
-  const row = (n, h, d) => `<button class="choice tutpick" data-tut="${n}"><b>${t(h)}</b><span>${t(d)}</span>${done.includes(n) ? `<span class="tutdone">${t("tutDone")}</span>` : ""}</button>`;
-  $("#tutPickBody").innerHTML = `<p class="note">${t("tutPickP")}</p><div class="acts" style="margin-top:12px">${row(1, "tut1H", "tut1D")}${row(2, "tut2H", "tut2D")}</div>`;
+function openTutChooser(opt){
+  const done = PREFS.tutDone || [], fromIntro = opt && opt.fromIntro;
+  const row = (n, h, d) => `<button class="choice tutpick${n === 2 ? " rec" : ""}" data-tut="${n}"${fromIntro && n === 2 ? " autofocus" : ""}><b>${t(h)}</b><span>${t(d)}</span>${n === 2 ? `<span class="tutrec">${t("tutRec")}</span>` : ""}${done.includes(n) ? `<span class="tutdone">${t("tutDone")}</span>` : ""}</button>`;
+  $("#tutPickBody").innerHTML = `<p class="note">${t("tutPickP")}</p><div class="acts" style="margin-top:12px">${row(2, "tut2H", "tut2D")}${row(1, "tut1H", "tut1D")}</div>`;
   $("#tutPickBody").onclick = e => { const b = e.target.closest("[data-tut]"); if (!b) return; closeSheets(); if (b.dataset.tut === "2") startTutorial2(); else startTutorial(); };
   openSheet("#tutPick");
 }
@@ -1659,12 +1689,29 @@ function tutFinish(){
     $("#stepCard").innerHTML = `<div class="k">${t("tutBadge")}</div><h3>${t("tut2End")}</h3><p>${t("tut2EndP", { n, s:Object.keys(m.by).length, f, miss:m.miss.length, x, w })}</p>${m.miss.length ? `<p>${t("tutTruthNote")}</p>` : ""}<div class="legend"><span><i style="background:var(--dot)"></i>${t("legFound")}</span><span><i style="border:3px solid var(--sun)"></i>${t("legMissed")}</span><span><i style="border:2px dashed var(--ink)"></i>${t("legExtra")}</span><span><i style="border:3px solid var(--flam)"></i>${t("legWrong")}</span></div>
       <table class="tut2tab"><tr><th>${t("tut2TabSp")}</th><th>${t("tut2TabN")}</th><th>${t("tut2TabFound")}</th><th>${t("tut2TabWrong")}</th></tr>${rows}</table>
       <p class="note">${t("tut2Credit")}</p>
-      <div class="acts"><label class="btn primary" for="fileIn">${t("pickBtn")}</label><button class="btn line" id="tutHome">${t("home")}</button></div>`;
+      <div class="acts"><button class="btn primary" id="tutChain">${t("tutNext")}</button><label class="btn line" for="fileIn">${t("pickBtn")}</label><button class="btn text" id="tutHome">${t("home")}</button></div>`;
   } else {
-    $("#stepCard").innerHTML = `<div class="k">${t("tutBadge")}</div><h3>${t("tutEnd")}</h3><p>${t("tutEndP", { n, f, miss:m.miss.length, x })}</p>${m.miss.length ? `<p>${t("tutTruthNote")}</p>` : ""}<div class="legend"><span><i style="background:var(--dot)"></i>${t("legFound")}</span><span><i style="border:3px solid var(--sun)"></i>${t("legMissed")}</span><span><i style="border:2px dashed var(--ink)"></i>${t("legExtra")}</span></div><div class="acts"><label class="btn primary" for="fileIn">${t("pickBtn")}</label><button class="btn line" id="tutHome">${t("home")}</button></div>`;
+    $("#stepCard").innerHTML = `<div class="k">${t("tutBadge")}</div><h3>${t("tutEnd")}</h3><p>${t("tutEndP", { n, f, miss:m.miss.length, x })}</p>${m.miss.length ? `<p>${t("tutTruthNote")}</p>` : ""}<div class="legend"><span><i style="background:var(--dot)"></i>${t("legFound")}</span><span><i style="border:3px solid var(--sun)"></i>${t("legMissed")}</span><span><i style="border:2px dashed var(--ink)"></i>${t("legExtra")}</span></div><div class="acts"><button class="btn primary" id="tutChain">${t("tutNext")}</button><label class="btn line" for="fileIn">${t("pickBtn")}</label><button class="btn text" id="tutHome">${t("home")}</button></div>`;
   }
   $("#tutHome").onclick = () => { closePhoto(); go("home"); };
+  if ($("#tutChain")) $("#tutChain").onclick = () => startChain();
   F.step = "tutdone"; V.mode = "view"; renderSpBar(); draw();
+  if ($("#tutChain")) $("#tutChain").scrollIntoView({ block:"nearest" });
+}
+function tutCounts(){
+  const counts = {};
+  for (const p of V.pts) counts[p[2]] = (counts[p[2]] || 0) + 1;
+  return counts;
+}
+function startChain(){
+  $("#toast").classList.remove("on");
+  const two = F.tut && F.tut.n === 2;
+  const photo = Object.assign({ view: two ? "aerial" : "side", lat:16.3852, lon:-16.2014, dir:40, f35:26 }, V.photo || {});
+  if (photo.lat == null){ photo.lat = 16.3852; photo.lon = -16.2014; }
+  if (photo.dir == null) photo.dir = 40;
+  const ex = { n: two ? 2 : 1, counts:tutCounts(), pts:V.pts.map(p => p.slice()), img: two ? TUT2.url : TUT.url, w:V.W, h:V.H, photo, site:VISIT.site || "Djoudj Grand Lac", at:new Date().toISOString() };
+  closePhoto();
+  if (window.TEAM_TOUR && TEAM_TOUR.startChain) TEAM_TOUR.startChain(ex);
 }
 $("#tutBtn").onclick = openTutChooser; $("#tutBtn2").onclick = openTutChooser;
 
@@ -1866,7 +1913,7 @@ async function deliver(blob, name){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast(t("exported"));
 }
 const needRecords = () => { if (!RECORDS.length){ toast(t("noRecords")); return false; } return true; };
-$("#xIWC").onclick = async () => { if (needRecords()) deliver(await buildXlsx(), fileStem() + ".xlsx"); };
+$("#xIWC").onclick = async () => { if (window.__chainOn){ toast(t("chainXlsP")); return; } if (needRecords()) deliver(await buildXlsx(), fileStem() + ".xlsx"); };
 $("#xCSV").onclick = () => { if (!needRecords()) return; const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }; deliver(new Blob(["\ufeff" + [HEAD, ...countRows()].map(r => r.map(q).join(",")).join("\r\n")], { type:"text/csv" }), fileStem() + ".csv"); };
 $("#xJSON").onclick = () => { if (needRecords()) deliver(new Blob([JSON.stringify({ app:"flock-count", v:2, exported:new Date().toISOString(), records:RECORDS }, null, 1)], { type:"application/json" }), fileStem() + "_sauvegarde.json"); };
 $("#importIn").onchange = async e => {
@@ -1918,7 +1965,7 @@ applyLang(); renderHome(); paintSp(); setTally(0); fetchStatus().then(() => { if
 if (!PREFS.onboarded) showIntro();
 sendQueue();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-window.__app = { TUT, TUT2, V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, go, setStep, tapAt, loadImage, startTutorial, startTutorial2, openTutChooser, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, estimateOf, makeDemo, buildXlsx, countRows, addRecord, completeRegion, photoSpecies, spColor, spMark, addPhotoSpecies, speciesCount, PALETTE, undo, DB, closePhoto, reopenPhoto, readExif, photoContext, sunPosition, suggestSpecies, sortSpecies, acceptSure, birdRAt, startNextInSeries, seriesShift, grayAt, placeSeriesOverlap, HR, enhAuto, makeCells, goCell, nextCell, zoom100, hrLoad };
+window.__app = { TUT, TUT2, V, F, PREFS, VISIT:() => VISIT, RECORDS:() => RECORDS, QUEUE:() => QUEUE, go, setStep, tapAt, loadImage, startTutorial, startTutorial2, openTutChooser, startChain, sendQueue, detect, candidates, learnCount, features, makeGrid, gridSquares, inGrid, sampleEstimate, estimateOf, makeDemo, buildXlsx, countRows, addRecord, completeRegion, photoSpecies, spColor, spMark, addPhotoSpecies, speciesCount, PALETTE, undo, DB, closePhoto, reopenPhoto, readExif, photoContext, sunPosition, suggestSpecies, sortSpecies, acceptSure, birdRAt, startNextInSeries, seriesShift, grayAt, placeSeriesOverlap, HR, enhAuto, makeCells, goCell, nextCell, zoom100, hrLoad };
 </script>
 </body>
 </html>

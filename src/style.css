@@ -523,7 +523,18 @@ details.more[open] summary::after{content:"\2212"}
 
 /* guided tours */
 .tutpick{margin-bottom:8px}
+.tutpick.rec{border-color:var(--brand);background:var(--brand-soft)}
+.tutrec{display:block;margin-top:6px;color:var(--brand);font-size:15px;font-weight:700}
 .tutdone{display:block;margin-top:6px;color:var(--ok);font-size:15px;font-weight:700}
+.chain-rec{margin:0 0 12px;padding:14px 16px;border:1.5px solid var(--brand);border-radius:var(--rp);background:var(--card)}
+.chain-rec h3{font-family:var(--display);font-stretch:78%;font-size:22px;margin:4px 0 8px}
+.chain-rec img{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin:8px 0}
+.chain-rec dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0}
+.chain-rec dt{color:var(--mute);font-size:15px}
+.chain-rec dd{margin:0;font-weight:700}
+.chain-end{margin:12px 0;padding:16px;border-radius:var(--rp);background:var(--card);border:1.5px solid var(--line)}
+.chain-end ol{margin:8px 0 0;padding-left:0;list-style:none}
+.chain-end li{margin:6px 0}
 .tut2tab{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
 .tut2tab th,.tut2tab td{padding:8px 6px;border-bottom:1px solid var(--hair);text-align:left}
 .tut2tab th{border-bottom:2px solid var(--ink);font-weight:700}

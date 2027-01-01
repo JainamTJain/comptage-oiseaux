@@ -100,7 +100,7 @@ const SECT = (() => {
   const DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
   const compass = b => t("dir_" + DIRS[Math.round(((b % 360) + 360) % 360 / 45) % 8]);
   let LINES = JSON.parse(ls("flock.lines") || "[]"), ASSIGN = JSON.parse(ls("flock.assign") || "{}");
-  const me = () => AUTH && AUTH.user && !AUTH.user.must_change ? AUTH.user : null;
+  const me = () => window.__chainMe || (AUTH && AUTH.user && !AUTH.user.must_change ? AUTH.user : null);
   const sectors = () => TEAM.sectors();
   const secOf = id => sectors().find(s => s.id === id);
   const areaOf = id => { const s = secOf(id); return s && s.geo && s.geo.area || null; };

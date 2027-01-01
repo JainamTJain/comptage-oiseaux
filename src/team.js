@@ -5,7 +5,7 @@
    this file only shows what the signed-in person may do.
    ========================================================= */
 const TEAM = (() => {
-  let DEMO = null, TOUR = null, SNAP = null;      // guided-tour state; declared first because a signed-in phone loads sectors at start
+  let DEMO = null, TOUR = null, SNAP = null, CHAIN = null;      // guided-tour and example-chain state; declared first because a signed-in phone loads sectors at start
   const L = {
     fr: {
       tabReview:"À valider", rvWait:"{n} photos attendent votre décision", rvWait1:"1 photo attend votre décision", rvNone:"Aucune photo à valider sur cette période.",
@@ -138,7 +138,7 @@ const TEAM = (() => {
   const rank = r => RANKS.indexOf(r);
   let SECTORS = JSON.parse(ls("flock.sectors") || "[]");
   const S = { okOnly:false, tab:null, from:new Date().toISOString().slice(0, 10), to:new Date().toISOString().slice(0, 10), sector:"", data:null, team:null, people:null, person:null };
-  const me = () => AUTH && AUTH.user;
+  const me = () => window.__chainMe || (AUTH && AUTH.user);
   const base = () => (PREFS.upload || "").replace(/\/+$/, "");
   const roleName = r => t("tmRole_" + r);
   const secName = id => (SECTORS.find(s => s.id === id) || {}).name || id || t("tmNoSector");
@@ -247,7 +247,7 @@ const TEAM = (() => {
     await api("POST", "/auth/logout"); AUTH = null; save(); paintAll(); if (SCREEN === "team") go("home");
   }
   function confirmOut(){ return !QUEUE.length || window.confirm(t("tmConfirmOut")); }
-  function save(){ ls("flock.auth", JSON.stringify(AUTH)); }
+  function save(){ if (window.__chainOn) return; ls("flock.auth", JSON.stringify(AUTH)); }
 
   async function loadSectors(){
     if (!AUTH || AUTH.user.must_change) return;
@@ -292,7 +292,7 @@ const TEAM = (() => {
     el.style.display = Object.keys(owners).length ? "" : "none";
   }
   const sendClick = $("#sendNow").onclick;
-  $("#sendNow").onclick = e => { if ((!AUTH || AUTH.user.must_change) && QUEUE.length){ openAuth(AUTH ? "first" : "login"); return; } return sendClick(e); };
+  $("#sendNow").onclick = e => { if (window.__chainOn) return; if ((!AUTH || AUTH.user.must_change) && QUEUE.length){ openAuth(AUTH ? "first" : "login"); return; } return sendClick(e); };
   function paintSettings(){
     const u = me(), c = $("#acctCard");
     if (u){
@@ -512,7 +512,7 @@ const TEAM = (() => {
     $("#tmOkOnly").onchange = e => { S.okOnly = e.target.checked; paintResults(); };
     const stem = `${S.from}${S.okOnly ? "_validees" : ""}${S.to !== S.from ? "_" + S.to : ""}${S.sector ? "_" + S.sector : ""}`;
     $("#xSecSheet").onclick = async () => deliver(await buildXlsx(appRecords(kept, "sector")), `IWC_Djoudj_secteurs_${stem}.xlsx`);
-    $("#xParkSheet").onclick = async () => deliver(await buildXlsx(appRecords(kept, "park")), `IWC_Djoudj_parc_${stem}.xlsx`);
+    $("#xParkSheet").onclick = async () => { if (window.__chainOn){ toast(t("chainXlsP")); return; } deliver(await buildXlsx(appRecords(kept, "park")), `IWC_Djoudj_parc_${stem}.xlsx`); };
     $("#xCheck").onclick = () => deliver(csvBlob(checkRows(dbl)), `verifier_${stem}.csv`);
     $("#xCmp").onclick = () => deliver(csvBlob([["sector", "species_code", "species", "photos", "notebook", "tool", "gap_pct", "in_agreement"], ...cmp.rows.map(r => [secName(r.sector), r.sp, spLabel(r.sp), r.n, r.carnet, r.tool, r.gap == null ? "" : r.gap.toFixed(1), r.ok ? "yes" : "no"])]), `carnet_outil_${stem}.csv`);
     $("#xMatrix").onclick = () => deliver(csvBlob([[t("tmSpecies"), "code", ...secs.map(secName), t("tmTotal")], ...sps.map(sp => [spLabel(sp), sp, ...secs.map(s => cell[sp + "|" + s] || 0), tot(sp)])]), `especes_par_secteur_${stem}.csv`);
@@ -576,7 +576,7 @@ const TEAM = (() => {
   const monthAfter = m => { const [y, mo] = m.split("-").map(Number); return mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, "0")}`; };
   function phaseHtml(recs){
     const ph = phases(recs);
-    const head = `<div class="sec">${t("phH")}</div><p class="note">${t("phD")}</p>`;
+    const head = `<div class="sec" id="tmPhase">${t("phH")}</div><p class="note">${t("phD")}</p>`;
     if (!ph.length) return head + `<p class="note tm-pad">${t("phNone")}</p>`;
     const mName = m => { const [y, mo] = m.split("-"); return new Date(+y, +mo - 1, 1).toLocaleDateString(LANG === "en" ? "en-GB" : "fr-FR", { month:"short", year:"2-digit" }); };
     return head + `<div class="tm-table"><table><tr><th>${t("tmSector")}</th><th class="r">${t("phRows")}</th><th>${t("phLast")}</th><th>${t("phStep")}</th></tr>
@@ -733,8 +733,9 @@ const TEAM = (() => {
   }
 
   /* ---------- hooks into the main app ---------- */
-  const _renderHome = renderHome; renderHome = function(){ _renderHome(); paintHome(); };
-  const _renderSend = renderSend; renderSend = function(){ _renderSend(); paintSend(); paintOthers(); };
+  const _renderHome = renderHome; renderHome = function(){ _renderHome(); paintHome(); paintChain(); };
+  const _renderSend = renderSend; renderSend = function(){ _renderSend(); if (CHAIN) paintChainSend(); else { paintSend(); paintOthers(); } };
+  const _renderList = renderList; renderList = function(){ _renderList(); paintChain(); };
   const _renderSettings = renderSettings; renderSettings = function(){ _renderSettings(); paintSettings(); };
   const _openVisit = openVisit; openVisit = function(){ _openVisit(); paintVisitSector(); };
   const _snapshot = snapshotVisit; snapshotVisit = function(){ return Object.assign(_snapshot(), { sector:VISIT.sector || "" }); };
@@ -893,7 +894,7 @@ const TEAM = (() => {
   }
   function snapshot(){
     const keys = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); keys[k] = localStorage.getItem(k); }
-    SNAP = { keys, records:JSON.stringify(RECORDS), queue:JSON.stringify(QUEUE), visit:JSON.stringify(VISIT), prefs:JSON.stringify(PREFS), auth:JSON.stringify(AUTH), sectors:JSON.stringify(SECTORS), active:ACTIVE, qown:JSON.stringify(QOWN), recent:JSON.stringify(RECENT), miss:JSON.stringify(MISS) };
+    SNAP = { keys, records:JSON.stringify(RECORDS), queue:JSON.stringify(QUEUE), visit:JSON.stringify(VISIT), prefs:JSON.stringify(PREFS), auth:JSON.stringify(AUTH), sectors:JSON.stringify(SECTORS), active:ACTIVE, qown:JSON.stringify(QOWN), recent:JSON.stringify(RECENT), miss:JSON.stringify(MISS), lines:window.SECT ? JSON.stringify({ lines:SECT.lines(), assign:JSON.parse(ls("flock.assign") || "{}") }) : null };
   }
   function restore(){
     if (!SNAP) return;
@@ -905,6 +906,10 @@ const TEAM = (() => {
     for (const k of Object.keys(PREFS)) delete PREFS[k];
     Object.assign(PREFS, JSON.parse(SNAP.prefs)); AUTH = JSON.parse(SNAP.auth); SECTORS = JSON.parse(SNAP.sectors); ACTIVE = SNAP.active;
     QOWN = JSON.parse(SNAP.qown); RECENT = JSON.parse(SNAP.recent); MISS = JSON.parse(SNAP.miss);
+    if (window.SECT){
+      const saved = SNAP.lines ? JSON.parse(SNAP.lines) : null;
+      SECT.setLocal(saved ? saved.lines : JSON.parse(ls("flock.lines") || "[]"), saved ? saved.assign : JSON.parse(ls("flock.assign") || "{}"));
+    }
     SNAP = null;
   }
   function offerTour(){
@@ -986,7 +991,10 @@ const TEAM = (() => {
       const below = r.bottom + 12;
       let top = below + cardH < window.innerHeight - 12 ? below : r.top - cardH - 12;
       let left = r.left;
-      if (el.closest(".sheet")) top = 72;
+      if (el.closest(".sheet")){
+        const covers = 72 < r.bottom + pad && 72 + cardH > r.top - pad;
+        top = covers ? Math.max(12, window.innerHeight - cardH - 12) : 72;
+      }
       left = Math.max(12, Math.min(left, window.innerWidth - cardW - 12));
       top = Math.max(12, Math.min(top, window.innerHeight - cardH - 12));
       card.style.left = left + "px"; card.style.top = top + "px";
@@ -995,32 +1003,127 @@ const TEAM = (() => {
       card.style.left = "12px"; card.style.top = Math.max(12, window.innerHeight - cardH - 16) + "px";
     }
   }
+  function shown(el){
+    if (!el || el.hidden) return false;
+    const sheet = el.closest(".sheet"); if (sheet && !sheet.classList.contains("on")) return false;
+    const scr = el.closest(".screen"); if (scr && !scr.classList.contains("on")) return false;
+    const r = el.getBoundingClientRect();
+    return r.width >= 2 && r.height >= 2;
+  }
   async function waitSel(sel, ms){
     const t0 = Date.now();
-    while (Date.now() - t0 < (ms || 2800)){
+    while (Date.now() - t0 < (ms || 4000)){
       const el = sel ? document.querySelector(sel) : null;
-      if (!sel || el) return el;
+      if (!sel || shown(el)) return el;
       await new Promise(r => setTimeout(r, 80));
     }
-    return sel ? document.querySelector(sel) : null;
+    const el = sel ? document.querySelector(sel) : null;
+    return shown(el) ? el : null;
+  }
+  function chainUser(role){
+    if (role === "captain") return { code:"CAP-N", name:"Capitaine Nord", role:"captain", sector:"S1", line:"", must_change:false, active:true };
+    if (role === "colonel") return { code:"COL-01", name:"Colonel", role:"colonel", sector:"", line:"", must_change:false, active:true };
+    return { code:"DJ-02", name:"Écogarde Ba", role:"ranger", sector:"S1", line:"S1-P1", must_change:false, active:true };
+  }
+  function injectChain(park, ex){
+    if (!park || !ex) return park;
+    const day = new Date().toISOString().slice(0, 10);
+    const counts = ex.counts || {}, species = Object.keys(counts), total = Object.values(counts).reduce((a, n) => a + n, 0);
+    const photo = Object.assign({ lat:16.3852, lon:-16.2014, dir:40, f35:26, view:ex.n === 2 ? "aerial" : "side" }, ex.photo || {});
+    const ses = { id:"chainEx", code:"DJ-02", sector:"S1", day, at:ex.at || (day + "T09:05:00.000Z"), received:ex.at || (day + "T09:05:00.000Z"), species, counts, total, dots_n:total, secs:480, mode:"label", eye:Math.max(0, total - 12), complete:null, has_photo:true, photo_pruned:false, review:"", review_by:"", review_at:"", review_reason:"", review_note:"", photo, line:"S1-P1" };
+    park.sessions = park.sessions.filter(s => s.id !== "chainEx").concat([ses]);
+    park.records = park.records.filter(r => r.photo_id !== "chainEx");
+    for (const c of species) park.records.push({ id:"chainR-" + c, code:"DJ-02", sector:"S1", day, at:ses.at, received:ses.received, sp:c, count:counts[c], quality:0, source:"photo", photo_id:"chainEx", eye:ses.eye, visit:{ site:ex.site || "Djoudj", code:"SN000" }, excluded:false, excluded_by:"", review:"" });
+    const pts = (ex.pts && ex.pts.length) ? ex.pts.map(p => [p[0], p[1], p[2]]) : [];
+    park.dots.chainEx = { ok:true, id:"chainEx", code:"DJ-02", sector:"S1", day, species, counts, dots:pts, complete:null, w:ex.w || null, h:ex.h || null, colors:null, eye:ses.eye, total, secs:ses.secs, review:"", review_by:"", review_at:"", review_reason:"", review_note:"", photo, img:ex.img };
+    // neighbouring lines, same ground: the sheet keeps the larger view, never the sum
+    const v1 = { id:"chainV1", code:"DJ-01", sector:"S1", day, at:day + "T08:20:00.000Z", received:day + "T08:20:00.000Z", species:["PELON"], counts:{ PELON:20 }, total:20, dots_n:20, secs:600, mode:"label", eye:20, complete:{ type:"image", rects:[{ x:0, y:0, w:100, h:80 }] }, has_photo:true, photo_pruned:false, review:"ok", review_by:"CAP-N", review_at:day + "T08:30:00.000Z", review_reason:"", review_note:"", photo:{ lat:16.392, lon:-16.2065, dir:90, f35:26, view:"side" }, line:"S1-L1" };
+    const v2 = Object.assign({}, v1, { id:"chainV2", code:"DJ-02", counts:{ PELON:28 }, total:28, dots_n:28, review:"ok", photo:{ lat:16.392, lon:-16.2035, dir:270, f35:26, view:"side" }, line:"S1-P1" });
+    park.sessions = park.sessions.filter(s => s.id !== "chainV1" && s.id !== "chainV2").concat([v1, v2]);
+    park.records = park.records.filter(r => r.photo_id !== "chainV1" && r.photo_id !== "chainV2");
+    park.records.push({ id:"chainVR1", code:"DJ-01", sector:"S1", day, at:v1.at, received:v1.received, sp:"PELON", count:20, quality:0, source:"photo", photo_id:"chainV1", eye:20, visit:{ site:"Djoudj", code:"SN000" }, excluded:false, excluded_by:"", review:"ok" });
+    park.records.push({ id:"chainVR2", code:"DJ-02", sector:"S1", day, at:v2.at, received:v2.received, sp:"PELON", count:28, quality:0, source:"photo", photo_id:"chainV2", eye:28, visit:{ site:"Djoudj", code:"SN000", grp:"chainV1" }, excluded:false, excluded_by:"", review:"ok" });
+    park.dots.chainV1 = { ok:true, id:"chainV1", code:"DJ-01", sector:"S1", day, species:["PELON"], counts:{ PELON:20 }, dots:[], complete:v1.complete, w:120, h:90, photo:v1.photo };
+    park.dots.chainV2 = { ok:true, id:"chainV2", code:"DJ-02", sector:"S1", day, species:["PELON"], counts:{ PELON:28 }, dots:[], complete:v2.complete, w:120, h:90, photo:v2.photo };
+    return park;
+  }
+  function setChainRole(role){
+    const u = chainUser(role);
+    window.__chainMe = u;
+    DEMO = injectChain(demoPark(role, u.code, u.sector), CHAIN && CHAIN.ex);
+    SECTORS = DEMO.sectors.slice();
+    S.from = S.to = new Date().toISOString().slice(0, 10); S.sector = ""; S.data = null;
+    paintAll();
+    if (window.SECT) SECT.load();
+  }
+  function paintChainSend(){
+    if (!CHAIN) return;
+    const el = $("#sendStatus"); if (!el) return;
+    el.className = "status";
+    el.innerHTML = `<i class="dotc"></i><span><b>${t("chainSendWait")}</b><span>${t("chainSendP")}</span></span>`;
+    let row = $("#chainQueue");
+    if (!row){ el.insertAdjacentHTML("afterend", `<p class="note" id="chainQueue">${t("tutBadge")}</p>`); row = $("#chainQueue"); }
+    const b = $("#sendNow"); if (b){ b.textContent = t("tmSendNeed"); b.disabled = true; }
+  }
+  function paintChain(){
+    if (!CHAIN || !CHAIN.ex) return;
+    const ex = CHAIN.ex;
+    if (SCREEN === "list"){
+      const host = $("#listBody"); if (!host) return;
+      const old = $("#chainRec"); if (old) old.remove();
+      const tm = new Date(ex.at).toLocaleTimeString(FRISH() ? "fr-FR" : "en-GB", { hour:"2-digit", minute:"2-digit" });
+      const place = ex.photo && ex.photo.lat != null ? `${ex.photo.lat.toFixed(4)}, ${ex.photo.lon.toFixed(4)}` : t("chainPlace");
+      const dir = ex.photo && ex.photo.dir != null ? `${Math.round(ex.photo.dir)}°` : "";
+      const lines = Object.entries(ex.counts || {}).map(([c, n]) => `<div><b>${esc(spName(c))}</b> <span class="num">${fmt(n)}</span></div>`).join("");
+      host.insertAdjacentHTML("afterbegin", `<div class="chain-rec" id="chainRec"><div class="k">${t("tutBadge")}</div><h3>${t("chainRecH")}</h3><p>${t("chainRecP")}</p>${lines}<dl><dt>${t("chainSite")}</dt><dd>${esc(ex.site)}</dd><dt>${t("chainTime")}</dt><dd>${tm}</dd><dt>${t("chainPlace")}</dt><dd>${esc(place)}</dd><dt>${t("chainDir")}</dt><dd>${esc(dir)}</dd></dl>${ex.img ? `<img alt="${esc(t("chainPhoto"))}" src="${ex.img}">` : ""}</div>`);
+    }
+    if (SCREEN === "home"){
+      const host = $("#s-home .scroll"); if (!host) return;
+      let box = $("#chainEnd");
+      if (!box){ host.insertAdjacentHTML("afterbegin", `<div class="chain-end" id="chainEnd" hidden><h3>${t("chainEndH")}</h3><ol><li>${t("chainEnd1")}</li><li>${t("chainEnd2")}</li><li>${t("chainEnd3")}</li><li>${t("chainEnd4")}</li><li>${t("chainEnd5")}</li></ol><button class="btn primary" id="chainHome">${t("chainHome")}</button></div>`); box = $("#chainEnd"); $("#chainHome").onclick = () => endTour(); }
+      box.hidden = !(TOUR && TOUR.steps[TOUR.i] && TOUR.steps[TOUR.i].sel === "#chainEnd");
+    }
+  }
+  function chainSteps(){
+    const S_ = (go, tab, sel, h, p, extra) => Object.assign({ go, tab, sel, h:t(h), p:t(p) }, extra || {});
+    return [
+      S_("list", null, "#chainRec", "chainRecH", "chainRecP", { as:"ranger" }),
+      S_("send", null, "#sendStatus", "chainSendH", "chainSendP", { as:"ranger" }),
+      S_("team", "review", "[data-ses='chainEx']", "chainCapH", "chainCapP", { as:"captain" }),
+      S_("team", "review", "#viewCv", "chainPhotoH", "chainPhotoP", { as:"captain", openSes:"chainEx", keepSheet:true }),
+      S_("team", "review", "#rvMap", "chainMapH", "chainMapP", { as:"captain", keepSheet:true }),
+      S_("team", "review", ".rv-facts", "chainFlagH", "chainFlagP", { as:"captain", keepSheet:true }),
+      S_("team", "review", "#rvBack", "chainJudgeH", "chainJudgeP", { as:"captain", keepSheet:true }),
+      S_("team", "results", ".tm-table", "chainColH", "chainColP", { as:"colonel" }),
+      S_("team", "results", ".tm-dbl", "chainDblH", "chainDblP", { as:"colonel" }),
+      S_("team", "results", "#tmPhase", "chainPhH", "chainPhP", { as:"colonel" }),
+      S_("send", null, "#xIWC", "chainXlsH", "chainXlsP", { as:"colonel" }),
+      S_("home", null, "#chainEnd", "chainEndH", "chainEndP", { as:"ranger", last:true })
+    ];
   }
   async function tourGo(i){
     if (!TOUR) return;
     if (i >= TOUR.steps.length){ endTour(); return; }
     TOUR.i = i; const step = TOUR.steps[i];
-    if (!step.openFirst) closeSheets();
+    if (step.as) setChainRole(step.as);
+    if (!step.keepSheet && !step.openFirst && !step.openSes) closeSheets();
     if (step.go) go(step.go);
     if (step.tab){ S.tab = step.tab; S.person = null; if (SCREEN === "team") render(); }
+    if (CHAIN) paintChain();
     if (step.openCreate){ const d = await waitSel(".tm-create"); if (d) d.open = true; const role = document.querySelector("#pcRole"); if (role && me() && me().role !== "captain") role.value = "captain"; }
-    await waitSel(step.openFirst ? "[data-ses]" : step.sel);
-    if (step.openFirst){ const b = document.querySelector("[data-ses]"); if (b){ b.click(); await waitSel("#rvOk"); const ok = document.querySelector("#rvOk"); if (ok) ok.scrollIntoView({ block:"center" }); } }
-    else await waitSel(step.sel);
+    await waitSel(step.openSes ? "[data-ses='" + step.openSes + "']" : (step.openFirst ? "[data-ses]" : step.sel));
+    if (step.openSes || step.openFirst){
+      const b = step.openSes ? document.querySelector("[data-ses='" + step.openSes + "']") : document.querySelector("[data-ses]");
+      if (shown(b)){ b.click(); await waitSel(step.sel === "#viewCv" || step.keepSheet ? "#viewCv" : "#rvOk"); const ok = document.querySelector(step.keepSheet ? "#viewCv" : "#rvOk"); if (ok) ok.scrollIntoView({ block:"center" }); }
+    }
+    await waitSel(step.sel);
+    if (CHAIN) paintChain();
     $("#tourH").textContent = step.h; $("#tourP").textContent = step.p;
-    $("#tourNext").textContent = t("tourNext"); $("#tourSkip").textContent = t("tourSkip");
+    $("#tourNext").textContent = step.last ? t("chainHome") : t("tourNext"); $("#tourSkip").textContent = t("tourSkip");
     $("#tourRoot").hidden = false; placeTour();
   }
   function startTour(){
-    const u = me(); if (!u || u.must_change) return;
+    const u = AUTH && AUTH.user; if (!u || u.must_change) return;
     snapshot();
     window.__tourDemo = true;
     const role = u.role;
@@ -1032,17 +1135,31 @@ const TEAM = (() => {
     TOUR = { i:0, steps:tourSteps(role) };
     ensureTourDom(); tourGo(0);
   }
+  function startChain(ex){
+    snapshot();
+    CHAIN = { ex };
+    window.__chainOn = true; window.__tourDemo = true;
+    setChainRole("ranger");
+    closeSheets(); closePhoto();
+    TOUR = { i:0, steps:chainSteps(), chain:true };
+    ensureTourDom(); tourGo(0);
+  }
   function endTour(){
-    TOUR = null; DEMO = null; window.__tourDemo = false;
+    const chain = !!(TOUR && TOUR.chain) || !!CHAIN;
+    TOUR = null; DEMO = null; CHAIN = null; window.__tourDemo = false; window.__chainOn = false; window.__chainMe = null;
     const root = $("#tourRoot"); if (root) root.hidden = true;
     const off = $("#tourOffer"); if (off) off.remove();
-    closeSheets(); restore(); PREFS.tourSeen = true; persist();
+    const rec = $("#chainRec"); if (rec) rec.remove();
+    const q = $("#chainQueue"); if (q) q.remove();
+    const end = $("#chainEnd"); if (end) end.remove();
+    closeSheets(); restore();
+    if (!chain){ PREFS.tourSeen = true; persist(); }
     if (window.SECT) SECT.setLocal(JSON.parse(ls("flock.lines") || "[]"), JSON.parse(ls("flock.assign") || "{}"));
     paintAll(); go("home");
   }
   document.addEventListener("keydown", e => { if (e.key === "Escape" && (TOUR || $("#tourOffer"))){ e.preventDefault(); if (TOUR) endTour(); else $("#tourOffer").remove(); } }, true);
   addEventListener("resize", () => { if (TOUR) placeTour(); });
-  window.TEAM_TOUR = { start:startTour, end:endTour, on:() => !!DEMO, helpButton(){ const b = document.createElement("button"); b.className = "btn line"; b.id = "helpTour"; b.textContent = t("tourHelp"); b.style.marginTop = "12px"; b.onclick = () => { closeSheets(); startTour(); }; $("#helpBody").appendChild(b); } };
+  window.TEAM_TOUR = { start:startTour, startChain, end:endTour, on:() => !!DEMO, helpButton(){ const b = document.createElement("button"); b.className = "btn line"; b.id = "helpTour"; b.textContent = t("tourHelp"); b.style.marginTop = "12px"; b.onclick = () => { closeSheets(); startTour(); }; $("#helpBody").appendChild(b); } };
 
   window.__tour = window.TEAM_TOUR;
   function setSectors(list){ SECTORS = list; if (!DEMO) ls("flock.sectors", JSON.stringify(SECTORS)); paintVisitSector(); }

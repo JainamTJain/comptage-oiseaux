@@ -160,3 +160,10 @@ Khar), compass words used on the boats, and IWC terms in French, as for species 
 - Transition panel (team.js): `phH`, `phD`, `phStep1` to `phStep3`.
 - Guide: the four new sections (lines of sight, birds in trees, shadows, the gradual move) and the rewritten
   "Tourner autour du groupe ?".
+
+## To translate (guided chain after the example, January 2027)
+
+These strings fall back to French in Wolof until a native speaker drafts them. Keep IWC, Wetlands International, DPN and species names in French.
+
+- Chooser: `tutPickP`, `tut2D`, `tutRec`, `tutNext`.
+- After the example: `chainRecH`, `chainRecP`, `chainSite`, `chainTime`, `chainPlace`, `chainDir`, `chainPhoto`, `chainSendH`, `chainSendP`, `chainSendWait`, `chainCapH`, `chainCapP`, `chainPhotoH`, `chainPhotoP`, `chainMapH`, `chainMapP`, `chainFlagH`, `chainFlagP`, `chainJudgeH`, `chainJudgeP`, `chainColH`, `chainColP`, `chainDblH`, `chainDblP`, `chainPhH`, `chainPhP`, `chainXlsH`, `chainXlsP`, `chainEndH`, `chainEndP`, `chainEnd1` to `chainEnd5`, `chainHome`.

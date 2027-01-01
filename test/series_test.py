@@ -38,6 +38,8 @@ def shot(path, x0, heading, blank=False):
 h1 = 100.0; h2 = h1 + OFF / FW * HFOV
 P1, P2, P2bad, P2blank = [os.path.join(tmp, n) for n in ('p1.jpg', 'p2.jpg', 'p2bad.jpg', 'p2blank.jpg')]
 shot(P1, 0, h1); shot(P2, OFF, h2); shot(P2bad, OFF, h1 + 5); shot(P2blank, 0, h2, blank=True)
+OTHER = {o: os.path.join(tmp, f'p2_{o}.jpg') for o in (640, 1280)}      # 60% and 20% shared
+for o, path in OTHER.items(): shot(path, o, h1 + o / FW * HFOV)
 
 async def run_case(br, second, label):
     pg = await br.new_page(viewport={'width': 412, 'height': 900})
@@ -75,6 +77,10 @@ async def main():
         pg, s, masks, W, errs = await run_case(br, P2bad, 'compass_wrong')
         o = s['overlap']
         check(o['how'] == 'both' and o['agree'] is False and 'Attention' in (await pg.text_content('#stepCard')), 'a wrong compass direction is flagged for the ranger to check')
+        for o, path in OTHER.items():
+            pg, s, masks, W, errs = await run_case(br, path, f'shared_{o}')
+            f = s['overlap']['frac']; want = (FW - o) / FW
+            check(f is not None and abs(f - want) < 0.04 and s['overlap']['agree'] is True, f'{round(want * 100)}% shared: found {f}')
         pg, s, masks, W, errs = await run_case(br, P2blank, 'blank')
         o = s['overlap']
         check(o['how'] in ('compass', '') , f"a photo with nothing to match falls back to the compass ({o['how']})")

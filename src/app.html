@@ -1094,11 +1094,14 @@ function seriesShift(A, B){
     for (let y = 0; y < A.h; y += 2) for (let x = 0; x < n; x += 2){ const u = A.g[y * A.w + sh + x], v = B.g[y * B.w + x]; sa += u; sb += v; saa += u * u; sbb += v * v; sab += u * v; k++; }
     const cov = sab / k - sa * sb / k / k, va = saa / k - (sa / k) ** 2, vb = sbb / k - (sb / k) ** 2; return cov / Math.sqrt(va * vb + 1e-9); };
   if (window.EST && EST.phaseShift && A.w === B.w){
-    const r = EST.phaseShift(A.g, B.g, A.w, A.h);
+    // the shared part sits at the right edge of A and the left edge of B, where a window would fade it out:
+    // compare the right half of A with the left half of B instead, so the shared part is near the middle of both
+    const hw = A.w >> 1, crop = (P, x0) => { const g = new Float32Array(hw * P.h); for (let y = 0; y < P.h; y++) for (let x = 0; x < hw; x++) g[y * hw + x] = P.g[y * P.w + x0 + x]; return g; };
+    const r = EST.phaseShift(crop(A, A.w - hw), crop(B, 0), hw, A.h);
     if (r && r.conf > 4){
       // phase correlation is periodic over the padded width: a shift past half of it comes back with the wrong sign
-      let P = 1; while (P < A.w) P <<= 1;
-      const base = -r.dx, cands = [base, base + P, base - P].filter(x => x >= 0 && x < A.w * 0.95);
+      let P = 1; while (P < hw) P <<= 1;
+      const base = (A.w - hw) - r.dx, cands = [base, base + P, base - P].filter(x => x >= 0 && x < A.w * 0.95);
       let best = null; for (const c of cands){ const q = ncc(c); if (!best || q > best.q) best = { dx:c, q }; }
       if (best && best.q > 0.35) return { dx:best.dx, conf:r.conf, how:"phase", r:best.q };
     }

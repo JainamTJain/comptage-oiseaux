@@ -1089,7 +1089,20 @@ async function grayAt(src, H){
 /* how far the content moved to the left from photo A to photo B, from pixels only. Uses the statistics layer's phase
    correlation when it is there; otherwise compares column profiles of edges, which is enough for a level panorama */
 function seriesShift(A, B){
-  if (window.EST && EST.phaseShift && A.w === B.w){ const r = EST.phaseShift(A.g, B.g, A.w, A.h); if (r) return { dx:-r.dx, conf:r.conf, how:"phase" }; }
+  // normalised correlation of the two grey images where they overlap, for a given shift: the referee between candidates
+  const ncc = sh => { const n = Math.min(A.w - sh, B.w); if (sh < 0 || n < A.w * 0.05) return -2; let sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0, k = 0;
+    for (let y = 0; y < A.h; y += 2) for (let x = 0; x < n; x += 2){ const u = A.g[y * A.w + sh + x], v = B.g[y * B.w + x]; sa += u; sb += v; saa += u * u; sbb += v * v; sab += u * v; k++; }
+    const cov = sab / k - sa * sb / k / k, va = saa / k - (sa / k) ** 2, vb = sbb / k - (sb / k) ** 2; return cov / Math.sqrt(va * vb + 1e-9); };
+  if (window.EST && EST.phaseShift && A.w === B.w){
+    const r = EST.phaseShift(A.g, B.g, A.w, A.h);
+    if (r && r.conf > 4){
+      // phase correlation is periodic over the padded width: a shift past half of it comes back with the wrong sign
+      let P = 1; while (P < A.w) P <<= 1;
+      const base = -r.dx, cands = [base, base + P, base - P].filter(x => x >= 0 && x < A.w * 0.95);
+      let best = null; for (const c of cands){ const q = ncc(c); if (!best || q > best.q) best = { dx:c, q }; }
+      if (best && best.q > 0.35) return { dx:best.dx, conf:r.conf, how:"phase", r:best.q };
+    }
+  }
   const prof = P => { const out = new Float32Array(P.w); for (let y = 1; y < P.h - 1; y++) for (let x = 1; x < P.w - 1; x++){ const i = y * P.w + x; out[x] += Math.abs(P.g[i + 1] - P.g[i - 1]) + Math.abs(P.g[i + P.w] - P.g[i - P.w]); } return out; };
   const a = prof(A), b = prof(B), W = Math.min(A.w, B.w), scores = [];
   let best = -2, bestS = 0;
@@ -1108,7 +1121,7 @@ async function placeSeriesOverlap(next){
   try {
     const H = 192, A = await grayAt(p.blob, H), B = await grayAt(V.img, H);
     const sh = seriesShift(A, B), frac = Math.max(0, Math.min(1, (A.w - sh.dx) / B.w));
-    img = { frac, conf:sh.conf, how:sh.how, ok:sh.how === "phase" ? sh.conf > 6 : sh.conf > 3.5 && sh.r > 0.5 };
+    img = { frac, conf:sh.conf, how:sh.how, ok:sh.how === "phase" ? sh.r > 0.35 : sh.conf > 3.5 && sh.r > 0.5 };
     V.seriesView = { a:A.canvas, b:B.canvas, dx:sh.dx };
   } catch(e){}
   const pa = p.photo || {}, pb = V.photo || {};
@@ -1121,7 +1134,7 @@ async function placeSeriesOverlap(next){
   if (img && img.ok && head){ agree = Math.abs(img.frac - head.frac) <= 0.15; frac = img.frac; how = "both"; }
   else if (img && img.ok){ frac = img.frac; how = "pixels"; }
   else if (head){ frac = head.frac; how = "compass"; }
-  V.series.overlap = { frac:frac == null ? null : Math.round(frac * 1000) / 1000, how, agree, img:img && { frac:Math.round(img.frac * 1000) / 1000, conf:Math.round(img.conf * 10) / 10 }, head };
+  V.series.overlap = { frac:frac == null ? null : Math.round(frac * 1000) / 1000, how, agree, img:img && { frac:Math.round(img.frac * 1000) / 1000, conf:Math.round(img.conf * 10) / 10, how:img.how }, head };
   if (frac != null && frac > 0.03){
     const w = Math.round(frac * V.W), left = !head || head.turn >= 0;     // turning right: the shared part is on the left of the new photo
     V.masks = [left ? { x:0, y:0, w, h:V.H } : { x:V.W - w, y:0, w, h:V.H }];
@@ -1327,13 +1340,13 @@ function addRecord(code, count, quality, source, photoId, eye){
   RECENT = [code, ...RECENT.filter(c => c !== code)].slice(0, 8); persist(); return r;
 }
 /* a flock written in the notebook with no usable photo: the number is typed from the notebook, never counted again here */
-let TALLY = 0, EST = false;
+let TALLY = 0, estOn = false;   // estOn: the notebook "estimate" tick. EST is the statistics layer in estimate.js
 function setTally(n){ TALLY = Math.max(0, n | 0); $("#tallyIn").value = TALLY ? String(TALLY) : ""; }
 $("#tallyIn").oninput = e => { const d = e.target.value.replace(/\D/g, "").slice(0, 7); e.target.value = d; TALLY = +d || 0; };
-$("#estChk").onclick = () => { EST = !EST; $("#estChk").classList.toggle("on", EST); };
+$("#estChk").onclick = () => { estOn = !estOn; $("#estChk").classList.toggle("on", estOn); };
 $("#tallySave").onclick = () => {
   if (!TALLY){ toast(t("tallyNone")); $("#tallyIn").focus(); return; } if (!VISIT.site){ toast(t("noSite")); openVisit(); return; }
-  addRecord(ACTIVE, TALLY, EST ? -1 : 0, "tally"); toast(`${t("saved")} : ${fmt(TALLY)} ${spName(ACTIVE)}`); setTally(0); EST = false; $("#estChk").classList.remove("on"); sendQueue();
+  addRecord(ACTIVE, TALLY, estOn ? -1 : 0, "tally"); toast(`${t("saved")} : ${fmt(TALLY)} ${spName(ACTIVE)}`); setTally(0); estOn = false; $("#estChk").classList.remove("on"); sendQueue();
 };
 let EDIT = null;
 const QUAL = () => FRISH() ? [["0","0  Comptage"],["-1","-1  Estimation"],["-2","-2  Extrapolé (carrés)"],["-3","-3  Inconnu"]] : [["0","0  Count"],["-1","-1  Estimate"],["-2","-2  Extrapolated (squares)"],["-3","-3  Unknown"]];

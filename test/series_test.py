@@ -66,6 +66,7 @@ async def main():
         check(s['idx'] == 2 and s['id'], 'photo 2 belongs to the series')
         check(o['frac'] is not None and abs(o['frac'] - (FW - OFF) / FW) < 0.04, f"shared part found from the pixels: {o['frac']} (true {(FW - OFF) / FW:.3f})")
         check(o['how'] == 'both' and o['agree'] is True, f"compass agrees ({o.get('head')})")
+        check(o['img']['how'] == 'phase', f"the pixels were matched by phase correlation from the statistics layer ({o['img']['how']})")
         check(len(masks) == 1 and masks[0]['x'] == 0 and abs(masks[0]['w'] / W - o['frac']) < 0.01, 'the shared part is greyed on the left of photo 2')
         check('grisée' in (await pg.text_content('#stepCard')), 'the step card explains the greyed part')
         p1 = await pg.evaluate("(async()=>{ const ks=[]; for (const id of __app.QUEUE()) if (!id.includes(':')) { const p = await __app.DB.get(id); if (p && p.series) ks.push(p.series); } return ks; })()")

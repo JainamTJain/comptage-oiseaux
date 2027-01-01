@@ -57,6 +57,7 @@ Each step was driven by a test result, not by taste. Keep this history in mind b
 | 18 | Owner's notes after the Djoudj visit (27 Dec): captains must add eco guards themselves and judge each photo; "Pointer une photo" opened the example; side views from boats at 15:30 in hard sun made species hard to tell apart; drones may be used | A captain could only reset passcodes; nothing told a manager which photos to look at; the picker fix had missed PR 16; light and view were unknown to the app | Captains create, reset and disable rangers of their own sector (logged, `created_by` shown). **Captain validation:** *À valider* tab, photos with warnings first (notebook gap, dotting faster than tapping allows, no counted area), Valider / Renvoyer à l'agent (reason and note) / Refuser; the ranger reopens a returned photo with its dots (`reopenPhoto`) and saves it under the same id; refused photos leave the sheets, with a "Validées seulement" option. The phone reads EXIF/XMP offline (`readExif`, `photoContext`): time, GPS, camera direction, drone and gimbal pitch; sun height and bearing (`sunPosition`) give a light verdict (good, hard above 35°, against the light within 60° of the sun, low); drone photos looking down skip the far size box |
 | 21 | Owner's notes (31 Dec): pixelation when zooming on dense colonies; poor cameras; the teams' current counter uses a thin plus sign; drones for breeding colonies; how to photograph a wide group with overlapping frames on fixed landmarks, and landmarks can be wrong | The working image was capped at 4,096 px (a 48 MP drone photo lost half its linear detail) and always smoothed; nothing checked digital zoom, shutter, drone height or overlap | Full-resolution layer (`HR`, original decoded once up to the memory budget, drawn over the visible area); sharp pixels from 3× up; display adjustments on screen only (`ENH`, Auto stretch of the visible part); marks: dot, thin cross, ring, size; hold to hide marks; work grid (`V.cells`); 100% zoom. EXIF: 35 mm focal, digital zoom, shutter, pixel size; drone ground pixel size (`gsd`); aerial light verdict `longshadow` under 25°. **Series:** "Photo suivante de la même série", shared part placed from pixels (`seriesShift`, phase correlation when `EST` is present) and compass (`2·atan(36/2f35)`), fused, with a check strip and a warning on disagreement. In-app guide "Bien photographier" with today's best hours from the sun's path. Rationale and sources: `docs/capture-protocol.md` |
 | 17 | Owner's ask: suggest species automatically; photos at Djoudj are side views from boats, not aerial | On mixed photos of real birds (test/species_bench), a per-photo species rule left 5% of suggestions wrong from above but 36% on side views with one bird size; sizing birds by their height (a near and a far size box) brought it to 11%, and to 1.8% above a 0.3 confidence margin | `suggestSpecies` in engine.js; a far size box; a tap on another species' dot renames it; "Trier les espèces" with sure (solid ring, one tap) and to-check (dashed) suggestions; `species_from` provenance; a cloud species model with its own gate (`backend/train_species.py`) |
+| 20 | Statistics layer: dots to a count with an interval, no screen yet | Simulated flocks with known truth: Chapman 95% interval covered 93.3%; grid, species mix, log combination, boat–drone ratio and photo-union 90% intervals covered 89% to 92%. JavaScript and Python agreed on shared fixtures | `src/estimate.js` and `backend/estimate.py`: match dots, Chapman, overlap union, species mix, grid, combine logs, boat–drone ratio, heading overlap, phase correlation. Inlined after `engine.js`. See `docs/statistics.md` |
 
 ## 4b. The team version (December 2026)
 
@@ -116,21 +117,27 @@ Send screen shows progress <---------------- status.json on GitHub Pages <-- gat
 | `src/assets/` | `tutorial.jpg` + `tutorial.json` (36 hand-placed pelican positions, bird radius), `hero.jpg`, and `make_assets.py` that made them from DeepForest's MIT-licensed AWPE photo | Rarely |
 | `i18n/` | `fr.json`, `en.json` (exports), `wo.json` (Wolof, inlined at build), `wo_notes.md` (sources, doubtful terms for a native speaker) | Yes |
 | `src/engine.js` | Counting maths (`detect`, `morph`, `candidates`, `features`, `learnCount`, `mergeFragments`, `kmeans`, `clampRect`), example photo (`makeDemo`), IWC writer (`HEAD`, `countRows`, `siteRows`, `buildXlsx`) | Rarely; covered by tests |
+| `src/estimate.js` | Dots to counts with uncertainty (`EST.matchDots`, `chapman`, `unionCount`, `speciesMix`, `gridEstimate`, `combineLog`, `ratioEstimate`, `hfovFromExif`, `overlapFromHeadings`, `phaseShift`, `fuseOverlap`). Same numbers as `backend/estimate.py`. See `docs/statistics.md` | Yes; no screen uses it yet |
 | `src/iwc_form.xlsx` | Wetlands International's own template, January 2026 version | Only when they publish a new one |
 | `species.json` | 987 species from the form's "Codes & Species" tab; rebuild with `extract_species.py` | Generated |
 | `config.json` | `upload_url` (the inbox address, `https://comptage-inbox.comptage-djoudj.workers.dev`); baked in at build. No sending key: the app is public, so the inbox validates shape and size instead | Yes |
-| `build.py` | Inlines the stylesheet, fonts, banner and tutorial photos, JSZip, template, species, Wolof words, engine and config into `dist/index.html`; writes `sw.js` with a new cache name each build, `manifest.json`, icons, and `status.json` if missing | Yes |
+| `build.py` | Inlines the stylesheet, fonts, banner and tutorial photos, JSZip, template, species, Wolof words, engine, estimate.js and config into `dist/index.html`; writes `sw.js` with a new cache name each build, `manifest.json`, icons, and `status.json` if missing | Yes |
 | `dist/` | The built app that GitHub Pages serves | **Never by hand**, except `status.json`, which the pipeline writes |
 | `backend/ramp.py` | Back office: `merge`, `agree`, `split`, `evaluate`, `reconcile`, `gate`, `status` | Yes |
 | `backend/fetch_inbox.py` | Downloads every upload through the inbox (`{action: list}`, then `{action: get}` which streams raw bytes, with the `INBOX_READ_KEY` secret), prunes old photos above `PRUNE_AT_MB` (750) down to `PRUNE_TO_MB` (600), writes `backend/state/pruned.json` and `storage.json`, and rebuilds the phone's export format | Yes |
 | `backend/train_detector.py` | DeepForest fine-tuning: crops of promised areas, dot to box by bird size, cut-off tuned on validation, test predictions, ONNX export attempt | Yes (**not yet run**) |
 | `backend/cloudflare/worker.js` | The inbox: `POST /photo?app&name&day` stores a JPEG (checked: size up to 12 MB, JPEG magic bytes); `POST /` stores a session's or record's JSON after a shape check; `GET /setup` makes the read key once; `{action: list, get, delete, key}` serves the learning run (delete accepts photos only). `wrangler.toml` is for local tests only; the live Worker is pasted in the dashboard | Yes |
 | `backend/optimize.py` | Sample share by flock size, the double-dotting plan, the detector cut-off (see `docs/optimization.md`) | Yes |
+| `backend/estimate.py` | The same statistics functions as `src/estimate.js`, for the weekly pipeline | Yes |
+| `docs/statistics.md` | What each estimator answers, the formula, a worked example, and the tested coverage | Yes |
 | `backend/state/` | What the pipeline must remember: `splits.json`, `champion.json`, `champion_report.json`, `gate.txt`. Keep the folder in git (add an empty `.gitkeep`) | Pipeline writes |
 | `.github/workflows/learn.yml` | The weekly run | Yes |
 | `.github/workflows/pages.yml` | Publishes `dist/` | Yes |
 | `test/` | Browser tests (Playwright); see section 10 | Yes |
 | `backend/test_ramp.py` | Rehearsal of the back office on made-up data with planted errors | Yes |
+| `backend/test_estimate.py` | Statistics layer: exact cases, interval coverage, agreement with `ramp.py` and with the JavaScript fixtures | Yes |
+| `test/estimate_test.js` | The same statistics checks under node | Yes |
+| `test/fixtures/estimate.json` | Shared inputs and expected numbers for the JavaScript and Python statistics tests | Yes |
 
 ## 7. The app in detail (`src/app.html`)
 
@@ -280,12 +287,14 @@ python3 test/species_suggest_test.py # side view, three species: far size box, t
 python3 test/photo_context_test.py # EXIF time, GPS, direction, drone; sun height at Djoudj; light verdicts; drone photo in the app
 python3 test/series_test.py   # a series: shared part found from pixels (0.333 of 0.333) and compass; wrong compass flagged; blank photo falls back
 python3 backend/test_species.py # species model on made-up photos: named dots only, frozen test, rare species never ready
+node test/estimate_test.js   # statistics layer in JavaScript: matching, intervals, coverage, fixtures
+python3 backend/test_estimate.py # the same checks in Python, plus agreement with ramp.py reconcile
 # test/species_bench/ measures suggestSpecies on real birds of four studies (needs weecology/BirdDetector figures; see its README)
 # SHOT_LANG=en before ui_walk, team_ui_test, multispecies_test or mask_test writes English screenshots to ui_en/ and ui_team_en/
 # (used for the English copy of the field guide; team_ui_test then reports its French-wording checks as failures, which is expected)
 ```
 
-**Before any pull request:** rebuild, then run `team_test.py`, `team_ui_test.py`, `multispecies_test.py`, `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `species_suggest_test.py`, `photo_context_test.py`, `series_test.py`, `backend/test_ramp.py`, `backend/test_optimize.py` and `backend/test_species.py`. All must pass with no page errors.
+**Before any pull request:** rebuild, then run `team_test.py`, `team_ui_test.py`, `multispecies_test.py`, `ui_walk.py`, `desktop_shots.py`, `prune_test.py`, `iwc_check.py`, `clump_test.py`, `loupe_test.py`, `species_suggest_test.py`, `photo_context_test.py`, `series_test.py`, `backend/test_ramp.py`, `backend/test_optimize.py`, `backend/test_species.py`, `test/estimate_test.js` and `backend/test_estimate.py`. All must pass with no page errors.
 
 ## 11. Rules that must not be broken
 

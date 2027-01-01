@@ -5505,7 +5505,7 @@ const TEAM = (() => {
     const out = [], fun = (j.funnel || []).slice().sort((a, b) => b.left - a.left);
     if (fun[0] && fun[0].left) out.push(t("usFindLeft", { s:usStep(fun[0].step), n:fun[0].left }));
     const help = (j.help || [])[0];
-    if (help) out.push(t("usFindHelp", { s:help.screen || "", q:help.q }));
+    if (help){ const SN = { home:"navHome", map:"navMap", list:"navList", send:"navSend", photo:"tPhoto", settings:"setH", guide:"tGuide", tally:"tTally" }, k = SN[help.screen]; const nm = k && t(k) !== k ? t(k) : (help.screen || ""); out.push(t("usFindHelp", { s:"« " + nm + " »", q:help.q })); }
     for (const e of j.errors || []) if (e.people >= 2){ out.push(t("usFindErr", { m:e.msg, n:e.people })); break; }
     for (const p of j.people || []) if (!p.tut && (p.started || p.saved || p.abandoned)) out.push(t("usFindTut", { c:p.code }));
     for (const p of j.people || []){
